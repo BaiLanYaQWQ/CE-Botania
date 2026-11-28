@@ -1,10 +1,10 @@
 # CeBotania —— 用 CraftEngine 还原植物魔法
 
-> **1.0.0 正式版 · 2026 年 11 月 27 日**
+> **1.0.1 正式版 · 2026 年 11 月 28 日**
 >
 > 插件 JAR 和配套 CraftEngine 包已合并提供下载。盖亚守护者及部分工具、饰品和装饰交互仍在开发中。
 
-[下载 1.0.0 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.0) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
+[下载 1.0.1 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.1) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
 
 中文 | [English](README_EN.md)
 
@@ -84,11 +84,10 @@
 在仓库根目录运行：
 
 ```bash
-(cd plugin && ./gradlew build)
-python3 -c 'from shutil import make_archive; make_archive("plugin/build/libs/CE-Botania-pack", "zip", "pack")'
+(cd plugin && ./gradlew releaseZip)
 ```
 
-分发同一次构建的 `plugin/build/libs/CE-植物魔法-1.0.0.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.0.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
+分发同一次构建的 `plugin/build/libs/CE-植物魔法-1.0.1.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.1.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
 
 ## 部署
 

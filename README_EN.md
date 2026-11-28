@@ -1,10 +1,10 @@
 # CeBotania — Recreating Botania on CraftEngine
 
-> **1.0.0 · Official release · November 27, 2026**
+> **1.0.1 · Official release · November 28, 2026**
 >
 > Download the plugin JAR and matching CraftEngine pack together. The Gaia Guardian and some tools, trinkets and decorative interactions are still in development.
 
-[Download 1.0.0](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.0) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
+[Download 1.0.1](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.1) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
 
 [中文](README.md) | English
 
@@ -93,13 +93,12 @@ Minecraft 26.3 clients connect with the server resource pack.
 From the repository root, run the Gradle wrapper and package the CraftEngine resource directory.
 
 ```bash
-(cd plugin && ./gradlew build)
-python3 -c 'from shutil import make_archive; make_archive("plugin/build/libs/CE-Botania-pack", "zip", "pack")'
+(cd plugin && ./gradlew releaseZip)
 ```
 
-Distribute `plugin/build/libs/CE-植物魔法-1.0.0.jar` with the matching
+Distribute `plugin/build/libs/CE-植物魔法-1.0.1.jar` with the matching
 `plugin/build/libs/CE-Botania-pack.zip`. The local distribution archive at
-`dist/ce-botania-latest/CE-Botania-1.0.0.zip` contains deployment instructions, the plugin JAR
+`dist/ce-botania-latest/CE-Botania-1.0.1.zip` contains deployment instructions, the plugin JAR
 and the pack ZIP. The alpha packs under `dist/` are historical releases.
 
 ## Installation

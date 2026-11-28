@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "net.bailanya"
-version = "1.0.0"
+version = "1.0.1"
 
 // 编译期依赖全部 compileOnly：运行时由 CraftEngine 插件与 Paper 提供。
 // paper-api 与 CE 版本对齐服务端（Leaves 26.3 / CraftEngine 26.9.2）。
@@ -65,4 +65,29 @@ tasks.register<Jar>("acceptanceProbe") {
     from("../tools/acceptance/src/plugin.yml")
     archiveFileName.set("CeBotaniaAcceptance.jar")
     destinationDirectory.set(layout.buildDirectory.dir("acceptance"))
+}
+
+val craftEnginePack = tasks.register<Zip>("craftEnginePack") {
+    from("../pack")
+    archiveFileName.set("CE-Botania-pack.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("libs"))
+    val releaseVersion = project.version.toString()
+    inputs.property("releaseVersion", releaseVersion)
+    val manifest = layout.projectDirectory.file("../pack/pack.yml")
+    doFirst {
+        check("version: '$releaseVersion'" in manifest.asFile.readLines()) {
+            "The CraftEngine pack version must match the plugin version $releaseVersion"
+        }
+    }
+}
+
+tasks.register<Zip>("releaseZip") {
+    group = "distribution"
+    description = "Test and package the plugin and matching CraftEngine resources for GitHub Releases."
+    dependsOn(tasks.build)
+    from(tasks.jar.flatMap { it.archiveFile })
+    from(craftEnginePack.flatMap { it.archiveFile })
+    from("../docs/部署说明.txt")
+    archiveFileName.set("CE-Botania-${project.version}.zip")
+    destinationDirectory.set(layout.projectDirectory.dir("../dist/ce-botania-latest"))
 }

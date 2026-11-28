@@ -2,7 +2,9 @@
 
 [中文](CHANGELOG.md)
 
-## Main branch · November 28, 2026 (unreleased)
+## 1.0.1 · November 28, 2026
+
+[Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.1)
 
 - The Lexica Botania now opens as a vanilla written book with illustrated navigation across 11 chapters and 246 entries. Its 945 recipe diagrams show crafting-grid layouts and machine inputs and outputs. A separate index lists 862 recipes available on the server. The Petal Apothecary entry links directly to its cobblestone recipe. Both editions have an open-book model in first person.
 - Fixed the cursor snapping to the centre of the screen when following book links. Tested chapter text, entry icons, the recipe shortcut and the return link in a vanilla 26.3 client.

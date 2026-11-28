@@ -1,0 +1,7 @@
+使用 Java 25、Leaves 26.3 或兼容的 Paper 26.3，以及 CraftEngine 26.9.2。停服并备份世界及旧包，移走旧 CeBotania JAR，将总包中的新版 JAR 放入 `plugins/`。将内层 `CE-Botania-pack.zip` 解压至 `plugins/CraftEngine/resources/botania/`，使该目录直接包含 `pack.yml`。
+
+在 CraftEngine 的 `config.yml` 中设置 `misc.delay-configuration-load: true`。本项目测试服使用 `block.serverside-blocks: 18000`，如有其他资源包需额外预留容量。重启后接受更新的客户端资源包。
+
+Use Java 25, Leaves 26.3 or a compatible Paper 26.3 server, and CraftEngine 26.9.2. Stop the server and back up the world and existing pack. Replace the old CeBotania JAR in `plugins/` with the JAR from the release ZIP. Extract the inner `CE-Botania-pack.zip` into `plugins/CraftEngine/resources/botania/` so that it directly contains `pack.yml`.
+
+Set `misc.delay-configuration-load: true` in CraftEngine’s `config.yml`. The test server uses `block.serverside-blocks: 18000`. Allow additional capacity for other packs. Restart the server and accept the updated client resource pack.
