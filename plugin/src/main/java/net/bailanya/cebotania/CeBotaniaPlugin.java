@@ -43,6 +43,8 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         return this.recipes;
     }
 
+    private net.bailanya.cebotania.armor.ArmorEffects armorEffects;
+
     @Override
     public void onEnable() {
         // 0) 语言表：物品名在服务端也要能查（客户端翻译拿不到）
@@ -61,6 +63,9 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         BlockBehaviors.register(TerrasteelBehavior.KEY, TerrasteelBehavior.factory(this));
         var alfheimTrade = new AlfheimTrade(this.recipes);
         BlockBehaviors.register(AlfheimPortalBehavior.KEY, AlfheimPortalBehavior.factory(alfheimTrade));
+        net.bailanya.cebotania.recipe.ManaRingCrafting.register();
+        net.bailanya.cebotania.armor.ArmorCrafting.register();
+        BlockBehaviors.register(net.bailanya.cebotania.block.BellowsBehavior.KEY, net.bailanya.cebotania.block.BellowsBehavior.factory());
         BlockBehaviors.register(ManaPoolBehavior.KEY, ManaPoolBehavior.factory(this));
         BlockBehaviors.register(SpreaderBehavior.KEY, SpreaderBehavior.factory());
         BlockBehaviors.register(ApothecaryBehavior.KEY, ApothecaryBehavior.factory(this));
@@ -112,22 +117,49 @@ public final class CeBotaniaPlugin extends JavaPlugin {
                 new net.bailanya.cebotania.listener.PylonEnchant(), this);
         Bukkit.getPluginManager().registerEvents(
                 new net.bailanya.cebotania.lexicon.LexiconListener(this.lexicon), this);
-        this.manaRepair = new net.bailanya.cebotania.listener.ManaRepair(this);
+        var equipment = new BaubleEquipment();
+        this.manaRepair = new net.bailanya.cebotania.listener.ManaRepair(this, equipment);
         Bukkit.getPluginManager().registerEvents(this.manaRepair, this);
 
-        var equipment = new BaubleEquipment();
         var baubleMenu = new BaubleMenu(this, equipment);
         var magnets = new MagnetRings(equipment);
+        var aura = new net.bailanya.cebotania.bauble.AuraRings(equipment);
+        Bukkit.getScheduler().runTaskTimer(this, aura, 1L, 1L);
         var events = Bukkit.getPluginManager();
+        this.armorEffects = new net.bailanya.cebotania.armor.ArmorEffects(this, equipment, aura);
+        events.registerEvents(armorEffects, this);
+        events.registerEvents(new net.bailanya.cebotania.armor.SkiesRod(equipment), this);
+        events.registerEvents(new net.bailanya.cebotania.armor.AncientWills(), this);
+        Bukkit.getScheduler().runTaskTimer(this, armorEffects, 1L, 1L);
+        events.registerEvents(new net.bailanya.cebotania.block.ManaPoolInteractions(), this);
+        events.registerEvents(new net.bailanya.cebotania.listener.ManaTabletListener(), this);
         events.registerEvents(new net.bailanya.cebotania.listener.ConnectionUpgrade(this), this);
         events.registerEvents(new net.bailanya.cebotania.block.MachineShapes(), this);
+        var reach = new net.bailanya.cebotania.bauble.ReachRing(equipment);
+        events.registerEvents(reach, this);
+        Bukkit.getOnlinePlayers().forEach(reach::refresh);
+        var miningWater = new net.bailanya.cebotania.bauble.MiningWaterRings(equipment);
+        events.registerEvents(miningWater, this);
+        Bukkit.getScheduler().runTaskTimer(this, miningWater, 1L, 1L);
+        var dodge = new net.bailanya.cebotania.bauble.DodgeRing(equipment);
+        events.registerEvents(dodge, this);
+        Bukkit.getScheduler().runTaskTimer(this, dodge, 1L, 1L);
         events.registerEvents(equipment, this);
         events.registerEvents(baubleMenu, this);
+        events.registerEvents(new net.bailanya.cebotania.bauble.TemperanceStone(), this);
         events.registerEvents(magnets, this);
         Bukkit.getScheduler().runTaskTimer(this, magnets, 1L, 1L);
         java.util.Objects.requireNonNull(getCommand("baubles")).setExecutor(baubleMenu);
 
         // 6) 命令
+        java.util.Objects.requireNonNull(getCommand("lexicon")).setExecutor((sender, cmd, label, args) -> {
+            if (sender instanceof org.bukkit.entity.Player player
+                    && net.bailanya.cebotania.lexicon.LexiconListener.holdingBook(player)) {
+                this.lexicon.navigate(player, args);
+            }
+            return true;
+        });
+
         PluginCommand command = getCommand("botania");
         if (command != null) {
             BotaniaCommand executor = new BotaniaCommand(this);
@@ -140,6 +172,9 @@ public final class CeBotaniaPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (armorEffects != null) armorEffects.clearPixies();
+        Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.ReachRing::clear);
+        Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.MiningWaterRings::clear);
         if (this.tickBus != null) {
             this.tickBus.stop();
         }

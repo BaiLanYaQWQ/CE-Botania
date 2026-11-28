@@ -66,7 +66,28 @@ public final class AcceptanceProbe extends JavaPlugin {
             checkSolidMachines(world);
             checkSwampBricks(world);
             PoolChecks.run(world);
-            getLogger().info("CE_ACCEPT POOLS variants=4 collision=upstream");
+            getLogger().info("CE_ACCEPT POOLS variants=4 collision=upstream capacities=1000000,1000000,10000,1000000"
+                    + " finite_transfer=both diluted_legacy=true creative_full_charge=tablet,both_rings");
+            TabletChecks.run(world);
+            var lexicon = ((net.bailanya.cebotania.CeBotaniaPlugin) Bukkit.getPluginManager()
+                    .getPlugin("CeBotania")).lexicon();
+            getLogger().info("CE_ACCEPT LEXICON " + LexiconChecks.run(lexicon));
+            ArmorChecks.run(world);
+            getLogger().info("CE_ACCEPT ARMOR pieces=16 discounts=10,10,20,40 repair=true migration=true terra_regen=true skies=true crafting=upgrade,ink,wills critical=true pixie=true");
+            getLogger().info("CE_ACCEPT TABLET capacity=500000 rate=1000 directions=both tint=empty,half,full,legacy"
+                    + " item_serialization=true direction_persistence=true transfer_bounds=true"
+                    + " wand=true dispenser=true despawn=true offhand_repair=true");
+            getLogger().info("CE_ACCEPT MANA_RINGS capacities=500000,2000000 directions=both"
+                    + " bar_cycle=empty,half,full,half,empty legacy_bar=true equipped_repair=true switching=true inventory_priority=true menu=true craft_mana=true");
+            getLogger().info("CE_ACCEPT AURA_RINGS cadence=50,10 packet=5 slots=independent"
+                    + " recipient_order=inventory,offhand,equipped unequipped=true full=true");
+            UtilityRingChecks.run(world);
+            getLogger().info("CE_ACCEPT MINING_RING haste=2 native_mining_speed=true swing_cost=5"
+                    + " duplicate_cost=10 split_source=true insufficient=true unequipped=true external_haste_preserved=true");
+            getLogger().info("CE_ACCEPT WATER_RING real_water=true conduit=1 dolphins_grace=1 cost_per_tick=3"
+                    + " duplicate_cost=3 grace_ticks=60 grace_survives_unequip=true never_sufficient=true"
+                    + " leave_water=true unequipped=true temperance=true split_source=true external_conduit_preserved=true"
+                    + " mixed_slot_order=true");
             int spreaders = SpreaderChecks.run(world);
             getLogger().info("CE_ACCEPT SPREADERS states=" + spreaders + " collision=upstream");
             StepChecks.run(world);
@@ -95,10 +116,32 @@ public final class AcceptanceProbe extends JavaPlugin {
                 PotChecks.checkGeneratedModels(pots);
                 getLogger().info("CE_ACCEPT POTTED_PLANTS count=" + pots.size()
                         + " collision=vanilla visual_models=verified vanilla_interactions=2");
-                Bukkit.getScheduler().runTask(this, () -> SparkChecks.run(this, world, this::finish));
+                Bukkit.getScheduler().runTask(this, () -> MovementRingChecks.run(this, world, failure -> {
+                    if (failure == null) {
+                        MagnetRingChecks.run(this, world, error -> {
+                            if (error == null) {
+                                checkMirrorThenSparks(world);
+                            } else {
+                                finish(error);
+                            }
+                        });
+                    } else {
+                        finish(failure);
+                    }
+                }));
             } catch (Exception | LinkageError failure) {
                 getLogger().log(Level.WARNING, "Generated plant model check failed", failure);
                 Bukkit.getScheduler().runTask(this, () -> finish(failure.toString()));
+            }
+        });
+    }
+
+    private void checkMirrorThenSparks(World world) {
+        MirrorChecks.run(this, world, failure -> {
+            if (failure == null) {
+                SparkChecks.run(this, world, this::finish);
+            } else {
+                finish(failure);
             }
         });
     }

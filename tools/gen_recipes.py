@@ -7,10 +7,11 @@
 
 能转的：
   minecraft:crafting_shaped / botania:twig_wand      -> type: shaped
-  minecraft:crafting_shapeless / botania:mana_upgrade_shapeless -> type: shapeless
+  minecraft:crafting_shapeless -> type: shapeless
+  普通/高级魔力之戒 -> shaped_transform / shapeless_transform（保留原有魔力）
 转不了的（跳过，日志里报数）：
   botania:nbt_output_wrapper   输出带 NBT 变体，CE 没有对应概念
-  botania:armor_upgrade 等     上游自定义配方类型，靠特殊逻辑，得在插件里实现
+  botania:armor_upgrade 使用 shaped_transform 继承原护甲上的数据。
 
 标签引用统一写成 `#botania:xxx`；物品侧由 gen_content.py 挂上对应的 tags。
 """
@@ -26,6 +27,10 @@ OUT = ROOT / "pack" / "configuration" / "recipes" / "generated_recipes.yml"
 
 SHAPED_TYPES = {"minecraft:crafting_shaped", "botania:twig_wand"}
 SHAPELESS_TYPES = {"minecraft:crafting_shapeless", "botania:mana_upgrade_shapeless"}
+MANA_RING_SOURCES = {
+    "botania:mana_ring": "botania:mana_tablet",
+    "botania:mana_ring_greater": "botania:mana_ring",
+}
 
 
 def as_ingredient(node) -> str | None:
@@ -65,8 +70,9 @@ def convert(entry: dict) -> dict | None:
     if out is None:
         return None
     item, count = out
+    mana_source = MANA_RING_SOURCES.get(entry.get("id"))
 
-    if kind in SHAPED_TYPES:
+    if kind in SHAPED_TYPES or kind == "botania:armor_upgrade" or (kind == "botania:mana_upgrade" and mana_source):
         pattern = entry.get("pattern")
         key = entry.get("key")
         if not pattern or not key:
@@ -86,6 +92,8 @@ def convert(entry: dict) -> dict | None:
             "result": (item, count),
             "id": entry.get("id", ""),
             "group": entry.get("group"),
+            "armor_source": ingredients["A"] if kind == "botania:armor_upgrade" else None,
+            "mana_source": mana_source,
         }
 
     if kind in SHAPELESS_TYPES:
@@ -107,6 +115,7 @@ def convert(entry: dict) -> dict | None:
             "result": (item, count),
             "id": entry.get("id", ""),
             "group": entry.get("group"),
+            "mana_source": mana_source,
         }
     return None
 
@@ -126,7 +135,9 @@ def render(recipes: list[dict]) -> str:
     for index, recipe in enumerate(recipes):
         rid = recipe["id"] or f"botania:generated_{index}"
         lines.append(f"  {rid}:")
-        lines.append(f"    type: {recipe['type']}")
+        source = recipe.get("mana_source") or recipe.get("armor_source")
+        recipe_type = recipe["type"] + ("_transform" if source else "")
+        lines.append(f"    type: {recipe_type}")
         if recipe.get("category"):
             lines.append(f"    category: {recipe['category']}")
         if recipe.get("group"):
@@ -140,7 +151,19 @@ def render(recipes: list[dict]) -> str:
                 lines.append(f"      - '{row}'")
         lines.append("    ingredients:")
         for symbol, value in recipe["ingredients"].items():
-            lines.append(f"      '{symbol}': {yaml_scalar(value)}")
+            if value == source:
+                lines.append(f"      '{symbol}':")
+                lines.append(f"        item: {yaml_scalar(value)}")
+                lines.append("        source: true")
+            else:
+                lines.append(f"      '{symbol}': {yaml_scalar(value)}")
+        if source:
+            lines.append("    merge-components: false")
+            lines.append("    transform-processors:")
+            processor = recipe.get("processor") or ("carry_armor" if recipe.get("armor_source") else "carry_mana")
+            lines.append(f"      - type: botania:{processor}")
+            if recipe.get("will"):
+                lines.append(f"        will: {recipe['will']}")
         item, count = recipe["result"]
         lines.append("    result:")
         lines.append(f"      id: {item}")
@@ -161,7 +184,28 @@ def main() -> int:
             kind = entry.get("type", "?")
             skipped[kind] = skipped.get(kind, 0) + 1
             continue
+        path = recipe["id"].removeprefix("botania:")
+        if ("floating_" in path or (path.startswith("apothecary_") and path != "apothecary_default")
+                or path == "laputa_shard"):
+            continue
         converted.append(recipe)
+        if path == "redstone_root":
+            converted.append({**recipe, "id": "botania:redstone_root_from_grass",
+                              "ingredients": {"A": "minecraft:redstone", "B": "minecraft:short_grass"}})
+    converted.append({"id": "botania:terrasteel_nugget_from_ingot", "type": "shapeless", "category": "misc",
+                      "ingredients": {"A": "botania:terrasteel_ingot"}, "result": ("botania:terrasteel_nugget", 9)})
+    # Upstream special recipes have no static result or ingredients in datagen.
+    def infusion(source, ingredient, name, processor, **fields):
+        converted.append({"id": "botania:" + name, "type": "shapeless", "category": "equipment",
+                          "ingredients": {"A": source, "B": "botania:" + ingredient},
+                          "armor_source": source, "result": (source, 1), "processor": processor, **fields})
+    for material in ("manasteel", "elementium", "terrasteel", "manaweave"):
+        for part in ("helmet", "chestplate", "leggings", "boots"):
+            armor = material + "_" + part
+            infusion("botania:" + armor, "phantom_ink", "ink_" + armor, "phantom_ink")
+    for will in ("ahrim", "dharok", "guthan", "karil", "torag", "verac"):
+        infusion("botania:terrasteel_helmet", "ancient_will_" + will, "attach_will_" + will,
+                 "ancient_will", will=will)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(render(converted), encoding="utf-8")
     print(f"转换 {len(converted)} 条配方 -> {OUT}")

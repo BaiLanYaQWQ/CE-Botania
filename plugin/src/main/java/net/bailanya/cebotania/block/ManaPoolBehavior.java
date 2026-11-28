@@ -35,11 +35,13 @@ public final class ManaPoolBehavior extends BukkitBlockBehavior implements Entit
     }
 
     private final CeBotaniaPlugin plugin;
+    private final String poolId;
     private int controllerId;
 
     private ManaPoolBehavior(CeBotaniaPlugin plugin, BlockDefinition block) {
         super(block);
         this.plugin = plugin;
+        this.poolId = block.id().value();
     }
 
     @Override
@@ -49,23 +51,19 @@ public final class ManaPoolBehavior extends BukkitBlockBehavior implements Entit
 
     @Override
     public BlockEntityController createBlockEntityController(BlockEntity blockEntity) {
-        return new ManaPoolController(blockEntity);
+        return new ManaPoolController(blockEntity, poolId);
     }
 
     @Override
     public InteractionResult useWithoutItem(UseOnContext context, ImmutableBlockState state) {
+        Player player = context.getPlayer();
         ManaPoolController pool = controllerAt(context.getLevel(), context.getClickedPos());
-        if (pool == null) {
+        if (pool == null || player == null
+                || !(player.platformPlayer() instanceof org.bukkit.entity.Player bukkit)
+                || !BotaniaItems.holdingWand(bukkit)) {
             return InteractionResult.PASS;
         }
-        if (context.getPlayer().platformPlayer() instanceof org.bukkit.entity.Player bukkit) {
-            if (!BotaniaItems.holdingWand(bukkit)) {
-                return InteractionResult.PASS;
-            }
-            Platform.send(bukkit, "<aqua>魔力池 <white>" + Platform.mana(pool.mana())
-                    + " <gray>/ <white>" + Platform.mana(pool.capacity())
-                    + " <dark_gray>(" + Math.round(pool.fillRatio() * 100) + "%)");
-        }
+        showStatus(bukkit, pool);
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
 
@@ -80,11 +78,8 @@ public final class ManaPoolBehavior extends BukkitBlockBehavior implements Entit
             return InteractionResult.PASS;
         }
         ItemStack held = bukkit.getInventory().getItemInMainHand();
-        // 手持森林法杖：查看魔力（玩家手持物品时走的是 useOnBlock，不是 useWithoutItem）
         if (BotaniaItems.holdingWand(bukkit)) {
-            Platform.send(bukkit, "<aqua>魔力池 <white>" + Platform.mana(pool.mana())
-                    + " <gray>/ <white>" + Platform.mana(pool.capacity())
-                    + " <dark_gray>(" + Math.round(pool.fillRatio() * 100) + "%)");
+            showStatus(bukkit, pool);
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
         // 手持火花 → 安装
@@ -156,6 +151,13 @@ public final class ManaPoolBehavior extends BukkitBlockBehavior implements Entit
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
 
+    static void showStatus(org.bukkit.entity.Player player, ManaPoolController pool) {
+        String mode = pool.isOutputting() ? "池子 → 石板/指环" : "石板/指环 → 池子";
+        Platform.send(player, "<aqua>魔力池 <white>" + Platform.mana(pool.mana())
+                + " <gray>/ <white>" + Platform.mana(pool.capacity())
+                + " <dark_gray>(" + Math.round(pool.fillRatio() * 100) + "%)"
+                + " <gray>· <aqua>" + mode);
+    }
 
     /** 池子正下方是不是指定的催化剂方块。 */
     private boolean hasCatalyst(ManaPoolController pool, String expected) {

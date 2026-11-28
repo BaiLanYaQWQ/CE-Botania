@@ -1,0 +1,55 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "palette": "botania:item/mana_bar/palette"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        1,
+        9
+      ],
+      "to": [
+        15,
+        3,
+        9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1,
+            1,
+            7,
+            15
+          ],
+          "texture": "#palette"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        9.1
+      ],
+      "to": [
+        13,
+        3,
+        9.1
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            9,
+            1,
+            15,
+            15
+          ],
+          "texture": "#palette",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

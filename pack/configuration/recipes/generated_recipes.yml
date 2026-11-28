@@ -3730,12 +3730,35 @@ recipes:
     result:
       id: botania:mana_quartz_stairs
       count: 4
+  botania:mana_ring:
+    type: shaped_transform
+    category: equipment
+    pattern:
+      - 'TI '
+      - 'I I'
+      - ' I '
+    ingredients:
+      'I': 'botania:manasteel_ingot'
+      'T':
+        item: 'botania:mana_tablet'
+        source: true
+    merge-components: false
+    transform-processors:
+      - type: botania:carry_mana
+    result:
+      id: botania:mana_ring
+      count: 1
   botania:mana_ring_greater:
-    type: shapeless
+    type: shapeless_transform
     category: equipment
     ingredients:
       'A': '#botania:terrasteel_ingots'
-      'B': 'botania:mana_ring'
+      'B':
+        item: 'botania:mana_ring'
+        source: true
+    merge-components: false
+    transform-processors:
+      - type: botania:carry_mana
     result:
       id: botania:mana_ring_greater
       count: 1
@@ -6841,6 +6864,86 @@ recipes:
     result:
       id: botania:terrasteel_block
       count: 1
+  botania:terrasteel_boots:
+    type: shaped_transform
+    category: equipment
+    pattern:
+      - 'TRT'
+      - 'SAS'
+      - ' S '
+    ingredients:
+      'A':
+        item: 'botania:manasteel_boots'
+        source: true
+      'R': 'botania:rune_winter'
+      'S': '#botania:terrasteel_ingots'
+      'T': 'botania:livingwood_twig'
+    merge-components: false
+    transform-processors:
+      - type: botania:carry_armor
+    result:
+      id: botania:terrasteel_boots
+      count: 1
+  botania:terrasteel_chestplate:
+    type: shaped_transform
+    category: equipment
+    pattern:
+      - 'TRT'
+      - 'SAS'
+      - ' S '
+    ingredients:
+      'A':
+        item: 'botania:manasteel_chestplate'
+        source: true
+      'R': 'botania:rune_summer'
+      'S': '#botania:terrasteel_ingots'
+      'T': 'botania:livingwood_twig'
+    merge-components: false
+    transform-processors:
+      - type: botania:carry_armor
+    result:
+      id: botania:terrasteel_chestplate
+      count: 1
+  botania:terrasteel_helmet:
+    type: shaped_transform
+    category: equipment
+    pattern:
+      - 'TRT'
+      - 'SAS'
+      - ' S '
+    ingredients:
+      'A':
+        item: 'botania:manasteel_helmet'
+        source: true
+      'R': 'botania:rune_spring'
+      'S': '#botania:terrasteel_ingots'
+      'T': 'botania:livingwood_twig'
+    merge-components: false
+    transform-processors:
+      - type: botania:carry_armor
+    result:
+      id: botania:terrasteel_helmet
+      count: 1
+  botania:terrasteel_leggings:
+    type: shaped_transform
+    category: equipment
+    pattern:
+      - 'TRT'
+      - 'SAS'
+      - ' S '
+    ingredients:
+      'A':
+        item: 'botania:manasteel_leggings'
+        source: true
+      'R': 'botania:rune_autumn'
+      'S': '#botania:terrasteel_ingots'
+      'T': 'botania:livingwood_twig'
+    merge-components: false
+    transform-processors:
+      - type: botania:carry_armor
+    result:
+      id: botania:terrasteel_leggings
+      count: 1
   botania:teru_teru_bozu:
     type: shaped
     category: misc
@@ -7212,12 +7315,325 @@ recipes:
     result:
       id: botania:yellow_shiny_flower
       count: 1
-
   botania:terrasteel_nugget_from_ingot:
     type: shapeless
     category: misc
     ingredients:
-      - 'botania:terrasteel_ingot'
+      'A': 'botania:terrasteel_ingot'
     result:
-      id: 'botania:terrasteel_nugget'
+      id: botania:terrasteel_nugget
       count: 9
+  botania:ink_manasteel_helmet:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:manasteel_helmet'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:manasteel_helmet
+      count: 1
+  botania:ink_manasteel_chestplate:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:manasteel_chestplate'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:manasteel_chestplate
+      count: 1
+  botania:ink_manasteel_leggings:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:manasteel_leggings'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:manasteel_leggings
+      count: 1
+  botania:ink_manasteel_boots:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:manasteel_boots'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:manasteel_boots
+      count: 1
+  botania:ink_elementium_helmet:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:elementium_helmet'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:elementium_helmet
+      count: 1
+  botania:ink_elementium_chestplate:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:elementium_chestplate'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:elementium_chestplate
+      count: 1
+  botania:ink_elementium_leggings:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:elementium_leggings'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:elementium_leggings
+      count: 1
+  botania:ink_elementium_boots:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:elementium_boots'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:elementium_boots
+      count: 1
+  botania:ink_terrasteel_helmet:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:terrasteel_helmet'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:terrasteel_helmet
+      count: 1
+  botania:ink_terrasteel_chestplate:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:terrasteel_chestplate'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:terrasteel_chestplate
+      count: 1
+  botania:ink_terrasteel_leggings:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:terrasteel_leggings'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:terrasteel_leggings
+      count: 1
+  botania:ink_terrasteel_boots:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:terrasteel_boots'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:terrasteel_boots
+      count: 1
+  botania:ink_manaweave_helmet:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:manaweave_helmet'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:manaweave_helmet
+      count: 1
+  botania:ink_manaweave_chestplate:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:manaweave_chestplate'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:manaweave_chestplate
+      count: 1
+  botania:ink_manaweave_leggings:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:manaweave_leggings'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:manaweave_leggings
+      count: 1
+  botania:ink_manaweave_boots:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:manaweave_boots'
+        source: true
+      'B': 'botania:phantom_ink'
+    merge-components: false
+    transform-processors:
+      - type: botania:phantom_ink
+    result:
+      id: botania:manaweave_boots
+      count: 1
+  botania:attach_will_ahrim:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:terrasteel_helmet'
+        source: true
+      'B': 'botania:ancient_will_ahrim'
+    merge-components: false
+    transform-processors:
+      - type: botania:ancient_will
+        will: ahrim
+    result:
+      id: botania:terrasteel_helmet
+      count: 1
+  botania:attach_will_dharok:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:terrasteel_helmet'
+        source: true
+      'B': 'botania:ancient_will_dharok'
+    merge-components: false
+    transform-processors:
+      - type: botania:ancient_will
+        will: dharok
+    result:
+      id: botania:terrasteel_helmet
+      count: 1
+  botania:attach_will_guthan:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:terrasteel_helmet'
+        source: true
+      'B': 'botania:ancient_will_guthan'
+    merge-components: false
+    transform-processors:
+      - type: botania:ancient_will
+        will: guthan
+    result:
+      id: botania:terrasteel_helmet
+      count: 1
+  botania:attach_will_karil:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:terrasteel_helmet'
+        source: true
+      'B': 'botania:ancient_will_karil'
+    merge-components: false
+    transform-processors:
+      - type: botania:ancient_will
+        will: karil
+    result:
+      id: botania:terrasteel_helmet
+      count: 1
+  botania:attach_will_torag:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:terrasteel_helmet'
+        source: true
+      'B': 'botania:ancient_will_torag'
+    merge-components: false
+    transform-processors:
+      - type: botania:ancient_will
+        will: torag
+    result:
+      id: botania:terrasteel_helmet
+      count: 1
+  botania:attach_will_verac:
+    type: shapeless_transform
+    category: equipment
+    ingredients:
+      'A':
+        item: 'botania:terrasteel_helmet'
+        source: true
+      'B': 'botania:ancient_will_verac'
+    merge-components: false
+    transform-processors:
+      - type: botania:ancient_will
+        will: verac
+    result:
+      id: botania:terrasteel_helmet
+      count: 1

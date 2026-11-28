@@ -760,19 +760,67 @@ blocks:
             - type: item
               item: botania:bellethorn_chibi
   botania:bellows:
-    state:
-      auto_state:
-        type: sugar_cane
-        id: transparent
-      transparent: true
-      entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/bellows
-        display_transform: none
-        scale: 1.0
-        translation: '0,0,0'
-        rotation: '0,180,0'
+    behavior:
+      type: botania:bellows
+    states:
+      properties:
+        facing:
+          type: horizontal_direction
+          default: south
+      appearances:
+        north:
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/bellows
+            display_transform: none
+            rotation: '0,0,0'
+        east:
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/bellows
+            display_transform: none
+            rotation: '0,270,0'
+        south:
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/bellows
+            display_transform: none
+            rotation: '0,180,0'
+        west:
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/bellows
+            display_transform: none
+            rotation: '0,90,0'
+      variants:
+        'facing=north':
+          appearance: north
+        'facing=east':
+          appearance: east
+        'facing=south':
+          appearance: south
+        'facing=west':
+          appearance: west
     settings:
       support_shape: cobweb
       sounds:

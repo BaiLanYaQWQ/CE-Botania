@@ -101,14 +101,14 @@ public final class BaubleMenu implements CommandExecutor, Listener {
                 event.setCancelled(true);
                 if (isEmptyCursorClick(event)) {
                     if (rawSlot == FIRST_RING_SLOT) {
-                        takeOff(player, menu, 0, rawSlot);
+                        takeOff(player, 0);
                     } else if (rawSlot == SECOND_RING_SLOT) {
-                        takeOff(player, menu, 1, rawSlot);
+                        takeOff(player, 1);
                     }
                 }
             } else if (isEmptyCursorClick(event) && BaubleEquipment.isRing(event.getCurrentItem())) {
                 event.setCancelled(true);
-                putOn(player, menu, event.getSlot(), event.getCurrentItem());
+                putOn(player, event.getSlot(), event.getCurrentItem());
             }
         } catch (RuntimeException failure) {
             this.plugin.getLogger().log(Level.WARNING, "无法保存玩家饰品 " + player.getUniqueId(), failure);
@@ -121,7 +121,7 @@ public final class BaubleMenu implements CommandExecutor, Listener {
                 && isEmpty(event.getView().getCursor());
     }
 
-    private void putOn(Player player, Menu menu, int inventorySlot, ItemStack item) {
+    private void putOn(Player player, int inventorySlot, ItemStack item) {
         int ringSlot = isEmpty(this.equipment.get(player, 0)) ? 0 : 1;
         if (!isEmpty(this.equipment.get(player, ringSlot))) {
             player.sendMessage(Platform.mm("<red>两个戒指槽都已装备。"));
@@ -133,22 +133,20 @@ public final class BaubleMenu implements CommandExecutor, Listener {
         }
         this.equipment.set(player, ringSlot, item);
         player.getInventory().setItem(inventorySlot, null);
-        renderSlot(menu.inventory, ringSlot == 0 ? FIRST_RING_SLOT : SECOND_RING_SLOT, item);
     }
 
-    private void takeOff(Player player, Menu menu, int ringSlot, int rawSlot) {
+    private void takeOff(Player player, int ringSlot) {
         ItemStack item = this.equipment.get(player, ringSlot);
         if (isEmpty(item)) {
             return;
         }
         int destination = player.getInventory().firstEmpty();
         if (destination == -1) {
-            player.sendMessage(Platform.mm("<red>背包已满，磁化指环仍在饰品栏。"));
+            player.sendMessage(Platform.mm("<red>背包已满，戒指仍在饰品栏。"));
             return;
         }
         this.equipment.set(player, ringSlot, null);
         player.getInventory().setItem(destination, item);
-        renderSlot(menu.inventory, rawSlot, null);
     }
 
     private void open(Player player) {
@@ -172,11 +170,18 @@ public final class BaubleMenu implements CommandExecutor, Listener {
         player.openInventory(menu.inventory);
     }
 
+    static void refreshSlot(Player player, int slot, ItemStack item) {
+        Inventory inventory = player.getOpenInventory().getTopInventory();
+        if (inventory.getHolder(false) instanceof Menu menu && menu.owner.equals(player.getUniqueId())) {
+            renderSlot(inventory, slot == 0 ? FIRST_RING_SLOT : SECOND_RING_SLOT, item);
+        }
+    }
+
     private static void renderSlot(Inventory inventory, int rawSlot, ItemStack equipped) {
         // 保留与戒指不兼容的占位物品，阻止快速拖放进入空戒指槽。
         inventory.setItem(rawSlot, isEmpty(equipped)
                 ? pane(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
-                        rawSlot == FIRST_RING_SLOT ? "<gray>磁化指环槽 1" : "<gray>磁化指环槽 2")
+                        rawSlot == FIRST_RING_SLOT ? "<gray>戒指槽 1" : "<gray>戒指槽 2")
                 : equipped.clone());
     }
 

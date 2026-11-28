@@ -108,8 +108,8 @@ final class MachineCommands {
         }
         var pool = entity.controller.get(ManaPoolController.class, 0);
         if (pool != null) {
-            pool.insert(amount);
-            sender.sendMessage("§a灌入 " + amount + "，池子现在 " + pool.mana());
+            long accepted = pool.insert(amount);
+            sender.sendMessage("§a灌入 " + accepted + "，池子现在 " + pool.mana());
             return;
         }
         var spreader = entity.controller.get(

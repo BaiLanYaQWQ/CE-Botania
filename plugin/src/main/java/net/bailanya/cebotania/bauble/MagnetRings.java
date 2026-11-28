@@ -6,6 +6,7 @@ import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Item;
@@ -14,10 +15,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerDropItemEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -33,8 +33,8 @@ public final class MagnetRings implements Runnable, Listener {
             "botania:mana_pool", "botania:creative_pool", "botania:diluted_pool",
             "botania:fabulous_pool", "botania:terra_plate", "botania:runic_altar");
 
+    private static final NamespacedKey COOLDOWN = new NamespacedKey("cebotania", "magnet_cooldown");
     private final BaubleEquipment equipment;
-    private final Map<UUID, Integer> dropCooldowns = new HashMap<>();
 
     public MagnetRings(BaubleEquipment equipment) {
         this.equipment = equipment;
@@ -42,21 +42,31 @@ public final class MagnetRings implements Runnable, Listener {
 
     @Override
     public void run() {
-        TickBus bus = BotaniaRuntime.tickBus();
-        int now = Bukkit.getCurrentTick();
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.isDead() || player.isSneaking() || player.getGameMode() == GameMode.SPECTATOR) {
+            tick(player);
+        }
+    }
+
+    public void tick(Player player) {
+        if (player.isDead() || player.getGameMode() == GameMode.SPECTATOR) {
+            return;
+        }
+        TickBus bus = BotaniaRuntime.tickBus();
+        for (int slot = 0; slot < 2; slot++) {
+            int range = range(this.equipment.equippedId(player, slot));
+            if (range == 0) {
                 continue;
             }
-            UUID playerId = player.getUniqueId();
-            Integer cooldown = this.dropCooldowns.get(playerId);
-            if (cooldown != null && cooldown - now > 0) {
-                continue;
+            Location target = player.getLocation();
+            if (bus != null && bus.suppressesMagnets(target)) {
+                return;
             }
-            this.dropCooldowns.remove(playerId);
-            int range = range(player);
-            if (range > 0) {
-                attract(player, playerId, range, bus);
+            ItemStack ring = this.equipment.get(player, slot);
+            int cooldown = ring.getPersistentDataContainer().getOrDefault(COOLDOWN, PersistentDataType.INTEGER, 0);
+            if (cooldown > 0) {
+                storeCooldown(player, slot, ring, cooldown - 1);
+            } else if (!player.isSneaking()) {
+                attract(player, target, range, bus);
             }
         }
     }
@@ -64,28 +74,35 @@ public final class MagnetRings implements Runnable, Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
         Player player = event.getPlayer();
-        if (range(player) > 0) {
-            this.dropCooldowns.put(player.getUniqueId(), Bukkit.getCurrentTick() + DROP_COOLDOWN);
+        for (int slot = 0; slot < 2; slot++) {
+            if (range(this.equipment.equippedId(player, slot)) > 0) {
+                storeCooldown(player, slot, this.equipment.get(player, slot), DROP_COOLDOWN);
+                return;
+            }
         }
     }
 
-    @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        this.dropCooldowns.remove(event.getPlayer().getUniqueId());
+    private void storeCooldown(Player player, int slot, ItemStack ring, int ticks) {
+        ring.editPersistentDataContainer(data -> {
+            if (ticks == 0) {
+                data.remove(COOLDOWN);
+            } else {
+                data.set(COOLDOWN, PersistentDataType.INTEGER, ticks);
+            }
+        });
+        this.equipment.set(player, slot, ring);
     }
 
-    private int range(Player player) {
-        if (this.equipment.hasEquipped(player, BaubleEquipment.GREATER_MAGNET_RING)) {
-            return GREATER_RANGE;
-        }
-        return this.equipment.hasEquipped(player, BaubleEquipment.MAGNET_RING) ? NORMAL_RANGE : 0;
+    private static int range(String id) {
+        return switch (id) {
+            case BaubleEquipment.MAGNET_RING -> NORMAL_RANGE;
+            case BaubleEquipment.GREATER_MAGNET_RING -> GREATER_RANGE;
+            case null, default -> 0;
+        };
     }
 
-    private static void attract(Player player, UUID playerId, int range, TickBus bus) {
-        var target = player.getLocation();
-        if (bus != null && bus.suppressesMagnets(target)) {
-            return;
-        }
+    private static void attract(Player player, Location target, int range, TickBus bus) {
+        UUID playerId = player.getUniqueId();
         target.add(0, 0.75, 0);
         var targetPosition = target.toVector();
         int pulled = 0;

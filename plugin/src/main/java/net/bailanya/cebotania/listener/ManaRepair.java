@@ -1,6 +1,9 @@
 package net.bailanya.cebotania.listener;
 
 import net.bailanya.cebotania.platform.BotaniaItems;
+import net.bailanya.cebotania.armor.BotaniaArmor;
+import net.bailanya.cebotania.bauble.BaubleEquipment;
+import net.bailanya.cebotania.bauble.BaubleMana;
 import org.bukkit.NamespacedKey;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -20,7 +23,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * {@code manaPerDamage} 点魔力，只要魔力够就不掉耐久；附魔"耐久"越高，
  * 实际扣魔力的次数越少（{@code random(unbreaking + 1) == 0} 才真扣）。</p>
  *
- * <p>魔力存在物品自己的 PDC 里，用<b>手持装备右键魔力池</b>充能。</p>
+ * <p>优先消耗装备自身储量，再查背包、副手与戒指槽；手镜从绑定的池子扣款。</p>
  */
 public final class ManaRepair implements Listener {
 
@@ -31,19 +34,23 @@ public final class ManaRepair implements Listener {
 
     private final NamespacedKey key;
 
-    public ManaRepair(Plugin plugin) {
+    private final BaubleEquipment equipment;
+
+    public ManaRepair(Plugin plugin, BaubleEquipment equipment) {
+        this.equipment = equipment;
         this.key = new NamespacedKey(plugin, "stored_mana");
     }
 
     /** 这件物品是不是能存魔力的魔钢装备。 */
     public static boolean isManasteel(ItemStack stack) {
         String id = BotaniaItems.idOf(stack);
+        if (BotaniaArmor.of(id) != null) return false;
         return id.startsWith("botania:manasteel_") || id.startsWith("botania:elementium_")
                 || id.startsWith("botania:terrasteel_");
     }
 
     public long stored(ItemStack stack) {
-        if (stack == null || !isManasteel(stack)) {
+        if (stack == null) {
             return 0;
         }
         ItemMeta meta = stack.getItemMeta();
@@ -55,21 +62,24 @@ public final class ManaRepair implements Listener {
     }
 
     public void setStored(ItemStack stack, long amount) {
-        if (stack == null || !isManasteel(stack)) {
-            return;   // 法杖之类的普通物品不写魔力标记
+        boolean legacyArmor = BotaniaArmor.of(BotaniaItems.idOf(stack)) != null && stored(stack) > 0;
+        if (!isManasteel(stack) && !legacyArmor) {
+            return;
         }
         ItemMeta meta = stack.getItemMeta();
         if (meta == null) {
             return;
         }
         long clamped = Math.max(0, Math.min(CAPACITY, amount));
-        meta.getPersistentDataContainer().set(this.key, PersistentDataType.LONG, clamped);
-        applyLore(meta, clamped);
+        if (legacyArmor) clamped = Math.min(clamped, stored(stack));
+        if (legacyArmor && clamped == 0) meta.getPersistentDataContainer().remove(this.key);
+        else meta.getPersistentDataContainer().set(this.key, PersistentDataType.LONG, clamped);
+        applyLore(meta, clamped, !legacyArmor || clamped > 0);
         stack.setItemMeta(meta);
     }
 
     /** 把"魔力 X / Y"写进物品 lore。 */
-    private void applyLore(ItemMeta meta, long stored) {
+    private void applyLore(ItemMeta meta, long stored, boolean show) {
         try {
             var lore = meta.lore();
             if (lore == null) {
@@ -81,7 +91,7 @@ public final class ManaRepair implements Listener {
             lore.removeIf(line -> line.toString().contains("魔力"));
             var component = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(
                     "<dark_gray>魔力 <aqua>" + stored + "</aqua><dark_gray> / " + CAPACITY + "</dark_gray>");
-            lore.add(component);
+            if (show) lore.add(component);
             meta.lore(lore);
         } catch (Throwable ignored) {
             // 老版本 API 差异就跳过
@@ -109,6 +119,7 @@ public final class ManaRepair implements Listener {
 
     /** 往装备里灌魔力，返回实际吃进去的量。 */
     public long charge(ItemStack stack, long amount) {
+        if (!isManasteel(stack)) return 0;
         long current = stored(stack);
         long room = CAPACITY - current;
         long accepted = Math.max(0, Math.min(room, amount));
@@ -121,8 +132,16 @@ public final class ManaRepair implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(PlayerItemDamageEvent event) {
         ItemStack stack = event.getItem();
+        String id = BotaniaItems.idOf(stack);
+        boolean armor = BotaniaArmor.of(id) != null;
+        if ((!armor && !isManasteel(stack)) || event.getDamage() <= 0) {
+            return;
+        }
+        int cost = BotaniaArmor.toolCost(event.getPlayer(), armor ? BotaniaArmor.manaPerDamage(id) : (int) MANA_PER_DAMAGE);
         long stored = stored(stack);
-        if (stored < MANA_PER_DAMAGE) {
+        var funds = BaubleMana.find(event.getPlayer(), equipment, (long) cost * event.getDamage() - stored);
+        long available = stored + funds.available();
+        if (available < cost) {
             return;
         }
         // 附魔耐久越高，越可能"白嫖"这次耐久伤害
@@ -134,17 +153,21 @@ public final class ManaRepair implements Listener {
         }
         int remaining = event.getDamage();
         long spent = 0;
-        while (remaining > 0 && (stored - spent) >= MANA_PER_DAMAGE) {
+        while (remaining > 0 && available - spent >= cost) {
             if (ThreadLocalRandom.current().nextInt(Math.max(1, unbreaking + 1)) == 0) {
-                spent += MANA_PER_DAMAGE;
+                spent += cost;
             }
             remaining--;
         }
         if (remaining == event.getDamage()) {
             return;  // 一点都没抵消就别动了
         }
-        if (spent > 0) {
-            setStored(stack, stored - spent);
+        long fromEquipment = Math.min(stored, spent);
+        if (!funds.spend(spent - fromEquipment)) {
+            return;
+        }
+        if (fromEquipment > 0) {
+            setStored(stack, stored - fromEquipment);
         }
         event.setDamage(remaining);
     }

@@ -1,0 +1,18 @@
+{
+  "dash": {
+    "sounds": [
+      "botania:dash"
+    ],
+    "subtitle": "botania.subtitle.dash"
+  },
+  "air_rod": {
+    "sounds": [
+      {
+        "name": "botania:airrod",
+        "volume": 0.1,
+        "pitch": 0.25
+      }
+    ],
+    "subtitle": "botania.subtitle.airRod"
+  }
+}

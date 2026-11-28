@@ -9,28 +9,22 @@
 
 产物：
     plugin/src/main/resources/data/lexicon/lexicon.json
+    pack/resourcepack/assets/botania/{font,textures/gui/lexicon}/
 
-结构：
-    {
-      "categories": [
-        {"id": "basics", "name": "入门", "icon": "botania:lexicon", "sortnum": 0,
-         "entries": [
-            {"id": "welcome", "title": "欢迎来到植物魔法世界", "icon": "botania:...",
-             "pages": [{"type": "text", "text": "..."},
-                       {"type": "recipe", "station": "crafting",
-                        "lines": ["活石 ×5", "魔力珍珠 ×1"], "result": "魔力池 ×1"}]}
-         ]}
-      ]
-    }
-
-正文里的 Patchouli 标记会在这里清洗掉 —— 成书只认 § 格式码，不认 $(...)。
 """
 from __future__ import annotations
 
 import json
 import re
 import sys
+from collections import Counter, defaultdict
 from pathlib import Path
+
+from gen_reading_assets import ASSETS, glyph
+from lexicon_atlas import write_fonts
+import lexicon_crafting as crafting
+import lexicon_stations as stations
+from lexicon_sprites import SpriteLibrary
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build" / "upstream_lexicon"
@@ -39,9 +33,9 @@ RECIPES = ROOT / "build" / "recipes"
 MC_LANG = ROOT / "build" / "upstream_lang" / "minecraft_zh_cn.json"
 OUT = ROOT / "plugin" / "src" / "main" / "resources" / "data" / "lexicon"
 
-# 成书单页上限（字符）；超了就拆页，末尾标"（续）"
-BOOK_LINES = 13       # 成书一页 14 行，留一行给"（续）"
-LINE_CHAR_LIMIT = 19  # 中文每行约 19 字不会溢出
+# Vanilla written books have 114 px of text width and fourteen 9 px lines.
+BOOK_LINES = 14
+LINE_PIXEL_LIMIT = 110
 
 # 章节显示顺序（上游 sortnum 之外再兜个底）
 CATEGORY_ORDER = [
@@ -73,7 +67,7 @@ def clean_patchouli(text: str) -> str:
 
 
 def wrap_lines(text: str) -> list[str]:
-    """按成书的行宽硬折行（中文按字宽算，一个汉字占 1 格）。"""
+    """Conservatively budget for the default Chinese and Latin glyph advances."""
     import unicodedata
     lines: list[str] = []
     for paragraph in text.split("\n"):
@@ -81,10 +75,10 @@ def wrap_lines(text: str) -> list[str]:
             lines.append("")
             continue
         current = ""
-        width = 0.0
+        width = 0
         for ch in paragraph:
-            w = 1.0 if unicodedata.east_asian_width(ch) in ("W", "F") else 0.55
-            if width + w > LINE_CHAR_LIMIT:
+            w = 10 if unicodedata.east_asian_width(ch) in ("W", "F", "A") else 7
+            if width + w > LINE_PIXEL_LIMIT:
                 lines.append(current)
                 current, width = ch, w
             else:
@@ -96,37 +90,8 @@ def wrap_lines(text: str) -> list[str]:
 
 
 def split_pages(text: str) -> list[str]:
-    """折行后按 13 行一页切，保证成书里不会被截断。"""
     lines = wrap_lines(text)
-    if not lines:
-        return [""]
-    pages: list[str] = []
-    for start in range(0, len(lines), BOOK_LINES):
-        chunk = lines[start:start + BOOK_LINES]
-        if start + BOOK_LINES < len(lines):
-            chunk = chunk[:-1] + [chunk[-1] + "（续）"] if chunk else chunk
-        pages.append("\n".join(chunk))
-    return pages
-
-
-# 配方库：id -> 配方对象（从 build/recipes 里的上游 datagen 数据加载）
-RECIPE_INDEX: dict[str, dict] = {}
-
-
-def load_recipes() -> None:
-    for name in ("vanilla_crafting", "mana_infusion", "petal_apothecary",
-                 "runic_altar", "elven_trade", "pure_daisy"):
-        path = RECIPES / f"{name}.json"
-        if not path.is_file():
-            continue
-        try:
-            for entry in json.loads(path.read_text(encoding="utf-8")):
-                rid = entry.get("id", "")
-                if rid:
-                    RECIPE_INDEX[rid] = entry
-                    RECIPE_INDEX[rid.split("/")[-1]] = entry
-        except Exception:
-            continue
+    return ["\n".join(lines[i:i + BOOK_LINES]) for i in range(0, len(lines), BOOK_LINES)]
 
 
 MC_NAMES: dict[str, str] = {}
@@ -134,16 +99,18 @@ MC_NAMES: dict[str, str] = {}
 
 def item_name(node, lang: dict[str, str]) -> str:
     """{item:...} / {tag:...} / 字符串 → 中文名。"""
-    is_tag = False
+    if isinstance(node, (list, tuple)):
+        return "／".join(dict.fromkeys(item_name(n, lang) for n in node))
     if isinstance(node, str):
         ident = node
-        is_tag = node.startswith("#")
+
     elif isinstance(node, dict):
+        if node.get("brew"):
+            return lang["botania.brew." + node["brew"].split(":")[-1]] + "精酿"
         if node.get("tag"):
-            is_tag = True
             ident = "#" + str(node["tag"]).lstrip("#")
         else:
-            ident = node.get("item") or node.get("name") or ""
+            ident = node.get("item") or node.get("block") or node.get("id") or node.get("name") or ""
             if isinstance(ident, dict):
                 ident = ident.get("id", "")
     else:
@@ -155,16 +122,21 @@ def item_name(node, lang: dict[str, str]) -> str:
         pretty = {
             "botania:petals": "任意神秘花瓣",
             "botania:mana_dusts": "任意魔力粉尘",
-            "botania:manasteel_ingots": "魔钢锭",
+            "botania:manasteel_ingots": "魔力钢锭",
             "botania:livingwood_logs": "任意活木",
             "botania:livingrock": "活石",
             "botania:terrasteel_ingots": "泰拉钢锭",
             "minecraft:planks": "任意木板",
             "minecraft:logs": "任意原木",
             "minecraft:wool": "任意羊毛",
+            "minecraft:wool_carpets": "任意羊毛地毯",
+            "minecraft:saplings": "任意树苗",
+            "minecraft:sand": "任意沙子",
+            "minecraft:leaves": "任意树叶",
             "minecraft:coals": "任意煤炭",
         }.get(tag)
-        return pretty if pretty else tag.split(":")[-1]
+        return pretty or lang.get("tag." + tag.replace(":", ".").replace("/", ".")) or MC_NAMES.get(
+            "tag.item." + tag.replace(":", ".").replace("/", ".")) or tag
     path = ident.split(":", 1)[-1]
     ns = ident.split(":", 1)[0] if ":" in ident else "minecraft"
     if ns == "minecraft":
@@ -181,57 +153,105 @@ def item_name(node, lang: dict[str, str]) -> str:
     return path
 
 
-def describe_recipe(recipe_id: str, lang: dict[str, str]) -> list[str]:
-    """把一条配方翻成几行可读文本。"""
-    entry = RECIPE_INDEX.get(recipe_id) or RECIPE_INDEX.get(recipe_id.split("/")[-1])
-    if entry is None:
-        return [f"（找不到配方数据：{recipe_id}）"]
-    lines: list[str] = []
-    kind = entry.get("type", "")
-
-    # 有序合成：摆法 + 材料
-    if "crafting_shaped" in kind and entry.get("pattern"):
-        lines.append("摆法：")
-        lines.extend("  " + str(row).replace(" ", "·") for row in entry["pattern"])
-        key = entry.get("key", {})
-        if key:
-            lines.append("材料：")
-            for symbol, node in key.items():
-                lines.append(f"  {symbol} = {item_name(node, lang)}")
-    # 无序合成
-    elif "crafting_shapeless" in kind and entry.get("ingredients"):
-        lines.append("材料（无序）：")
-        for node in entry["ingredients"]:
-            lines.append("  " + item_name(node, lang))
-    elif entry.get("ingredients") or entry.get("input"):
-        lines.append("材料：")
-        for node in (entry.get("ingredients") or [entry["input"]]):
-            lines.append("  " + item_name(node, lang))
-
-    if entry.get("mana"):
-        lines.append(f"魔力：{entry['mana']}")
-    catalyst = entry.get("catalyst")
-    if isinstance(catalyst, dict) and catalyst.get("block"):
-        lines.append("催化剂：" + item_name(catalyst["block"], lang))
-    if entry.get("reagent"):
-        lines.append("种子：" + item_name(entry["reagent"], lang))
-
-    result = entry.get("result") or entry.get("output")
-    if isinstance(result, list):
-        result = result[0] if result else {}
-    if isinstance(result, dict):
-        rid = result.get("item") or result.get("id") or result.get("name")
-        if rid:
-            count = int(result.get("count", 1))
-            lines.append("→ " + item_name(rid, lang) + (f" ×{count}" if count > 1 else ""))
-    return lines
-
-
 def strip_ns(key: str) -> str:
     return key.split(":", 1)[-1] if ":" in key else key
 
 
-def convert_page(page: dict, lang: dict[str, str]) -> list[dict]:
+STATION_PAGES = {"botania:mana_infusion", "botania:petal_apothecary", "botania:runic_altar",
+                 "botania:elven_trade", "botania:brew", "botania:terrasteel", "smelting"}
+STATION_ICONS = {"工作台": "minecraft:crafting_table", "花药台": "botania:apothecary_default",
+                 "符文祭坛": "botania:runic_altar", "魔力池": "botania:mana_pool",
+                 "精灵交易": "botania:alfheim_portal", "白雏菊": "botania:pure_daisy",
+                 "植物酿造台": "botania:brewery", "熔炉": "minecraft:furnace", "泰拉凝聚板": "botania:terra_plate"}
+
+
+class RecipeBook:
+    def __init__(self, lang):
+        self.lang = lang
+        self.sprite = SpriteLibrary(ASSETS)
+        self.workbench = crafting.load_recipes(ROOT)
+        self.stations = stations.load_station_recipes(ROOT)
+        self.diagrams = {}
+
+    def name_of(self, recipe):
+        node = stations.outputs(recipe)[0] if stations.supports(recipe) else recipe["result"]
+        return item_name(node, self.lang)
+
+    def recipe_pages(self, recipe, heading=""):
+        rid = recipe["id"]
+        station = stations.supports(recipe)
+        if rid not in self.diagrams:
+            char = {"botania:mana_ring": "\ue100", "botania:apothecary_default": "\ue101"}.get(rid)
+            char = char or chr(0xe103 + len(self.diagrams))
+            draw = stations.render if station else crafting.render
+            self.diagrams[rid] = (char, draw(recipe, ASSETS, self.sprite))
+        name = lambda n: item_name(n, self.lang)
+        if station:
+            label = stations.STATION_LABELS[recipe["type"]]
+            counts = Counter()
+            for node in stations.ingredients(recipe):
+                counts[name(node)] += node.get("count", 1) if isinstance(node, dict) else 1
+            lines = [f"{key} ×{count}" for key, count in counts.items()]
+            lines.extend(f"{label}：{name(node)}" for label, node in stations.extras(recipe))
+            if recipe.get("mana"):
+                lines.append(f"魔力：{recipe['mana']:,}")
+            if recipe["type"] == "botania:brew":
+                lines.append("→ " + self.name_of(recipe))
+            else:
+                for output in stations.outputs(recipe):
+                    count = output.get("count", 1) if isinstance(output, dict) else 1
+                    lines.append(f"→ {name(output)} ×{count}")
+        else:
+            label = "工作台" if recipe["shaped"] else "无序合成"
+            lines = crafting.legend(recipe, name)
+        if not recipe["_server"]:
+            lines.insert(0, "上游参考")
+        title = heading or self.name_of(recipe)
+        if len(wrap_lines(title)) > 1:
+            lines.insert(0, title)
+            title = label
+        # Keep the full materials list available on continuation pages.
+        lines = wrap_lines("\n".join(lines))
+        first = {"type": "recipe", "id": rid, "glyph": self.diagrams[rid][0], "title": title,
+                 "text": "\n".join(lines[:4])}
+        return [first] + [{"type": "text", "text": "\n".join(lines[i:i+BOOK_LINES])}
+                          for i in range(4, len(lines), BOOK_LINES)]
+
+    def catalog(self):
+        groups = defaultdict(lambda: defaultdict(list))
+        for recipe in [*self.workbench.values(), *self.stations.values()]:
+            if not recipe["_server"]:
+                continue
+            if stations.supports(recipe):
+                station = stations.STATION_LABELS[recipe["type"]]
+                result = stations.outputs(recipe)[0]
+                icon = result if isinstance(result, str) else result.get("item") or result.get("block") or result["name"]
+            else:
+                station, icon = "工作台", recipe["result"]
+            if icon.startswith("botania:apothecary_") and icon != crafting.NORMAL_APOTHECARY:
+                continue
+            groups[station][icon].append(recipe)
+        catalog = []
+        for station, symbol in STATION_ICONS.items():
+            by_result = groups.pop(station, {})
+            entries = []
+            for icon, variants in sorted(by_result.items()):
+                variants.sort(key=lambda r: r["id"])
+                pages = [p for r in variants for p in self.recipe_pages(r)]
+                entries.append({"id": icon.replace(":", "_").replace("/", "_"), "title": self.name_of(variants[0]),
+                                "icon": icon, "pages": pages})
+            # Each native index has at most 100 pages, with five clickable rows per page.
+            for start in range(0, len(entries), 240):
+                part = start // 240 + 1
+                title = station if len(entries) <= 240 else f"{station} · {part}"
+                catalog.append({"id": f"recipes_{symbol.split(':')[1]}_{part}", "name": title,
+                                "icon": symbol, "entries": entries[start:start+240]})
+        if groups:
+            raise ValueError(f"Missing recipe index stations: {list(groups)}")
+        return catalog
+
+
+def convert_page(page: dict, lang: dict[str, str], book) -> list[dict]:
     """上游一页 → 插件侧的一到多条渲染指令。"""
     kind = page.get("type", "text")
 
@@ -242,7 +262,18 @@ def convert_page(page: dict, lang: dict[str, str]) -> list[dict]:
             return []
         return [{"type": "text", "text": chunk} for chunk in split_pages(text)]
 
-    if kind == "lore_page":
+    if kind == "image" and page.get("images"):
+        caption = clean_patchouli(lang.get(page.get("text", ""), ""))
+        title = clean_patchouli(lang.get(page.get("title", ""), ""))
+        lines = wrap_lines("\n".join(filter(None, (title, caption))))
+        pictures = [{"type": "image", "glyph": glyph(Path(image).stem), "text": ""}
+                    for image in page["images"]]
+        # The artwork occupies the first nine lines. Continue a long caption on normal pages.
+        pictures[0]["text"] = "\n".join(lines[:5])
+        return pictures + [{"type": "text", "text": "\n".join(lines[i:i + BOOK_LINES])}
+                           for i in range(5, len(lines), BOOK_LINES)]
+
+    if kind in ("lore_page", "botania:lore_page"):
         chunks = []
         for key in ("text", "title"):
             value = lang.get(page.get(key, ""), "")
@@ -251,24 +282,33 @@ def convert_page(page: dict, lang: dict[str, str]) -> list[dict]:
         text = "\n".join(chunks)
         return [{"type": "text", "text": c} for c in split_pages(text)] if text else []
 
-    # 配方类页面：从配方库查出详情，文字化成"材料 → 成品"
-    recipe_id = page.get("recipe") or page.get("recipe_id")
-    if kind in ("crafting", "crafting_multi") or kind.startswith("botania:"):
-        lines: list[str] = []
-        title = clean_patchouli(lang.get(page.get("title", ""), ""))
-        if title:
-            lines.append(title)
-        if recipe_id:
-            lines.extend(describe_recipe(str(recipe_id), lang))
-        # 页面自带的说明文字也带上
-        body = clean_patchouli(lang.get(page.get("text", ""), ""))
-        if body:
-            if lines:
-                lines.append("")
-            lines.append(body)
-        if not lines:
-            lines.append("[本页配方数据缺失]")
-        return [{"type": "text", "text": c} for c in split_pages("\n".join(lines))]
+    if kind in ("crafting", "botania:crafting_multi"):
+        recipes = crafting.page_recipes(page, book.workbench)
+    elif kind in STATION_PAGES:
+        recipes = stations.page_recipes(page, book.stations)
+    else:
+        recipes = None
+    if recipes is not None:
+        if not recipes:
+            raise ValueError(f"Empty recipe page: {page}")
+        translated = lambda key: clean_patchouli(lang.get(page.get(key), ""))
+        heading = translated("title") or translated("heading")
+        notes = list(filter(None, (translated("text"), translated("flavor"))))
+        result = []
+        for r in recipes:
+            result.extend(book.recipe_pages(r, heading))
+        if notes:
+            # Patchouli captions belong to the whole group; print them once.
+            caption = "\n".join(notes)
+            tail = result[-1]
+            if tail["type"] == "recipe" and len(wrap_lines(tail["text"] + "\n" + caption)) <= 4:
+                tail["text"] += "\n" + caption
+            elif caption not in (heading, book.name_of(recipes[-1])):
+                result.extend({"type": "text", "text": chunk} for chunk in split_pages(caption))
+        return result
+
+    if kind == "patchouli:empty":
+        return []
 
     # 插图 / 进度这类：保留说明文字
     label = {"image": "插图", "quest": "进度"}.get(kind, kind)
@@ -284,13 +324,13 @@ def main() -> int:
     if not SRC.is_dir():
         print(f"找不到上游辞典目录：{SRC}（先跑 tools/fetch_lexicon.py）", file=sys.stderr)
         return 2
-    load_recipes()
     if MC_LANG.is_file():
         MC_NAMES.update(json.loads(MC_LANG.read_text(encoding="utf-8")))
     lang = json.loads(LANG.read_text(encoding="utf-8")) if LANG.is_file() else {}
     if not lang:
         print(f"警告：语言文件缺失 {LANG}，词条正文会是空的", file=sys.stderr)
 
+    book = RecipeBook(lang)
     base = SRC / "en_us"
     entries_dir = base / "entries"
     categories_dir = base / "categories"
@@ -319,10 +359,12 @@ def main() -> int:
         title = clean_patchouli(lang.get(data.get("name", ""), path.stem))
         pages: list[dict] = []
         for page in data.get("pages", []):
-            pages.extend(convert_page(page, lang))
+            pages.extend(convert_page(page, lang, book))
         if not pages:
             continue
         entry_id = path.relative_to(entries_dir).with_suffix("").as_posix().replace("/", "_")
+        if entry_id == "basics_apothecary":
+            pages[0]["recipePage"] = next(i for i, p in enumerate(pages, 1) if p["type"] == "recipe")
         category["entries"].append({
             "id": entry_id,
             "title": title or entry_id,
@@ -345,7 +387,18 @@ def main() -> int:
     ordered.extend(sorted(categories.values(), key=lambda c: (c["sortnum"], c["id"])))
 
     OUT.mkdir(parents=True, exist_ok=True)
-    payload = {"categories": ordered}
+    catalog = book.catalog()
+    visible = ordered + catalog
+    icon_ids = sorted({"minecraft:crafting_table"} | {c["icon"] for c in visible}
+                      | {e["icon"] for c in visible for e in c["entries"]})
+    icons = {icon: chr(0xe000 + i) for i, icon in enumerate(icon_ids)}
+    for c in visible:
+        c["iconGlyph"] = icons[c["icon"]]
+        for e in c["entries"]:
+            e["iconGlyph"] = icons[e["icon"]]
+    write_fonts(ASSETS, list(book.diagrams.values()), [(icons[k], book.sprite(k)) for k in icon_ids])
+    payload = {"categories": ordered, "catalog": catalog, "catalogIcon": icons["minecraft:crafting_table"]}
+    print(f"配方图 {len(book.diagrams)} 张，目录图标 {len(icons)} 个")
     (OUT / "lexicon.json").write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 

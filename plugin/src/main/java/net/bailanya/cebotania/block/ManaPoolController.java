@@ -1,15 +1,17 @@
 package net.bailanya.cebotania.block;
 
+import net.bailanya.cebotania.platform.PortableMana;
 import net.bailanya.cebotania.platform.Platform;
-import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
-import net.momirealms.craftengine.core.util.Key;
+import org.bukkit.Location;
+import org.bukkit.entity.Item;
+import org.bukkit.util.BoundingBox;
 
 /**
- * 魔力池：存 1,000,000 魔力的账本。
+ * 魔力池的储量、供魔和池面显示。
  *
  * <p>它是整条产线的终点，也是灌注配方的工作台 —— 由 {@link ManaPoolBehavior}
- * 负责右键交互，这里只管数字。</p>
+ * 负责右键交互，这里处理魔力存储和便携魔力容器的传输。</p>
  */
 public final class ManaPoolController extends ManaBlockController {
 
@@ -17,6 +19,9 @@ public final class ManaPoolController extends ManaBlockController {
     public static final long CAPACITY = 1_000_000L;
 
     private static final String ROOT = "cebotania:mana_pool";
+    private static final long ITEM_TRANSFER_RATE = 1000L;
+
+    private boolean outputting;
 
     /** 这个池子有没有装火花。 */
     private boolean hasSpark;
@@ -30,8 +35,16 @@ public final class ManaPoolController extends ManaBlockController {
     private org.bukkit.entity.ItemDisplay display;
     private boolean displayFull;
 
-    public ManaPoolController(BlockEntity blockEntity) {
-        super(blockEntity, CAPACITY);
+    private final boolean creative;
+    private final boolean managedDisplay;
+
+    public ManaPoolController(BlockEntity blockEntity, String poolId) {
+        super(blockEntity, "diluted_pool".equals(poolId) ? 10_000L : CAPACITY);
+        this.creative = "creative_pool".equals(poolId);
+        this.managedDisplay = "mana_pool".equals(poolId);
+        if (creative) {
+            this.mana = capacity();
+        }
     }
 
     @Override
@@ -39,37 +52,34 @@ public final class ManaPoolController extends ManaBlockController {
         return ROOT;
     }
 
-    /** 有魔力的时候在池面上冒一点蓝色魔力粒子，让"里面有东西"看得出来。 */
-    private int particleTick;
-
-    /** 换方块期间不要递归触发外观同步。 */
-    private boolean swapping = true;
-
-    /** 有魔力的池子是另一个方块 id（mana_pool_filled），模型里烘了蓝色魔力面。 */
-    private static final String EMPTY_ID = "botania:mana_pool";
-    private static final String FILLED_ID = "botania:mana_pool_filled";
-
     @Override
     public void onLoad() {
         super.onLoad();
         // 加载后重建显示实体（火花 + 池子外观）
-        refreshDisplay();
         restoreSparkDisplay();
-        this.swapping = false;
         syncAppearance();
     }
 
     @Override
+    public long room() {
+        long space = super.room();
+        return space > 0 || !ManaPoolModifiers.hasManaVoid(world(), position()) ? space : capacity();
+    }
+
+    @Override
     public long insert(long amount) {
-        long accepted = super.insert(amount);
+        long accepted = super.insert(Math.min(amount, super.room()));
         if (accepted > 0) {
             syncAppearance();
         }
-        return accepted;
+        return amount > accepted && ManaPoolModifiers.hasManaVoid(world(), position()) ? amount : accepted;
     }
 
     @Override
     public long extract(long amount) {
+        if (creative) {
+            return Math.clamp(amount, 0L, capacity());
+        }
         long taken = super.extract(amount);
         if (taken > 0) {
             syncAppearance();
@@ -93,6 +103,9 @@ public final class ManaPoolController extends ManaBlockController {
 
     /** 重建 display 实体（魔力从 0 变有 / 从有变 0 时切换模型）。 */
     private void refreshDisplay() {
+        if (!managedDisplay) {
+            return; // 其他三种池由 CraftEngine 绘制自己的模型。
+        }
         boolean wantFull = this.mana > 0;
         if (this.display != null && wantFull == this.displayFull) {
             return;   // 状态没变
@@ -183,17 +196,75 @@ public final class ManaPoolController extends ManaBlockController {
 
     /** 满池比例，给外观/提示用。 */
     public double fillRatio() {
-        return this.mana / (double) CAPACITY;
+        return mana() / (double) capacity();
     }
 
     public void setMana(long value) {
-        this.mana = Math.max(0, Math.min(CAPACITY, value));
+        this.mana = creative ? capacity() : Math.clamp(value, 0L, capacity());
+        syncAppearance();
         markChanged();
     }
 
     @Override
     public void serverTick() {
+        tickManaItems();
         tickSpark();
+    }
+
+    public boolean isOutputting() {
+        return this.outputting;
+    }
+
+    public void toggleTransferMode() {
+        this.outputting = !this.outputting;
+        markChanged();
+    }
+
+    private void tickManaItems() {
+        if (this.outputting ? mana() <= 0 : room() <= 0) {
+            return;
+        }
+        var world = world();
+        var bukkit = Platform.bukkit(world);
+        var pos = position();
+        if (bukkit == null || pos == null) {
+            return;
+        }
+
+        // 只处理位置在池内的掉落物，避免相邻的池子处理同一件物品。
+        BoundingBox bounds = new BoundingBox(pos.x(), pos.y(), pos.z(),
+                pos.x() + 1.0, pos.y() + 1.0, pos.z() + 1.0);
+        var items = bukkit.getNearbyEntities(bounds, entity -> entity instanceof Item);
+        if (items.isEmpty()) {
+            return;
+        }
+        long rate = this.outputting ? ITEM_TRANSFER_RATE * (1 + ManaPoolModifiers.linkedBellows(world, pos))
+                : ITEM_TRANSFER_RATE;
+        for (var entity : items) {
+            Item item = (Item) entity;
+            Location location = item.getLocation();
+            if (!item.isValid() || !bounds.contains(location.getX(), location.getY(), location.getZ())) {
+                continue;
+            }
+            var stack = item.getItemStack();
+            long capacity = PortableMana.capacity(stack);
+            if (stack.getAmount() != 1 || capacity == 0) {
+                continue;
+            }
+            long stored = PortableMana.stored(stack);
+            long available = this.outputting ? mana() : stored;
+            long space = this.outputting ? capacity - stored : room();
+            long moved = Math.min(rate, Math.min(available, space));
+            if (moved <= 0 || !PortableMana.setStored(stack, stored + (this.outputting ? moved : -moved))) {
+                continue;
+            }
+            item.setItemStack(stack);
+            if (this.outputting) {
+                extract(moved);
+            } else {
+                insert(moved);
+            }
+        }
     }
 
     // —— 火花（Spark）——
@@ -223,12 +294,17 @@ public final class ManaPoolController extends ManaBlockController {
     protected void saveExtra(net.momirealms.craftengine.libraries.nbt.CompoundTag tag) {
         tag.putBoolean("hasSpark", this.hasSpark);
         tag.putInt("sparkId", this.sparkId);
+        tag.putBoolean("outputting", this.outputting);
     }
 
     @Override
     protected void loadExtra(net.momirealms.craftengine.libraries.nbt.CompoundTag tag) {
+        if (creative) {
+            this.mana = capacity();
+        }
         this.hasSpark = tag.getBoolean("hasSpark", false);
         this.sparkId = tag.getInt("sparkId", 0);
+        this.outputting = tag.getBoolean("outputting", false);
     }
 
     /** 火花实体（用 SparkNetwork 统管）。 */

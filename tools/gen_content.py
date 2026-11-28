@@ -278,6 +278,25 @@ def item_tags() -> dict[str, list[str]]:
     return reverse
 
 
+def mana_ring_model(name: str) -> list[str]:
+    base = f"botania:item/{name}"
+    lines = ["      type: minecraft:select", "      property: minecraft:display_context",
+             "      cases:", "        - when: gui", "          model:",
+             "            type: minecraft:composite", "            models:",
+             "              - type: minecraft:model", f"                path: {base}",
+             "              - type: minecraft:range_dispatch",
+             "                property: minecraft:custom_model_data", "                index: 1",
+             "                fallback:", "                  type: minecraft:model",
+             "                  path: botania:item/mana_bar/0", "                entries:"]
+    for width in range(1, 14):
+        lines.extend([f"                  - threshold: {width}", "                    model:",
+                      "                      type: minecraft:model",
+                      f"                      path: botania:item/mana_bar/{width}",
+                      "                      tints:", "                        - type: minecraft:custom_model_data",
+                      "                          index: 0", "                          default: 16711680"])
+    return lines + ["      fallback:", "        type: minecraft:model", f"        path: {base}"]
+
+
 def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]) -> tuple[str, dict, dict]:
     lines: list[str] = [
         "# 纯物品（tools/gen_content.py 生成，勿手改）。",
@@ -303,18 +322,29 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
 
         lines.append(f"  {NAMESPACE}:{name}:")
         lines.append(f"    material: {base_material(name)}")
-        armor_material = None
-        for candidate in ("manasteel", "elementium", "terrasteel", "manaweave"):
-            if name in (f"{candidate}_helmet", f"{candidate}_chestplate",
-                        f"{candidate}_leggings", f"{candidate}_boots"):
-                armor_material = candidate
-                break
-        if False:
-            pass
+        lines.append("    model:")
+        material, _, piece = name.rpartition("_")
+        if material in ARMOR_DEFENSE and piece in ("helmet", "chestplate"):
+            context, model = ("head", "helmet") if piece == "helmet" else ("fixed", "set")
+            lines.extend(["      type: minecraft:select", "      property: minecraft:display_context",
+                          "      cases:", f"        - when: {context}", "          model:",
+                          "            type: minecraft:model", f"            path: botania:item/extracted/{material}_{model}",
+                          "      fallback:", "        type: minecraft:model", f"        path: botania:item/{name}"])
+        elif name in ("mana_ring", "mana_ring_greater"):
+            lines.extend(mana_ring_model(name))
+        elif name in ("lexicon", "lexicon_elven"):
+            lines.extend(["      type: minecraft:select", "      property: minecraft:display_context",
+                          "      cases:", "        - when: [firstperson_righthand, firstperson_lefthand]",
+                          "          model:", "            type: minecraft:model",
+                          f"            path: botania:item/held/{name}", "      fallback:",
+                          "        type: minecraft:model", f"        path: botania:item/{name}"])
         else:
-            lines.append("    model:")
             lines.append("      type: minecraft:model")
             lines.append(f"      path: {NAMESPACE}:item/{name}")
+        if name == "mana_tablet":
+            lines.extend(["      tints:", "        - type: minecraft:constant", "          value: 16777215",
+                          "        - type: minecraft:custom_model_data", "          index: 0",
+                          "          default: 16777215"])
         lines.append("    data:")
         lines.append(
             f"      item_name: '<!i><white><lang:{NAMESPACE}.item.{name}>'"
@@ -352,18 +382,26 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
                                               if name.endswith(suffix)), ""), None)
             armor_asset = None
             if armor_slot is not None:
-                # 3D 盔甲：equippable 只给 slot（不给 asset_id），客户端改用物品模型渲染；
-                # 模型再用 display_context 选择——穿戴时是 3D 模型，物品栏还是平面图标。
-                # 这套做法抄的是森罗物语的草帽（kaleidoscopecookery:straw_hat）。
                 armor_asset = (name.replace("_helmet", "").replace("_chestplate", "")
                                .replace("_leggings", "").replace("_boots", ""))
+                kind = name.rsplit("_", 1)[-1]
+                if armor_asset in ARMOR_DEFENSE:
+                    defense = ARMOR_DEFENSE[armor_asset][kind]
+                    modifiers = {"armor": defense}
+                    if armor_asset == "terrasteel":
+                        modifiers.update(armor_toughness=3, knockback_resistance=defense / 20)
+                    lines.append("      attribute_modifiers:")
+                    for attribute, amount in modifiers.items():
+                        lines.extend([f"        - type: minecraft:{attribute}",
+                                      f"          id: botania:{armor_slot}_{attribute}",
+                                      f"          amount: {amount}", "          operation: add_value",
+                                      f"          slot: {armor_slot}"])
                 lines.append("      equippable:")
                 lines.append(f"        slot: {armor_slot}")
-                if name in ARMOR_3D:
-                    # BlockBench Armor3D 导出的部件：靠资源包里的自定义 shader
-                    # 把 2D 纹理膨胀成立体，asset_id 指过去即可
-                    lines.append(f"        asset_id: {ARMOR_3D[name]}")
-                elif armor_asset in ("manasteel", "elementium", "terrasteel", "manaweave"):
+                if armor_asset in ARMOR_DEFENSE:
+                    sound = {"terrasteel": "diamond", "manaweave": "leather"}.get(armor_asset, "iron")
+                    lines.append(f"        equip_sound: minecraft:item.armor.equip_{sound}")
+                if armor_asset in ARMOR_DEFENSE and kind != "helmet":
                     lines.append(f"        asset_id: botania:{armor_asset}")
             digging = tool_digging(name)
             if digging is not None:
@@ -377,11 +415,17 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
                 lines.append(f"            speed: {speed}")
                 lines.append("            correct_for_drops: true")
         owned = tags.get(f"{NAMESPACE}:{name}")
-        if owned:
+        repair_set = ARMOR_REPAIR.get(name)
+        if owned or repair_set:
             lines.append("    settings:")
-            lines.append("      tags:")
-            for tag in sorted(owned):
-                lines.append(f"        - {tag}")
+            if repair_set:
+                lines.extend(["      anvil_repair_item:", "        - target:"])
+                lines.extend(f"            - botania:{repair_set}_{part}" for part in ARMOR_DURA_BASE)
+                lines.append("          percent: 0.25")
+            if owned:
+                lines.append("      tags:")
+                for tag in sorted(owned):
+                    lines.append(f"        - {tag}")
     return "\n".join(lines) + "\n\n", en_out, zh_out
 
 
@@ -549,6 +593,7 @@ def portal_states(property_name: str, off: tuple[str, str, str],
 
 def special_block_settings(name: str, sound: str, hardness: float, resistance: float,
                            *, fluid_state: bool = True, label: bool = False,
+                           require_correct_tools: bool | None = None,
                            events: tuple[str, ...] = ("break", "step", "place", "hit", "fall")) -> list[str]:
     lines = ["    settings:", "      support_shape: cobweb"]
     if label:
@@ -558,6 +603,10 @@ def special_block_settings(name: str, sound: str, hardness: float, resistance: f
     lines.extend([
         f"      hardness: {hardness}",
         f"      resistance: {resistance}",
+    ])
+    if require_correct_tools is not None:
+        lines.append(f"      require_correct_tools: {str(require_correct_tools).lower()}")
+    lines.extend([
         "      can_occlude: false",
         "      is_suffocating: false",
         "      is_view_blocking: false",
@@ -658,6 +707,28 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
             lines.extend(item_display(name, 6, plate_carrier))
             lines.extend(special_block_settings(name, "metal", 3.0, 10.0, label=True))
             lines.append("")
+            continue
+        if name == "bellows":
+            lines.extend([
+                "    behavior:",
+                "      type: botania:bellows",
+                "    states:",
+                "      properties:",
+                "        facing:",
+                "          type: horizontal_direction",
+                "          default: south",
+                "      appearances:",
+            ])
+            rotations = {"north": 0, "east": 270, "south": 180, "west": 90}
+            for facing, angle in rotations.items():
+                lines.append(f"        {facing}:")
+                lines.extend(item_display(name, 10))
+                lines.append(f"            rotation: '0,{angle},0'")
+            lines.append("      variants:")
+            for facing in rotations:
+                lines.extend([f"        'facing={facing}':", f"          appearance: {facing}"])
+            lines.extend(special_block_settings(name, "stone", 1.5, 3.0, require_correct_tools=False))
+            lines.extend(block_loot(name))
             continue
         if name == "pure_daisy":
             # 纯洁雏菊自己有方块实体（净化相邻方块），不走普通产魔花那套
@@ -871,25 +942,23 @@ TOOL_STATS = {
     "_shears": ("shears", 238),
 }
 
-# 魔钢护甲：护甲值同铁（靴2 腿5 胸6 头2），耐久倍率 18（铁是 15）
-ARMOR_STATS = {
-    "_helmet": ("iron_helmet", 198),
-    "_chestplate": ("iron_chestplate", 288),
-    "_leggings": ("iron_leggings", 270),
-    "_boots": ("iron_boots", 234),
-}
-
-
 # 上游 ManasteelTier / ElementiumTier / TerrasteelTier 的耐久与附魔能力
 MATERIAL_STATS = {
     "manasteel": {"tool": 300, "enchant": 20, "armor_enchant": 18},
     "elementium": {"tool": 720, "enchant": 20, "armor_enchant": 18},
     "terrasteel": {"tool": 2300, "enchant": 26, "armor_enchant": 26},
-    "manaweave": {"tool": 0, "enchant": 0, "armor_enchant": 15},
+    "manaweave": {"tool": 0, "enchant": 0, "armor_enchant": 18},
 }
-# 护甲耐久按倍率算（铁是 15）：魔钢/元素 18，泰拉钢 30，魔纹布 5
+# 上游 BotaniaAPIImpl.ArmorMaterial 的耐久倍率。
 ARMOR_DURA_BASE = {"helmet": 11, "chestplate": 16, "leggings": 15, "boots": 13}
-ARMOR_MULT = {"manasteel": 18, "elementium": 18, "terrasteel": 30, "manaweave": 5}
+ARMOR_MULT = {"manasteel": 16, "elementium": 18, "terrasteel": 34, "manaweave": 5}
+
+ARMOR_DEFENSE = {material: dict(zip(ARMOR_DURA_BASE, values)) for material, values in (
+    ("manasteel", (2, 6, 5, 2)), ("elementium", (2, 6, 5, 2)),
+    ("terrasteel", (3, 8, 6, 3)), ("manaweave", (1, 3, 2, 1)),
+)}
+ARMOR_REPAIR = {"manasteel_ingot": "manasteel", "elementium_ingot": "elementium",
+                "terrasteel_ingot": "terrasteel", "manaweave_cloth": "manaweave"}
 
 
 def armor_material(name: str):
@@ -908,11 +977,9 @@ def tool_stats(name: str):
     for suffix, (base_material_name, _) in TOOL_STATS.items():
         if name.endswith(suffix):
             return base_material_name, stats["tool"], stats["enchant"]
-    for suffix, (base_material_name, _) in ARMOR_STATS.items():
-        if name.endswith(suffix):
-            kind = suffix.lstrip("_")
-            mult = ARMOR_MULT.get(material, 15)
-            return base_material_name, ARMOR_DURA_BASE[kind] * mult, stats["armor_enchant"]
+    kind = name.removeprefix(material + "_")
+    if kind in ARMOR_DURA_BASE:
+        return "iron_" + kind, ARMOR_DURA_BASE[kind] * ARMOR_MULT[material], stats["armor_enchant"]
     return None
 
 
@@ -924,17 +991,6 @@ DIGGING = {
     "_hoe": ("#minecraft:mineable/hoe", 6.2),
 }
 
-
-# BlockBench Armor3D 导出的 3D 装备部件（靠自定义 shader 把纹理膨胀成立体）。
-# 只有胸甲/护腿做了 3D，头盔和靴子继续用 2D 纹理。
-# Armor3D 的 "piece" 是按**装备槽**分的，不是按部位：
-#   *_chest_piece  → humanoid 层（头/身/手臂），头盔、胸甲、靴子共用它
-#   *_legs_piece   → humanoid_leggings 层（腿），护腿用它
-# 所以一件套的四件都要指向这两个 piece，而不是只配胸甲/护腿。
-# 3D 盔甲（BlockBench Armor3D 的 shader 方案）暂时停用：
-# 它依赖 GPU subgroup 扩展，部分显卡编译失败会把整个资源包带崩。
-# 目前盔甲走 2D 纹理（botania:manasteel 这类 equipment）。
-ARMOR_3D: dict[str, str] = {}
 
 ARMOR_SLOT = {
     "_helmet": "head",
@@ -952,6 +1008,11 @@ def tool_digging(name: str):
 
 
 def base_material(name: str) -> str:
+    # These vanilla item tags control piglin neutrality and powder-snow collision.
+    if name == "manaweave_boots":
+        return "leather_boots"
+    if name in {f"terrasteel_{part}" for part in ARMOR_DURA_BASE}:
+        return "golden_" + name.removeprefix("terrasteel_")
     for suffix, material in MATERIAL_MAP.items():
         if name.endswith(suffix):
             return material

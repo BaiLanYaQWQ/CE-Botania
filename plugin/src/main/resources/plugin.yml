@@ -7,6 +7,8 @@ description: CraftEngine 侧植物魔法（Botania）复刻：魔力系统、花
 softdepend:
   - CraftEngine
 commands:
+  lexicon:
+    description: 打开手持辞典中的章节或词条
   baubles:
     description: 打开植物魔法饰品栏
     aliases: [饰品]

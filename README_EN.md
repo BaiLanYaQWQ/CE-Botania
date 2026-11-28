@@ -36,13 +36,15 @@ Forge (mod) to Paper (plugin) and claims no rights over the original assets.
 | Generating flowers | ✅ | **10 types**; Endoflame now burns continuously (one coal = 800 mana over 40 s) |
 | Functional flowers | ✅ | **20 types**, costs and intervals aligned with upstream |
 | Mana spreader | ✅ | Six directions, 16-block scan, relay chains, adjacent pool extraction and four variants with distinct mana parameters |
-| Mana pool | ✅ | Empty/full appearances, can float, extractable by spreaders |
+| Mana pool | ✅ | In development builds, normal and fabulous pools store 1,000,000 mana and diluted pools store 10,000. Creative pools stay at 1,000,000 while supplying mana. |
+| Mana Tablet (development build) | ✅ | Craft with eight livingrock around a mana pearl or mana diamond. Drop the tablet into a pool to empty it. Sneak-use the Wand of the Forest on the pool to reverse the flow. Each tablet stores 500,000 mana and transfers up to 1,000 per tick without bellows. A charged tablet in the inventory or offhand can absorb durability damage once compatible equipment runs out of its own mana. |
+| Mana Mirror (development build) | ✅ | Sneak-use the mirror on a pool to bind it. Gear can draw from the bound pool through a mirror in the inventory or offhand, including across dimensions. A withdrawal can load the pool’s saved chunk. Dropped mirrors do not exchange mana with pools. |
 | Mana infusion | ✅ | **158 recipes** |
 | Runic altar | ✅ | **17 recipes**, insert ingredients, supply mana, add livingrock and finish with the Wand of the Forest |
 | Pure daisy | ✅ | 3×3×1 area, 40-tick delay per conversion |
 | Manasteel tools & armour | ✅ | Values match upstream, mana repairs durability |
 | Wand of the Forest | ✅ | Inspect mana, show flower info, bind flowers, rotate spreaders |
-| **Lexicon** | ✅ | **990+ pages, fully Chinese**, with recipes, crafting grids and implementation status |
+| **Lexicon** | ✅ | 11 chapters and 246 Chinese entries, illustrated indexes, crafting and machine diagrams, and a server recipe index |
 | **Terrasteel line** | ✅ | Agglomeration plate + three tools (3×3 mine / tree felling / beam) |
 | **Alfheim portal** | ✅ | 11-block livingwood frame (both orientations) + states + 14 trades |
 | **Spark system** | ✅ | Installs on pools/altars/plates, 16-block radius, particles only on transfer |
@@ -135,7 +137,19 @@ The distribution built from `89df10b` also passed player interaction checks. A L
 
 With an empty cursor, right-click the chestplate slot in your survival inventory to open the nine-slot menu. This also works with a chestplate equipped. Players can use `/baubles` or `/饰品` instead. Click a supported ring in your inventory to equip it in an empty ring slot. Click an equipped ring to take it back; it stays equipped if your inventory is full.
 
-The two slots support the Ring of Magnetization and its greater variant. Their attraction boxes extend 6 and 16 blocks along each axis. The stronger effect applies when both rings are equipped. Sneaking suspends attraction, and dropping an item pauses it for 100 ticks. Rings persist with the player and follow `keepInventory` on death.
+In development builds, either slot also accepts a Band of Mana (500,000 mana) or a Greater Band of Mana (2,000,000). Drop a band into a mana pool to transfer up to 1,000 mana per tick in the selected direction without bellows. When compatible equipment exhausts its own charge, it draws from the inventory (including the offhand), then from the first and second ring slots.
+
+Craft a Band of Mana with a Mana Tablet and four Manasteel Ingots. Combine the band with a Terrasteel Ingot in any arrangement to upgrade it. Both recipes carry the stored mana into the result.
+
+Each adjacent bellows facing the pool adds 1,000 mana per tick when charging dropped items. Discharging items into the pool uses the base rate. A Mana Void directly below the pool discards overflow. Existing diluted pools with more than 10,000 mana are clamped to the new capacity on load.
+
+The Ring of the Mantle grants Haste II with at least 5 mana available and spends 5 at the swing animation’s charge point, including mining, attacking or swinging at air. The Ring of Chordata spends 3 mana per tick in water or bubble columns for Conduit Power I and Dolphin’s Grace I. Two water rings share one charge. Active effects linger for 60 ticks when mana runs out. Right-click a Stone of Temperance and carry it to suppress the speed boost.
+
+The Ring of Dexterous Motion and Ring of Far Reach work at zero mana. Double-tap a movement key less than five ticks apart while grounded to dash at a horizontal speed of 1.25. Each dash adds 0.3 food exhaustion and starts a 20-equipped-tick cooldown. Each worn Ring of Far Reach adds 3.5 blocks to block interaction range until removed.
+
+A worn Band of Aura supplies 5 mana every 50 ticks. The greater band supplies 5 every 10 ticks. Each equipped band independently charges the first tablet or mana band with space for the entire packet, checking inventory, offhand and then accessory slots. Unused pulses do not accumulate.
+
+The same slots accept the Ring of Magnetization and its greater variant. Their attraction boxes extend 6 and 16 blocks in each direction from a point 0.75 blocks above the player’s feet. An eligible drop is in range when its hitbox overlaps that box. Both rings work with zero mana and consume none. Sneaking suspends attraction. Dropping an item puts the first equipped magnet ring on cooldown for 100 worn ticks. A second ring continues to work within its own range. Rings persist with the player and follow `keepInventory` on death.
 
 The Solegnolia protects a sphere extending five blocks from its center. The Petite Solegnolia protects one block. A wearer inside this area stops attracting items, and items inside are protected from rings outside. Power the flower with redstone to suspend this protection.
 

@@ -745,8 +745,15 @@ items:
       max_damage: 234
       enchantable:
         value: 18
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:feet_armor
+          amount: 2
+          operation: add_value
+          slot: feet
       equippable:
         slot: feet
+        equip_sound: minecraft:item.armor.equip_iron
         asset_id: botania:elementium
     settings:
       tags:
@@ -754,15 +761,30 @@ items:
   botania:elementium_chestplate:
     material: iron_chestplate
     model:
-      type: minecraft:model
-      path: botania:item/elementium_chestplate
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+        - when: fixed
+          model:
+            type: minecraft:model
+            path: botania:item/extracted/elementium_set
+      fallback:
+        type: minecraft:model
+        path: botania:item/elementium_chestplate
     data:
       item_name: '<!i><white><lang:botania.item.elementium_chestplate>'
       max_damage: 288
       enchantable:
         value: 18
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:chest_armor
+          amount: 6
+          operation: add_value
+          slot: chest
       equippable:
         slot: chest
+        equip_sound: minecraft:item.armor.equip_iron
         asset_id: botania:elementium
     settings:
       tags:
@@ -770,16 +792,30 @@ items:
   botania:elementium_helmet:
     material: iron_helmet
     model:
-      type: minecraft:model
-      path: botania:item/elementium_helmet
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+        - when: head
+          model:
+            type: minecraft:model
+            path: botania:item/extracted/elementium_helmet
+      fallback:
+        type: minecraft:model
+        path: botania:item/elementium_helmet
     data:
       item_name: '<!i><white><lang:botania.item.elementium_helmet>'
       max_damage: 198
       enchantable:
         value: 18
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:head_armor
+          amount: 2
+          operation: add_value
+          slot: head
       equippable:
         slot: head
-        asset_id: botania:elementium
+        equip_sound: minecraft:item.armor.equip_iron
     settings:
       tags:
         - botania:mana_using_items
@@ -811,6 +847,13 @@ items:
     data:
       item_name: '<!i><white><lang:botania.item.elementium_ingot>'
     settings:
+      anvil_repair_item:
+        - target:
+            - botania:elementium_helmet
+            - botania:elementium_chestplate
+            - botania:elementium_leggings
+            - botania:elementium_boots
+          percent: 0.25
       tags:
         - botania:elementium_ingots
   botania:elementium_leggings:
@@ -823,8 +866,15 @@ items:
       max_damage: 270
       enchantable:
         value: 18
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:legs_armor
+          amount: 5
+          operation: add_value
+          slot: legs
       equippable:
         slot: legs
+        equip_sound: minecraft:item.armor.equip_iron
         asset_id: botania:elementium
     settings:
       tags:
@@ -1459,8 +1509,16 @@ items:
   botania:lexicon:
     material: paper
     model:
-      type: minecraft:model
-      path: botania:item/lexicon
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+        - when: [firstperson_righthand, firstperson_lefthand]
+          model:
+            type: minecraft:model
+            path: botania:item/held/lexicon
+      fallback:
+        type: minecraft:model
+        path: botania:item/lexicon
     data:
       item_name: '<!i><white><lang:botania.item.lexicon>'
       max_stack_size: 1
@@ -1470,8 +1528,16 @@ items:
   botania:lexicon_elven:
     material: paper
     model:
-      type: minecraft:model
-      path: botania:item/lexicon_elven
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+        - when: [firstperson_righthand, firstperson_lefthand]
+          model:
+            type: minecraft:model
+            path: botania:item/held/lexicon_elven
+      fallback:
+        type: minecraft:model
+        path: botania:item/lexicon_elven
     data:
       item_name: '<!i><white><lang:botania.item.lexicon_elven>'
       max_stack_size: 1
@@ -1713,16 +1779,258 @@ items:
   botania:mana_ring:
     material: paper
     model:
-      type: minecraft:model
-      path: botania:item/mana_ring
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+        - when: gui
+          model:
+            type: minecraft:composite
+            models:
+              - type: minecraft:model
+                path: botania:item/mana_ring
+              - type: minecraft:range_dispatch
+                property: minecraft:custom_model_data
+                index: 1
+                fallback:
+                  type: minecraft:model
+                  path: botania:item/mana_bar/0
+                entries:
+                  - threshold: 1
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/1
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 2
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/2
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 3
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/3
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 4
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/4
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 5
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/5
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 6
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/6
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 7
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/7
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 8
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/8
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 9
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/9
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 10
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/10
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 11
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/11
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 12
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/12
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 13
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/13
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+      fallback:
+        type: minecraft:model
+        path: botania:item/mana_ring
     data:
       item_name: '<!i><white><lang:botania.item.mana_ring>'
       max_stack_size: 1
   botania:mana_ring_greater:
     material: paper
     model:
-      type: minecraft:model
-      path: botania:item/mana_ring_greater
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+        - when: gui
+          model:
+            type: minecraft:composite
+            models:
+              - type: minecraft:model
+                path: botania:item/mana_ring_greater
+              - type: minecraft:range_dispatch
+                property: minecraft:custom_model_data
+                index: 1
+                fallback:
+                  type: minecraft:model
+                  path: botania:item/mana_bar/0
+                entries:
+                  - threshold: 1
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/1
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 2
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/2
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 3
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/3
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 4
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/4
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 5
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/5
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 6
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/6
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 7
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/7
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 8
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/8
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 9
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/9
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 10
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/10
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 11
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/11
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 12
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/12
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+                  - threshold: 13
+                    model:
+                      type: minecraft:model
+                      path: botania:item/mana_bar/13
+                      tints:
+                        - type: minecraft:custom_model_data
+                          index: 0
+                          default: 16711680
+      fallback:
+        type: minecraft:model
+        path: botania:item/mana_ring_greater
     data:
       item_name: '<!i><white><lang:botania.item.mana_ring_greater>'
       max_stack_size: 1
@@ -1739,6 +2047,12 @@ items:
     model:
       type: minecraft:model
       path: botania:item/mana_tablet
+      tints:
+        - type: minecraft:constant
+          value: 16777215
+        - type: minecraft:custom_model_data
+          index: 0
+          default: 16777215
     data:
       item_name: '<!i><white><lang:botania.item.mana_tablet>'
       max_stack_size: 1
@@ -1769,11 +2083,18 @@ items:
       path: botania:item/manasteel_boots
     data:
       item_name: '<!i><white><lang:botania.item.manasteel_boots>'
-      max_damage: 234
+      max_damage: 208
       enchantable:
         value: 18
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:feet_armor
+          amount: 2
+          operation: add_value
+          slot: feet
       equippable:
         slot: feet
+        equip_sound: minecraft:item.armor.equip_iron
         asset_id: botania:manasteel
     settings:
       tags:
@@ -1781,15 +2102,30 @@ items:
   botania:manasteel_chestplate:
     material: iron_chestplate
     model:
-      type: minecraft:model
-      path: botania:item/manasteel_chestplate
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+        - when: fixed
+          model:
+            type: minecraft:model
+            path: botania:item/extracted/manasteel_set
+      fallback:
+        type: minecraft:model
+        path: botania:item/manasteel_chestplate
     data:
       item_name: '<!i><white><lang:botania.item.manasteel_chestplate>'
-      max_damage: 288
+      max_damage: 256
       enchantable:
         value: 18
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:chest_armor
+          amount: 6
+          operation: add_value
+          slot: chest
       equippable:
         slot: chest
+        equip_sound: minecraft:item.armor.equip_iron
         asset_id: botania:manasteel
     settings:
       tags:
@@ -1797,16 +2133,30 @@ items:
   botania:manasteel_helmet:
     material: iron_helmet
     model:
-      type: minecraft:model
-      path: botania:item/manasteel_helmet
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+        - when: head
+          model:
+            type: minecraft:model
+            path: botania:item/extracted/manasteel_helmet
+      fallback:
+        type: minecraft:model
+        path: botania:item/manasteel_helmet
     data:
       item_name: '<!i><white><lang:botania.item.manasteel_helmet>'
-      max_damage: 198
+      max_damage: 176
       enchantable:
         value: 18
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:head_armor
+          amount: 2
+          operation: add_value
+          slot: head
       equippable:
         slot: head
-        asset_id: botania:manasteel
+        equip_sound: minecraft:item.armor.equip_iron
     settings:
       tags:
         - botania:mana_using_items
@@ -1838,6 +2188,13 @@ items:
     data:
       item_name: '<!i><white><lang:botania.item.manasteel_ingot>'
     settings:
+      anvil_repair_item:
+        - target:
+            - botania:manasteel_helmet
+            - botania:manasteel_chestplate
+            - botania:manasteel_leggings
+            - botania:manasteel_boots
+          percent: 0.25
       tags:
         - botania:manasteel_ingots
   botania:manasteel_leggings:
@@ -1847,11 +2204,18 @@ items:
       path: botania:item/manasteel_leggings
     data:
       item_name: '<!i><white><lang:botania.item.manasteel_leggings>'
-      max_damage: 270
+      max_damage: 240
       enchantable:
         value: 18
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:legs_armor
+          amount: 5
+          operation: add_value
+          slot: legs
       equippable:
         slot: legs
+        equip_sound: minecraft:item.armor.equip_iron
         asset_id: botania:manasteel
     settings:
       tags:
@@ -1933,7 +2297,7 @@ items:
       tags:
         - botania:mana_using_items
   botania:manaweave_boots:
-    material: iron_boots
+    material: leather_boots
     model:
       type: minecraft:model
       path: botania:item/manaweave_boots
@@ -1941,9 +2305,16 @@ items:
       item_name: '<!i><white><lang:botania.item.manaweave_boots>'
       max_damage: 65
       enchantable:
-        value: 15
+        value: 18
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:feet_armor
+          amount: 1
+          operation: add_value
+          slot: feet
       equippable:
         slot: feet
+        equip_sound: minecraft:item.armor.equip_leather
         asset_id: botania:manaweave
     settings:
       tags:
@@ -1958,15 +2329,30 @@ items:
   botania:manaweave_chestplate:
     material: iron_chestplate
     model:
-      type: minecraft:model
-      path: botania:item/manaweave_chestplate
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+        - when: fixed
+          model:
+            type: minecraft:model
+            path: botania:item/extracted/manaweave_set
+      fallback:
+        type: minecraft:model
+        path: botania:item/manaweave_chestplate
     data:
       item_name: '<!i><white><lang:botania.item.manaweave_chestplate>'
       max_damage: 80
       enchantable:
-        value: 15
+        value: 18
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:chest_armor
+          amount: 3
+          operation: add_value
+          slot: chest
       equippable:
         slot: chest
+        equip_sound: minecraft:item.armor.equip_leather
         asset_id: botania:manaweave
     settings:
       tags:
@@ -1985,19 +2371,41 @@ items:
       path: botania:item/manaweave_cloth
     data:
       item_name: '<!i><white><lang:botania.item.manaweave_cloth>'
+    settings:
+      anvil_repair_item:
+        - target:
+            - botania:manaweave_helmet
+            - botania:manaweave_chestplate
+            - botania:manaweave_leggings
+            - botania:manaweave_boots
+          percent: 0.25
   botania:manaweave_helmet:
     material: iron_helmet
     model:
-      type: minecraft:model
-      path: botania:item/manaweave_helmet
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+        - when: head
+          model:
+            type: minecraft:model
+            path: botania:item/extracted/manaweave_helmet
+      fallback:
+        type: minecraft:model
+        path: botania:item/manaweave_helmet
     data:
       item_name: '<!i><white><lang:botania.item.manaweave_helmet>'
       max_damage: 55
       enchantable:
-        value: 15
+        value: 18
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:head_armor
+          amount: 1
+          operation: add_value
+          slot: head
       equippable:
         slot: head
-        asset_id: botania:manaweave
+        equip_sound: minecraft:item.armor.equip_leather
     settings:
       tags:
         - botania:mana_using_items
@@ -2017,9 +2425,16 @@ items:
       item_name: '<!i><white><lang:botania.item.manaweave_leggings>'
       max_damage: 75
       enchantable:
-        value: 15
+        value: 18
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:legs_armor
+          amount: 2
+          operation: add_value
+          slot: legs
       equippable:
         slot: legs
+        equip_sound: minecraft:item.armor.equip_leather
         asset_id: botania:manaweave
     settings:
       tags:
@@ -2787,50 +3202,116 @@ items:
         - botania:mana_using_items
         - botania:rods
   botania:terrasteel_boots:
-    material: iron_boots
+    material: golden_boots
     model:
       type: minecraft:model
       path: botania:item/terrasteel_boots
     data:
       item_name: '<!i><white><lang:botania.item.terrasteel_boots>'
-      max_damage: 390
+      max_damage: 442
       enchantable:
         value: 26
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:feet_armor
+          amount: 3
+          operation: add_value
+          slot: feet
+        - type: minecraft:armor_toughness
+          id: botania:feet_armor_toughness
+          amount: 3
+          operation: add_value
+          slot: feet
+        - type: minecraft:knockback_resistance
+          id: botania:feet_knockback_resistance
+          amount: 0.15
+          operation: add_value
+          slot: feet
       equippable:
         slot: feet
+        equip_sound: minecraft:item.armor.equip_diamond
         asset_id: botania:terrasteel
     settings:
       tags:
         - botania:mana_using_items
   botania:terrasteel_chestplate:
-    material: iron_chestplate
+    material: golden_chestplate
     model:
-      type: minecraft:model
-      path: botania:item/terrasteel_chestplate
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+        - when: fixed
+          model:
+            type: minecraft:model
+            path: botania:item/extracted/terrasteel_set
+      fallback:
+        type: minecraft:model
+        path: botania:item/terrasteel_chestplate
     data:
       item_name: '<!i><white><lang:botania.item.terrasteel_chestplate>'
-      max_damage: 480
+      max_damage: 544
       enchantable:
         value: 26
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:chest_armor
+          amount: 8
+          operation: add_value
+          slot: chest
+        - type: minecraft:armor_toughness
+          id: botania:chest_armor_toughness
+          amount: 3
+          operation: add_value
+          slot: chest
+        - type: minecraft:knockback_resistance
+          id: botania:chest_knockback_resistance
+          amount: 0.4
+          operation: add_value
+          slot: chest
       equippable:
         slot: chest
+        equip_sound: minecraft:item.armor.equip_diamond
         asset_id: botania:terrasteel
     settings:
       tags:
         - botania:mana_using_items
   botania:terrasteel_helmet:
-    material: iron_helmet
+    material: golden_helmet
     model:
-      type: minecraft:model
-      path: botania:item/terrasteel_helmet
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+        - when: head
+          model:
+            type: minecraft:model
+            path: botania:item/extracted/terrasteel_helmet
+      fallback:
+        type: minecraft:model
+        path: botania:item/terrasteel_helmet
     data:
       item_name: '<!i><white><lang:botania.item.terrasteel_helmet>'
-      max_damage: 330
+      max_damage: 374
       enchantable:
         value: 26
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:head_armor
+          amount: 3
+          operation: add_value
+          slot: head
+        - type: minecraft:armor_toughness
+          id: botania:head_armor_toughness
+          amount: 3
+          operation: add_value
+          slot: head
+        - type: minecraft:knockback_resistance
+          id: botania:head_knockback_resistance
+          amount: 0.15
+          operation: add_value
+          slot: head
       equippable:
         slot: head
-        asset_id: botania:terrasteel
+        equip_sound: minecraft:item.armor.equip_diamond
     settings:
       tags:
         - botania:mana_using_items
@@ -2843,20 +3324,44 @@ items:
     data:
       item_name: '<!i><white><lang:botania.item.terrasteel_ingot>'
     settings:
+      anvil_repair_item:
+        - target:
+            - botania:terrasteel_helmet
+            - botania:terrasteel_chestplate
+            - botania:terrasteel_leggings
+            - botania:terrasteel_boots
+          percent: 0.25
       tags:
         - botania:terrasteel_ingots
   botania:terrasteel_leggings:
-    material: iron_leggings
+    material: golden_leggings
     model:
       type: minecraft:model
       path: botania:item/terrasteel_leggings
     data:
       item_name: '<!i><white><lang:botania.item.terrasteel_leggings>'
-      max_damage: 450
+      max_damage: 510
       enchantable:
         value: 26
+      attribute_modifiers:
+        - type: minecraft:armor
+          id: botania:legs_armor
+          amount: 6
+          operation: add_value
+          slot: legs
+        - type: minecraft:armor_toughness
+          id: botania:legs_armor_toughness
+          amount: 3
+          operation: add_value
+          slot: legs
+        - type: minecraft:knockback_resistance
+          id: botania:legs_knockback_resistance
+          amount: 0.3
+          operation: add_value
+          slot: legs
       equippable:
         slot: legs
+        equip_sound: minecraft:item.armor.equip_diamond
         asset_id: botania:terrasteel
     settings:
       tags:

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "botania:invisible"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "botania:invisible"
+      }
+    ]
+  }
+}

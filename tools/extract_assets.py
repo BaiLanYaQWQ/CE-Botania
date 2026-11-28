@@ -46,18 +46,61 @@ def copy_tree(src: Path, dst: Path) -> int:
     return n
 
 
+def copy_item_sounds(main: Path, dst: Path) -> None:
+    (dst / "sounds").mkdir(parents=True, exist_ok=True)
+    for name in ("dash", "airrod"):
+        shutil.copy2(main / f"sounds/{name}.ogg", dst / f"sounds/{name}.ogg")
+    sounds = json.loads((main / "sounds.json").read_text(encoding="utf-8"))
+    (dst / "sounds.json").write_text(json.dumps({name: sounds[name] for name in ("dash", "air_rod")}, indent=2) + "\n", encoding="utf-8")
+    (dst / "lang").mkdir(exist_ok=True)
+    keys = [sounds[name]["subtitle"] for name in ("dash", "air_rod")]
+    for language in ("en_us", "zh_cn"):
+        filename = f"{language}.json"
+        upstream = json.loads((main / "lang" / filename).read_text(encoding="utf-8"))
+        translation = json.dumps({key: upstream[key] for key in keys}, ensure_ascii=False, indent=2)
+        (dst / "lang" / filename).write_text(translation + "\n", encoding="utf-8")
+
+
+def clean_upstream_assets(directory: Path, keep: set[Path]) -> None:
+    """The book generator owns the two fonts and their matching atlas sheets."""
+    for path in directory.iterdir():
+        if path in keep:
+            continue
+        if path.is_dir():
+            if any(path in saved.parents for saved in keep):
+                clean_upstream_assets(path, keep)
+            else:
+                shutil.rmtree(path)
+        else:
+            path.unlink()
+
+
 def main() -> int:
     if not MAIN.is_dir():
         print(f"找不到上游资源目录：{MAIN}", file=sys.stderr)
         return 2
     if "--clean" in sys.argv and DST.exists():
-        shutil.rmtree(DST)
+        clean_upstream_assets(DST, {DST / "font/lexicon.json", DST / "font/lexicon_index.json",
+                                    DST / "textures/gui/lexicon"})
 
+    copy_item_sounds(MAIN, DST)
     n_tex = copy_tree(MAIN / "textures", DST / "textures")
+    # 穿戴层使用按原版人形 UV 重绘的美术源图。
+    n_tex += copy_tree(ROOT / "assets/armor", DST / "textures/entity/equipment")
+    equipment = DST / "equipment"
+    equipment.mkdir(exist_ok=True)
+    invisible = {slot: [{"texture": "botania:invisible"}] for slot in ("humanoid", "humanoid_leggings")}
+    (equipment / "invisible.json").write_text(json.dumps({"layers": invisible}, indent=2) + "\n")
+    from gen_lexicon_held import generate
+    generate(DST)
+    from gen_reading_assets import generate as generate_reading_assets
+    generate_reading_assets(DST)
     # 主资源里的模型（含 shapes/* 这些共享父模型）先铺一层
     n_model_main = copy_tree(MAIN / "models", DST / "models")
     # datagen 的方块/物品模型覆盖上去（数量多，是最终外观）
     n_model_gen = copy_tree(GEN / "models", DST / "models")
+    from armor_geometry_test_pack import bake_upstream
+    bake_upstream(DST, SRC)
     n_bs = copy_tree(GEN / "blockstates", DST / "blockstates")
 
     if not DST.is_dir():
