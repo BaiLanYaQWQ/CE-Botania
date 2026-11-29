@@ -2,6 +2,14 @@
 
 [中文](CHANGELOG.md)
 
+## 1.0.4 · November 29, 2026
+
+[Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.4)
+
+- Added dedicated belt and necklace slots alongside both ring slots. Upgrading preserves each equipped ring’s position, custom name and stored mana.
+- The Sojourner’s Sash boosts forward movement, jumping and step height when powered. Sustained forward movement costs 1 mana every 10 ticks. Wearing it grants 2 extra blocks of safe fall distance even with no mana. The Tectonic Girdle grants ordinary and explosion knockback resistance without consuming mana.
+- Both the Pyroclast and Crimson Pendants extinguish the wearer each tick. The wearer still takes direct fire and lava damage with the Pyroclast Pendant. The Crimson Pendant also grants immunity to fire-tagged damage, including lava.
+
 ## 1.0.3 · November 29, 2026
 
 [Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.3)

@@ -1,10 +1,10 @@
 # CeBotania — Recreating Botania on CraftEngine
 
-> **1.0.3 · Official release · November 29, 2026**
+> **1.0.4 · Official release · November 29, 2026**
 >
 > Download the plugin JAR and matching CraftEngine pack together. The Gaia Guardian and some tools, trinkets and decorative interactions are still in development.
 
-[Download 1.0.3](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.3) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
+[Download 1.0.4](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.4) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
 
 [中文](README.md) | English
 
@@ -100,9 +100,9 @@ From the repository root, run the Gradle wrapper and package the CraftEngine res
 (cd plugin && ./gradlew releaseZip)
 ```
 
-Distribute `plugin/build/libs/CE-植物魔法-1.0.3.jar` with the matching
+Distribute `plugin/build/libs/CE-植物魔法-1.0.4.jar` with the matching
 `plugin/build/libs/CE-Botania-pack.zip`. The local distribution archive at
-`dist/ce-botania-latest/CE-Botania-1.0.3.zip` contains deployment instructions, the plugin JAR
+`dist/ce-botania-latest/CE-Botania-1.0.4.zip` contains deployment instructions, the plugin JAR
 and the pack ZIP. The alpha packs under `dist/` are historical releases.
 
 ## Installation
@@ -136,11 +136,15 @@ chunk reload. The server log and production JAR SHA-256 are saved under
 
 The distribution built from `89df10b` also passed player interaction checks. A Leaves test player received three livingwood from `/botania give livingwood 3`; the same command left the inventory empty without permission. A Minecraft 26.3 protocol client received subcommand and item ID suggestions and used the Forest Wand granted by the command to open and close portals on both axes. Each opening consumed 200,000 mana and filled nine gate cells. All nine returned to air on closing.
 
-## Baubles (development build)
+## Baubles
 
-With an empty cursor, right-click the chestplate slot in your survival inventory to open the nine-slot menu. This also works with a chestplate equipped. Players can use `/baubles` or `/饰品` instead. Click a supported ring in your inventory to equip it in an empty ring slot. Click an equipped ring to take it back; it stays equipped if your inventory is full.
+With an empty cursor, right-click the chestplate slot in your survival inventory to open the nine-slot menu. This also works with a chestplate equipped. Players can use `/baubles` or `/饰品` instead. The menu has two ring slots, one belt slot and one necklace slot. Click an accessory in your inventory to equip it in a matching empty slot. Click it again to take it back. If your inventory is full, it stays equipped. Existing rings retain their positions when upgrading.
 
-In development builds, either slot also accepts a Band of Mana (500,000 mana) or a Greater Band of Mana (2,000,000). Drop a band into a mana pool to transfer up to 1,000 mana per tick in the selected direction without bellows. When compatible equipment exhausts its own charge, it draws from the inventory (including the offhand), then from the first and second ring slots.
+With mana available, the Sojourner’s Sash boosts forward movement and jumps and increases step height while standing. Moving forward on the ground or in flight costs 1 mana every 10 ticks. Water and bubble columns disable the acceleration. The sash adds 2 blocks of safe fall distance even with no mana. The Tectonic Girdle grants resistance to ordinary and explosion knockback and requires no mana.
+
+Both pendants extinguish the wearer each tick and require no mana. Fire and lava still deal contact damage through the Pyroclast Pendant. The Crimson Pendant also grants immunity to damage tagged as fire, including lava.
+
+Either ring slot also accepts a Band of Mana (500,000 mana) or a Greater Band of Mana (2,000,000). Drop a band into a mana pool to transfer up to 1,000 mana per tick in the selected direction without bellows. When compatible equipment exhausts its own charge, it draws from the inventory (including the offhand), then from the first and second ring slots.
 
 Craft a Band of Mana with a Mana Tablet and four Manasteel Ingots. Combine the band with a Terrasteel Ingot in any arrangement to upgrade it. Both recipes carry the stored mana into the result.
 

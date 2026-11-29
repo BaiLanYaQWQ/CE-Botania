@@ -13,7 +13,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 
-/** 玩家数据保存两枚戒指的完整物品堆。槽位编号为 0 和 1。 */
+/** 玩家数据保存各饰品槽的完整物品堆。 */
 public final class BaubleEquipment implements Listener {
 
     public static final String CORRECTION_RING = "botania:swap_ring";
@@ -28,75 +28,76 @@ public final class BaubleEquipment implements Listener {
     public static final String AURA_RING = "botania:aura_ring";
     public static final String GREATER_AURA_RING = "botania:aura_ring_greater";
 
-    private static final NamespacedKey RINGS = new NamespacedKey("cebotania", "bauble_rings");
-    private static final NamespacedKey[] SLOTS = {
-            new NamespacedKey("cebotania", "ring_0"),
-            new NamespacedKey("cebotania", "ring_1")
-    };
+    public static final String TRAVEL_BELT = "botania:travel_belt";
+    public static final String KNOCKBACK_BELT = "botania:knockback_belt";
+    public static final String FIRE_PENDANT = "botania:lava_pendant";
+    public static final String CRIMSON_PENDANT = "botania:super_lava_pendant";
 
-    private static final NamespacedKey[] SLOT_IDS = {
-            new NamespacedKey("cebotania", "ring_0_id"),
-            new NamespacedKey("cebotania", "ring_1_id")
-    };
+    // Keep the existing container; new equipment adds siblings alongside the saved rings.
+    private static final NamespacedKey EQUIPMENT = new NamespacedKey("cebotania", "bauble_rings");
 
     public static boolean isRing(ItemStack stack) {
         return stack != null && !stack.isEmpty() && isRingId(BotaniaItems.idOf(stack));
     }
 
     public ItemStack get(Player player, int slot) {
-        var key = slotKey(slot);
-        return read(player.getPersistentDataContainer().get(RINGS, PersistentDataType.TAG_CONTAINER), key);
+        var position = BaubleSlot.ALL[slot];
+        return read(player.getPersistentDataContainer().get(EQUIPMENT, PersistentDataType.TAG_CONTAINER), position.itemKey);
     }
 
     public void set(Player player, int slot, ItemStack stack) {
-        var key = slotKey(slot);
+        var position = BaubleSlot.ALL[slot];
         byte[] encoded = null;
         String id = null;
         if (stack != null && !stack.isEmpty()) {
             id = BotaniaItems.idOf(stack);
-            if (stack.getAmount() != 1 || !isRingId(id)) {
-                throw new IllegalArgumentException("戒指槽只接受一枚受支持的戒指");
+            if (stack.getAmount() != 1 || !position.accepts(id)) {
+                throw new IllegalArgumentException("饰品与目标槽位或数量不匹配");
             }
             encoded = stack.serializeAsBytes();
         }
 
         var data = player.getPersistentDataContainer();
-        var rings = data.get(RINGS, PersistentDataType.TAG_CONTAINER);
+        var rings = data.get(EQUIPMENT, PersistentDataType.TAG_CONTAINER);
         if (rings == null) {
             if (encoded == null) {
                 return;
             }
             rings = data.getAdapterContext().newPersistentDataContainer();
         }
-        String oldId = rings.get(SLOT_IDS[slot], PersistentDataType.STRING);
+        String oldId = rings.get(position.idKey, PersistentDataType.STRING);
         if (encoded == null) {
-            rings.remove(key);
-            rings.remove(SLOT_IDS[slot]);
+            rings.remove(position.itemKey);
+            rings.remove(position.idKey);
         } else {
-            rings.set(key, PersistentDataType.BYTE_ARRAY, encoded);
-            rings.set(SLOT_IDS[slot], PersistentDataType.STRING, id);
+            rings.set(position.itemKey, PersistentDataType.BYTE_ARRAY, encoded);
+            rings.set(position.idKey, PersistentDataType.STRING, id);
         }
         if (rings.isEmpty()) {
-            data.remove(RINGS);
+            data.remove(EQUIPMENT);
         } else {
-            data.set(RINGS, PersistentDataType.TAG_CONTAINER, rings);
+            data.set(EQUIPMENT, PersistentDataType.TAG_CONTAINER, rings);
         }
         if (!java.util.Objects.equals(id, oldId)
                 && (MINING_RING.equals(id) || WATER_RING.equals(id)
                 || MINING_RING.equals(oldId) || WATER_RING.equals(oldId))) {
             MiningWaterRings.equipmentChanged(player, this);
         }
-        ReachRing.apply(player, slot, REACH_RING.equals(id));
+        switch (position) {
+            case FIRST_RING, SECOND_RING -> ReachRing.apply(player, slot, REACH_RING.equals(id));
+            case BELT -> BeltAndPendantEffects.refreshBelt(player, id, this);
+            case NECKLACE -> { }
+        }
         BaubleMenu.refreshSlot(player, slot, stack);
     }
 
     public boolean hasEquipped(Player player, String id) {
-        var rings = player.getPersistentDataContainer().get(RINGS, PersistentDataType.TAG_CONTAINER);
-        if (rings == null || !isRingId(id)) {
+        var rings = player.getPersistentDataContainer().get(EQUIPMENT, PersistentDataType.TAG_CONTAINER);
+        if (rings == null || id == null) {
             return false;
         }
-        for (int slot = 0; slot < SLOTS.length; slot++) {
-            if (id.equals(rings.get(SLOT_IDS[slot], PersistentDataType.STRING))) {
+        for (var position : BaubleSlot.ALL) {
+            if (id.equals(rings.get(position.idKey, PersistentDataType.STRING))) {
                 return true;
             }
         }
@@ -104,23 +105,16 @@ public final class BaubleEquipment implements Listener {
     }
 
     public String equippedId(Player player, int slot) {
-        var rings = player.getPersistentDataContainer().get(RINGS, PersistentDataType.TAG_CONTAINER);
-        return rings == null ? null : rings.get(SLOT_IDS[slot], PersistentDataType.STRING);
+        var rings = player.getPersistentDataContainer().get(EQUIPMENT, PersistentDataType.TAG_CONTAINER);
+        return rings == null ? null : rings.get(BaubleSlot.ALL[slot].idKey, PersistentDataType.STRING);
     }
 
-    private static boolean isRingId(String id) {
+    static boolean isRingId(String id) {
         return switch (id) {
             case CORRECTION_RING, PIXIE_RING, MINING_RING, WATER_RING, DODGE_RING, REACH_RING, AURA_RING, GREATER_AURA_RING, MAGNET_RING, GREATER_MAGNET_RING,
                     "botania:mana_ring", "botania:mana_ring_greater" -> true;
             case null, default -> false;
         };
-    }
-
-    private static NamespacedKey slotKey(int slot) {
-        if (slot < 0 || slot >= SLOTS.length) {
-            throw new IndexOutOfBoundsException(slot);
-        }
-        return SLOTS[slot];
     }
 
     private static ItemStack read(PersistentDataContainer rings, NamespacedKey key) {
@@ -140,13 +134,13 @@ public final class BaubleEquipment implements Listener {
             return;
         }
         var data = event.getEntity().getPersistentDataContainer();
-        var rings = data.get(RINGS, PersistentDataType.TAG_CONTAINER);
+        var rings = data.get(EQUIPMENT, PersistentDataType.TAG_CONTAINER);
         if (rings == null) {
             return;
         }
-        var equipped = new ArrayList<ItemStack>(SLOTS.length);
-        for (var key : SLOTS) {
-            var item = read(rings, key);
+        var equipped = new ArrayList<ItemStack>(BaubleSlot.ALL.length);
+        for (var position : BaubleSlot.ALL) {
+            var item = read(rings, position.itemKey);
             if (item != null) {
                 equipped.add(item);
             }
@@ -156,12 +150,13 @@ public final class BaubleEquipment implements Listener {
         var firstDrop = drops.size();
         drops.addAll(equipped);
         try {
-            data.remove(RINGS);
+            data.remove(EQUIPMENT);
         } catch (RuntimeException failure) {
             drops.subList(firstDrop, drops.size()).clear();
             throw failure;
         }
         MiningWaterRings.equipmentChanged(event.getEntity(), this);
         ReachRing.clear(event.getEntity());
+        BeltAndPendantEffects.clear(event.getEntity());
     }
 }

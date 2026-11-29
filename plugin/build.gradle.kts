@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "net.bailanya"
-version = "1.0.3"
+version = "1.0.4"
 
 // 编译期依赖全部 compileOnly：运行时由 CraftEngine 插件与 Paper 提供。
 // paper-api 与 CE 版本对齐服务端（Leaves 26.3 / CraftEngine 26.9.2）。
@@ -62,6 +62,7 @@ val acceptance = sourceSets.create("acceptance") {
 }
 tasks.register<Jar>("acceptanceProbe") {
     from(acceptance.output)
+    from("../tools/acceptance/fixtures") { into("fixtures") }
     from("../tools/acceptance/src/plugin.yml")
     archiveFileName.set("CeBotaniaAcceptance.jar")
     destinationDirectory.set(layout.buildDirectory.dir("acceptance"))

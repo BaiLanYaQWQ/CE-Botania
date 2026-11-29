@@ -1,5 +1,6 @@
 package net.bailanya.cebotania.bauble;
 
+import net.bailanya.cebotania.platform.BotaniaItems;
 import net.bailanya.cebotania.platform.Platform;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -23,12 +24,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.UUID;
 import java.util.logging.Level;
 
-/** 双戒指菜单。玩家数据保存戒指，菜单里的物品只用于显示。 */
+/** 饰品菜单。玩家数据保存饰品，菜单里的物品只用于显示。 */
 public final class BaubleMenu implements CommandExecutor, Listener {
 
     private static final int CHESTPLATE_RAW_SLOT = 6;
-    private static final int FIRST_RING_SLOT = 3;
-    private static final int SECOND_RING_SLOT = 5;
     private static final int MENU_SIZE = 9;
 
     private final JavaPlugin plugin;
@@ -100,15 +99,24 @@ public final class BaubleMenu implements CommandExecutor, Listener {
             if (rawSlot < MENU_SIZE) {
                 event.setCancelled(true);
                 if (isEmptyCursorClick(event)) {
-                    if (rawSlot == FIRST_RING_SLOT) {
-                        takeOff(player, 0);
-                    } else if (rawSlot == SECOND_RING_SLOT) {
-                        takeOff(player, 1);
+                    for (var slot : BaubleSlot.ALL) {
+                        if (rawSlot == slot.menuIndex) {
+                            takeOff(player, slot.ordinal());
+                            break;
+                        }
                     }
                 }
-            } else if (isEmptyCursorClick(event) && BaubleEquipment.isRing(event.getCurrentItem())) {
-                event.setCancelled(true);
-                putOn(player, event.getSlot(), event.getCurrentItem());
+            } else if (isEmptyCursorClick(event) && !isEmpty(event.getCurrentItem())) {
+                String id = BotaniaItems.idOf(event.getCurrentItem());
+                for (var slot : BaubleSlot.ALL) {
+                    if (!slot.accepts(id)) continue;
+                    event.setCancelled(true);
+                    if (isEmpty(equipment.get(player, slot.ordinal()))) {
+                        putOn(player, slot.ordinal(), event.getSlot(), event.getCurrentItem());
+                        return;
+                    }
+                }
+                if (event.isCancelled()) player.sendMessage(Platform.mm("<red>对应的饰品槽已满。"));
             }
         } catch (RuntimeException failure) {
             this.plugin.getLogger().log(Level.WARNING, "无法保存玩家饰品 " + player.getUniqueId(), failure);
@@ -121,67 +129,57 @@ public final class BaubleMenu implements CommandExecutor, Listener {
                 && isEmpty(event.getView().getCursor());
     }
 
-    private void putOn(Player player, int inventorySlot, ItemStack item) {
-        int ringSlot = isEmpty(this.equipment.get(player, 0)) ? 0 : 1;
-        if (!isEmpty(this.equipment.get(player, ringSlot))) {
-            player.sendMessage(Platform.mm("<red>两个戒指槽都已装备。"));
-            return;
-        }
+    private void putOn(Player player, int slot, int inventorySlot, ItemStack item) {
         if (item.getAmount() != 1) {
-            player.sendMessage(Platform.mm("<red>请一次只装备一枚戒指。"));
+            player.sendMessage(Platform.mm("<red>请一次只装备一件饰品。"));
             return;
         }
-        this.equipment.set(player, ringSlot, item);
+        this.equipment.set(player, slot, item);
         player.getInventory().setItem(inventorySlot, null);
     }
 
-    private void takeOff(Player player, int ringSlot) {
-        ItemStack item = this.equipment.get(player, ringSlot);
+    private void takeOff(Player player, int slot) {
+        ItemStack item = this.equipment.get(player, slot);
         if (isEmpty(item)) {
             return;
         }
         int destination = player.getInventory().firstEmpty();
         if (destination == -1) {
-            player.sendMessage(Platform.mm("<red>背包已满，戒指仍在饰品栏。"));
+            player.sendMessage(Platform.mm("<red>背包已满，饰品仍在原槽。"));
             return;
         }
-        this.equipment.set(player, ringSlot, null);
+        this.equipment.set(player, slot, null);
         player.getInventory().setItem(destination, item);
     }
 
     private void open(Player player) {
-        ItemStack first;
-        ItemStack second;
+        var menu = new Menu(player.getUniqueId());
+        for (int slot = 0; slot < MENU_SIZE; slot++) {
+            menu.inventory.setItem(slot, pane(Material.GRAY_STAINED_GLASS_PANE, "<gray>饰品"));
+        }
         try {
-            first = this.equipment.get(player, 0);
-            second = this.equipment.get(player, 1);
+            for (var slot : BaubleSlot.ALL) renderSlot(menu.inventory, slot, equipment.get(player, slot.ordinal()));
         } catch (RuntimeException failure) {
             this.plugin.getLogger().log(Level.WARNING, "无法读取玩家饰品 " + player.getUniqueId(), failure);
             player.sendMessage(Platform.mm("<red>暂时无法读取饰品，请稍后再试。"));
             return;
         }
 
-        var menu = new Menu(player.getUniqueId());
-        for (int slot = 0; slot < MENU_SIZE; slot++) {
-            menu.inventory.setItem(slot, pane(Material.GRAY_STAINED_GLASS_PANE, "<gray>饰品"));
-        }
-        renderSlot(menu.inventory, FIRST_RING_SLOT, first);
-        renderSlot(menu.inventory, SECOND_RING_SLOT, second);
         player.openInventory(menu.inventory);
     }
 
     static void refreshSlot(Player player, int slot, ItemStack item) {
         Inventory inventory = player.getOpenInventory().getTopInventory();
         if (inventory.getHolder(false) instanceof Menu menu && menu.owner.equals(player.getUniqueId())) {
-            renderSlot(inventory, slot == 0 ? FIRST_RING_SLOT : SECOND_RING_SLOT, item);
+            renderSlot(inventory, BaubleSlot.ALL[slot], item);
         }
     }
 
-    private static void renderSlot(Inventory inventory, int rawSlot, ItemStack equipped) {
-        // 保留与戒指不兼容的占位物品，阻止快速拖放进入空戒指槽。
-        inventory.setItem(rawSlot, isEmpty(equipped)
+    private static void renderSlot(Inventory inventory, BaubleSlot slot, ItemStack equipped) {
+        // 空槽用占位物品阻挡拖放，所有穿脱经由玩家数据处理。
+        inventory.setItem(slot.menuIndex, isEmpty(equipped)
                 ? pane(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
-                        rawSlot == FIRST_RING_SLOT ? "<gray>戒指槽 1" : "<gray>戒指槽 2")
+                        "<gray>" + slot.label)
                 : equipped.clone());
     }
 

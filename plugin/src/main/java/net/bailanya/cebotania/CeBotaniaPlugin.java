@@ -148,6 +148,10 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         var dodge = new net.bailanya.cebotania.bauble.DodgeRing(equipment);
         events.registerEvents(dodge, this);
         Bukkit.getScheduler().runTaskTimer(this, dodge, 1L, 1L);
+        var accessories = new net.bailanya.cebotania.bauble.BeltAndPendantEffects(equipment);
+        events.registerEvents(accessories, this);
+        Bukkit.getOnlinePlayers().forEach(accessories::refresh);
+        Bukkit.getScheduler().runTaskTimer(this, accessories, 1L, 1L);
         events.registerEvents(equipment, this);
         events.registerEvents(baubleMenu, this);
         events.registerEvents(new net.bailanya.cebotania.bauble.TemperanceStone(), this);
@@ -177,6 +181,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (armorEffects != null) armorEffects.clearPixies();
+        Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.BeltAndPendantEffects::clear);
         Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.ReachRing::clear);
         Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.MiningWaterRings::clear);
         if (this.tickBus != null) {
