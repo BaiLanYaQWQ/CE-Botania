@@ -156,6 +156,8 @@ The Planestrider’s Sash applies its current boost before increasing it for the
 
 After an air jump, landing with a travel sash and amulet equipped multiplies the sash’s fall buffer by 2 for Cirrus or 3 for Nimbus. Removing the amulet before landing restores the sash’s ordinary buffer.
 
+The Snowflake Pendant costs no mana. It freezes exposed water sources within a 10-block radius at foot level and leaves a single snow layer on suitable ground where the temperature is below 0.9. The wearer can walk across powder snow. Sneaking lets the wearer sink and pauses ice and snow formation. After removal, frosted ice melts under normal vanilla lighting rules. Empty belt, ring and necklace slots show their respective silhouettes.
+
 Both fire pendants extinguish the wearer each tick and require no mana. Fire and lava still deal contact damage through the Pyroclast Pendant. The Crimson Pendant also grants immunity to damage tagged as fire, including lava.
 
 Either ring slot also accepts a Band of Mana (500,000 mana) or a Greater Band of Mana (2,000,000). Drop a band into a mana pool to transfer up to 1,000 mana per tick in the selected direction without bellows. When compatible equipment exhausts its own charge, it draws from the inventory (including the offhand), then from the first and second ring slots.

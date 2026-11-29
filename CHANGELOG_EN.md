@@ -6,6 +6,8 @@
 
 - The Cirrus and Nimbus Amulets grant one and two extra jumps respectively in the necklace slot. Each air jump resets fall distance and adds 0.3 exhaustion, even with no mana available.
 - Landing restores the jump allowance. Changing amulets in midair preserves the number used. After an air jump, wearing Cirrus or Nimbus on landing multiplies the fall buffer of any of the three travel sashes by 2 or 3 respectively.
+- Added the Snowflake Pendant to the necklace slot. It freezes exposed water sources, leaves snow on suitable ground and lets the wearer walk across powder snow. Sneaking pauses ice and snow formation. Frosted ice melts naturally.
+- Empty bauble slots now use the Lexica’s belt, ring and necklace silhouettes. Occupied slots show the equipped items.
 
 ## 1.0.5 · November 29, 2026
 

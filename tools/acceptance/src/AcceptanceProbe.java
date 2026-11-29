@@ -147,7 +147,10 @@ public final class AcceptanceProbe extends JavaPlugin {
     private void checkMirrorThenSparks(World world) {
         MirrorChecks.run(this, world, failure -> {
             if (failure == null) {
-                SparkChecks.run(this, world, this::finish);
+                SparkChecks.run(this, world, sparkFailure -> {
+                    if (sparkFailure == null) SnowflakeChecks.run(this, world, this::finish);
+                    else finish(sparkFailure);
+                });
             } else {
                 finish(failure);
             }

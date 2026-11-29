@@ -140,6 +140,7 @@ final class PotChecks {
             var packPath = generate.getReturnType().getMethod("path");
             packPath.setAccessible(true);
             var root = (Path) packPath.invoke(pack);
+            SnowflakeChecks.checkSlotModels(root);
             try (var paths = Files.walk(root)) {
                 var overrides = paths.filter(path -> root.relativize(path).toString().matches(
                                 "(?:.*/)?assets/minecraft/(?:blockstates|models/block)/"

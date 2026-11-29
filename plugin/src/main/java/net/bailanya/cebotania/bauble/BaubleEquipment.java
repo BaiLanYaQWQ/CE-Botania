@@ -34,11 +34,18 @@ public final class BaubleEquipment implements Listener {
     public static final String GLOBETROTTER_BELT = "botania:super_travel_belt";
     public static final String PLANESTRIDER_BELT = "botania:speed_up_belt";
     public static final String KNOCKBACK_BELT = "botania:knockback_belt";
+    public static final String SNOWFLAKE_PENDANT = "botania:ice_pendant";
     public static final String FIRE_PENDANT = "botania:lava_pendant";
     public static final String CRIMSON_PENDANT = "botania:super_lava_pendant";
 
     public static final String CIRRUS_AMULET = "botania:cloud_pendant";
     public static final String NIMBUS_AMULET = "botania:super_cloud_pendant";
+
+    private final SnowflakePendant snowflake = new SnowflakePendant(this);
+
+    public SnowflakePendant snowflake() {
+        return snowflake;
+    }
 
     private final CloudAmulets cloudAmulets = new CloudAmulets(this);
 
@@ -115,7 +122,10 @@ public final class BaubleEquipment implements Listener {
                 BeltAndPendantEffects.refreshBelt(player, id, this);
                 cloudAmulets.equipmentChanged(player);
             }
-            case NECKLACE -> cloudAmulets.equipmentChanged(player);
+            case NECKLACE -> {
+                cloudAmulets.equipmentChanged(player);
+                if (SNOWFLAKE_PENDANT.equals(oldId) && !SNOWFLAKE_PENDANT.equals(id)) snowflake.clear(player);
+            }
         }
         BaubleMenu.refreshSlot(player, slot, stack);
     }

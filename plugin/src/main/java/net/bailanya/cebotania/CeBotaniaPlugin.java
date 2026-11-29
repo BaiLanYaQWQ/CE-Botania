@@ -34,6 +34,7 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public final class CeBotaniaPlugin extends JavaPlugin {
 
+    private net.bailanya.cebotania.bauble.SnowflakePendant snowflake;
     private RecipeBook recipes;
     private net.bailanya.cebotania.lexicon.Lexicon lexicon;
     private net.bailanya.cebotania.listener.ManaRepair manaRepair;
@@ -152,6 +153,8 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         events.registerEvents(accessories, this);
         Bukkit.getOnlinePlayers().forEach(accessories::refresh);
         Bukkit.getScheduler().runTaskTimer(this, accessories, 1L, 1L);
+        snowflake = equipment.snowflake();
+        events.registerEvents(snowflake, this);
         events.registerEvents(equipment.cloudAmulets(), this);
         events.registerEvents(equipment, this);
         events.registerEvents(baubleMenu, this);
@@ -182,6 +185,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (armorEffects != null) armorEffects.clearPixies();
+        if (snowflake != null) Bukkit.getOnlinePlayers().forEach(snowflake::clear);
         Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.BeltAndPendantEffects::clear);
         Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.ReachRing::clear);
         Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.MiningWaterRings::clear);

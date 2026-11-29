@@ -177,10 +177,13 @@ public final class BaubleMenu implements CommandExecutor, Listener {
 
     private static void renderSlot(Inventory inventory, BaubleSlot slot, ItemStack equipped) {
         // 空槽用占位物品阻挡拖放，所有穿脱经由玩家数据处理。
-        inventory.setItem(slot.menuIndex, isEmpty(equipped)
-                ? pane(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
-                        "<gray>" + slot.label)
-                : equipped.clone());
+        if (isEmpty(equipped)) {
+            var icon = pane(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "<gray>" + slot.label);
+            icon.editMeta(meta -> meta.setItemModel(slot.emptyModel));
+            inventory.setItem(slot.menuIndex, icon);
+        } else {
+            inventory.setItem(slot.menuIndex, equipped.clone());
+        }
     }
 
     private static ItemStack pane(Material material, String name) {

@@ -74,8 +74,9 @@ public final class BeltAndPendantEffects implements Listener, Runnable {
 
     public void tick(Player player) {
         if (player.isDead()) return;
+        String pendant = equipment.equippedId(player, BaubleSlot.NECKLACE.ordinal());
+        if (BaubleEquipment.SNOWFLAKE_PENDANT.equals(pendant)) equipment.snowflake().tick(player);
         if (player.getFireTicks() > 0) {
-            String pendant = equipment.equippedId(player, BaubleSlot.NECKLACE.ordinal());
             if (BaubleEquipment.FIRE_PENDANT.equals(pendant) || BaubleEquipment.CRIMSON_PENDANT.equals(pendant)) {
                 player.setFireTicks(0);
             }
