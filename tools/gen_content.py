@@ -300,6 +300,19 @@ def mana_ring_model(name: str) -> list[str]:
 BOW_DRAW = {"livingwood_bow": (13, 18), "crystal_bow": (3.5, 6.5, 8, 9)}
 
 
+def brew_model(name: str) -> list[str]:
+    def tinted(path: str, indent: str) -> list[str]:
+        return [indent + line for line in ["type: minecraft:model", f"path: botania:item/{path}",
+                "tints:", "  - type: minecraft:constant", "    value: 16777215",
+                "  - type: minecraft:custom_model_data", "    index: 0", f"    default: {0x989898}"]]
+
+    lines = ["      type: minecraft:range_dispatch", "      property: minecraft:custom_model_data",
+             "      index: 0", "      fallback:", *tinted(name, "        "), "      entries:"]
+    for stage in range(1, 4 if name == "brew_vial" else 6):
+        lines.extend([f"        - threshold: {stage}", "          model:", *tinted(f"{name}_{stage}", "            ")])
+    return lines
+
+
 def bow_model(name: str) -> list[str]:
     base = f"botania:item/{name}"
     lines = ["      type: minecraft:condition", "      property: minecraft:using_item",
@@ -346,6 +359,8 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
                           "      cases:", f"        - when: {context}", "          model:",
                           "            type: minecraft:model", f"            path: botania:item/extracted/{material}_{model}",
                           "      fallback:", "        type: minecraft:model", f"        path: botania:item/{name}"])
+        elif name in ("brew_vial", "brew_flask"):
+            lines.extend(brew_model(name))
         elif name in BOW_DRAW:
             lines.extend(bow_model(name))
         elif name in ("mana_ring", "mana_ring_greater"):
@@ -359,14 +374,17 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
         else:
             lines.append("      type: minecraft:model")
             lines.append(f"      path: {NAMESPACE}:item/{name}")
-        if name == "mana_tablet":
+        if name in ("mana_tablet", "blood_pendant"):
+            default_tint = 0xC6000E if name == "blood_pendant" else 0xFFFFFF
             lines.extend(["      tints:", "        - type: minecraft:constant", "          value: 16777215",
                           "        - type: minecraft:custom_model_data", "          index: 0",
-                          "          default: 16777215"])
+                          f"          default: {default_tint}"])
         lines.append("    data:")
         lines.append(
             f"      item_name: '<!i><white><lang:{NAMESPACE}.item.{name}>'"
         )
+        if name == "blood_pendant":
+            lines.extend(["      lore:", "        - '<!i><light_purple><lang:botaniamisc.notInfused>'"])
         if name in ("manasteel_pick", "elementium_pickaxe", "glass_pickaxe"):
             lines.extend(["      use_cooldown:", "        seconds: 0.25", f"        cooldown_group: botania:{name}"])
         if unstackable(name):
@@ -768,7 +786,9 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
             lines.extend(special_block_settings(name, "stone", 1.5, 3.0, require_correct_tools=False))
             lines.extend(block_loot(name))
             continue
-        if name == "pure_daisy":
+        if name == "brewery":
+            lines.extend(["    behavior:", "      type: botania:brewery"])
+        elif name == "pure_daisy":
             # 纯洁雏菊自己有方块实体（净化相邻方块），不走普通产魔花那套
             lines.append("    behavior:")
             lines.append("      type: botania:pure_daisy")

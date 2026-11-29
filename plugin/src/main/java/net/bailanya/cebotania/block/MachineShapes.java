@@ -18,6 +18,7 @@ public final class MachineShapes implements Listener {
 
     @EventHandler
     public void applyShapes(CraftEngineReloadEvent event) {
+        applyShape("brewery", box(6, .8, 6, 10, 15.2, 10));
         applyShape("mana_pool", basin(8, 2));
         applyShape("fabulous_pool", basin(8, 2));
         applyShape("diluted_pool", basin(6, 1));
@@ -75,7 +76,7 @@ public final class MachineShapes implements Listener {
         return shapes.or(result, box(thickness, thickness, innerEnd, innerEnd, height, 16));
     }
 
-    private static Object box(int x0, int y0, int z0, int x1, int y1, int z1) {
+    private static Object box(double x0, double y0, double z0, double x1, double y1, double z1) {
         return ShapesProxy.INSTANCE.create(AABBProxy.INSTANCE.newInstance(
                 x0 / 16.0, y0 / 16.0, z0 / 16.0, x1 / 16.0, y1 / 16.0, z1 / 16.0));
     }

@@ -1456,6 +1456,8 @@ blocks:
       item: botania:blue_shiny_flower
     loot: {}
   botania:brewery:
+    behavior:
+      type: botania:brewery
     state:
       auto_state:
         type: sugar_cane

@@ -4,6 +4,7 @@
 
 ## 1.0.6 · Unreleased
 
+- The Botanical Brewery makes 20 brews in multi-use vials and flasks. The necklace slot accepts the Tainted Blood Pendant with 15 infusions and brew-specific mana upkeep.
 - The Cirrus and Nimbus Amulets grant one and two extra jumps respectively in the necklace slot. Each air jump resets fall distance and adds 0.3 exhaustion, even with no mana available.
 - Landing restores the jump allowance. Changing amulets in midair preserves the number used. After an air jump, wearing Cirrus or Nimbus on landing multiplies the fall buffer of any of the three travel sashes by 2 or 3 respectively.
 - Added the Snowflake Pendant to the necklace slot. It freezes exposed water sources, leaves snow on suitable ground and lets the wearer walk across powder snow. Sneaking pauses ice and snow formation. Frosted ice melts naturally.

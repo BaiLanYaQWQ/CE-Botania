@@ -1,6 +1,9 @@
 package net.bailanya.cebotania.bauble;
 
 import net.bailanya.cebotania.platform.BotaniaItems;
+import net.bailanya.cebotania.brew.BrewItems;
+import net.bailanya.cebotania.core.BotaniaRuntime;
+import net.bailanya.cebotania.recipe.Brew;
 import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -54,6 +57,7 @@ public final class BaubleEquipment implements Listener {
     }
 
     // Keep the existing container; new equipment adds siblings alongside the saved rings.
+    private static final NamespacedKey NECKLACE_BREW = new NamespacedKey("cebotania", "necklace_brew");
     static final NamespacedKey EQUIPMENT = new NamespacedKey("cebotania", "bauble_rings");
 
     static void applyExhaustion(Player player, float amount) {
@@ -103,6 +107,11 @@ public final class BaubleEquipment implements Listener {
             rings.set(position.itemKey, PersistentDataType.BYTE_ARRAY, encoded);
             rings.set(position.idKey, PersistentDataType.STRING, id);
         }
+        if (position == BaubleSlot.NECKLACE) {
+            Brew brew = BrewItems.PENDANT.equals(id) ? BrewItems.brew(stack) : null;
+            if (brew == null) rings.remove(NECKLACE_BREW);
+            else rings.set(NECKLACE_BREW, PersistentDataType.STRING, brew.id());
+        }
         if (position == BaubleSlot.BELT) {
             PlanestriderStride.onEquip(rings, PLANESTRIDER_BELT.equals(id) ? stack : null);
         }
@@ -146,6 +155,13 @@ public final class BaubleEquipment implements Listener {
     public String equippedId(Player player, int slot) {
         var rings = player.getPersistentDataContainer().get(EQUIPMENT, PersistentDataType.TAG_CONTAINER);
         return rings == null ? null : rings.get(BaubleSlot.ALL[slot].idKey, PersistentDataType.STRING);
+    }
+
+    // Resolve the effect without decompressing an ItemStack on every worn tick.
+    Brew necklaceBrew(Player player) {
+        var slots = player.getPersistentDataContainer().get(EQUIPMENT, PersistentDataType.TAG_CONTAINER);
+        String id = slots == null ? null : slots.get(NECKLACE_BREW, PersistentDataType.STRING);
+        return id == null ? null : BotaniaRuntime.recipes().brews().get(id);
     }
 
     static boolean isRingId(String id) {

@@ -162,6 +162,10 @@ The Planestrider’s Sash applies its current boost before increasing it for the
 
 After an air jump, landing with a travel sash and amulet equipped multiplies the sash’s fall buffer by 2 for Cirrus or 3 for Nimbus. Removing the amulet before landing restores the sash’s ordinary buffer.
 
+**Botanical Brewery and Tainted Blood Pendant (1.0.6 development build).** Insert an empty Managlass Vial, Alfglass Flask or pendant first, then the Lexica recipe ingredients. Use items on the brewery or drop them into its block space. An empty hand takes back the last input until a recipe locks. Aim a mana spreader at the brewery. Vials hold four drinks, flasks hold six, and the last drink returns the empty vessel.
+
+Fifteen of the twenty brews can infuse a pendant. For Fleetfeet, add one nether wart, one sugar and one redstone dust. A vial costs 4,000 mana, a flask costs 8,000, and a pendant costs 40,000. Wearing it in the necklace slot spends 3 mana per tick to sustain Speed II. Removing it or running short of mana lets the existing effect expire.
+
 The Snowflake Pendant costs no mana. It freezes exposed water sources within a 10-block radius at foot level and leaves a single snow layer on suitable ground where the temperature is below 0.9. The wearer can walk across powder snow. Sneaking lets the wearer sink and pauses ice and snow formation. After removal, frosted ice melts under normal vanilla lighting rules. Empty belt, ring and necklace slots show their respective silhouettes.
 
 Both fire pendants extinguish the wearer each tick and require no mana. Fire and lava still deal contact damage through the Pyroclast Pendant. The Crimson Pendant also grants immunity to damage tagged as fire, including lava.

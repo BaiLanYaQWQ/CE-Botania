@@ -257,6 +257,8 @@ public final class SpreaderController extends ManaBlockController {
             if (pool != null && pool.room() > 0) {
                 return pool;
             }
+            var brewery = entity.controller.get(BreweryController.class, 0);
+            if (brewery != null && brewery.room() > 0) return brewery;
             RunicAltarController altar = entity.controller.get(RunicAltarController.class, 0);
             if (altar != null && altar.room() > 0 && altar.wantsMana()) {
                 return altar;
@@ -334,6 +336,8 @@ public final class SpreaderController extends ManaBlockController {
             if (entity.controller.get(ManaPoolController.class, 0) != null) {
                 return true;
             }
+            var brewery = entity.controller.get(BreweryController.class, 0);
+            if (brewery != null && brewery.room() > 0) return true;
             if (entity.controller.get(RunicAltarController.class, 0) != null) {
                 return true;
             }

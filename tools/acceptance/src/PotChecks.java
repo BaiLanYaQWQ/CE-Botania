@@ -142,6 +142,7 @@ final class PotChecks {
             var root = (Path) packPath.invoke(pack);
             SnowflakeChecks.checkSlotModels(root);
             BowChecks.checkModels(root);
+            BreweryChecks.checkModels(root);
             try (var paths = Files.walk(root)) {
                 var overrides = paths.filter(path -> root.relativize(path).toString().matches(
                                 "(?:.*/)?assets/minecraft/(?:blockstates|models/block)/"

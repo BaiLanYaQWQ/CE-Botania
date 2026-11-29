@@ -35,6 +35,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class CeBotaniaPlugin extends JavaPlugin {
 
     private net.bailanya.cebotania.bauble.SnowflakePendant snowflake;
+    private net.bailanya.cebotania.bauble.BeltAndPendantEffects accessories;
     private RecipeBook recipes;
     private net.bailanya.cebotania.lexicon.Lexicon lexicon;
     private net.bailanya.cebotania.listener.ManaRepair manaRepair;
@@ -60,6 +61,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         BlockBehaviors.register(GroundPlantBehavior.KEY, GroundPlantBehavior.factory());
         BlockBehaviors.register(FlowerBehavior.KEY, FlowerBehavior.flowerFactory());
         BlockBehaviors.register(PureDaisyBehavior.KEY, PureDaisyBehavior.pureDaisyFactory());
+        BlockBehaviors.register(net.bailanya.cebotania.block.BreweryBehavior.KEY, net.bailanya.cebotania.block.BreweryBehavior.factory());
         BlockBehaviors.register(RunicAltarBehavior.KEY, RunicAltarBehavior.runicFactory(this));
         BlockBehaviors.register(TerrasteelBehavior.KEY, TerrasteelBehavior.factory(this));
         var alfheimTrade = new AlfheimTrade(this.recipes);
@@ -134,6 +136,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         this.armorEffects = new net.bailanya.cebotania.armor.ArmorEffects(this, equipment, aura);
         events.registerEvents(armorEffects, this);
         events.registerEvents(crystalBow, this);
+        events.registerEvents(new net.bailanya.cebotania.brew.BrewEffects(), this);
         events.registerEvents(new net.bailanya.cebotania.listener.VitreousPickaxe(this), this);
         events.registerEvents(new net.bailanya.cebotania.listener.ElementiumMining(this, recipes.tags()), this);
         events.registerEvents(new net.bailanya.cebotania.armor.SkiesRod(equipment), this);
@@ -152,7 +155,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         var dodge = new net.bailanya.cebotania.bauble.DodgeRing(equipment);
         events.registerEvents(dodge, this);
         Bukkit.getScheduler().runTaskTimer(this, dodge, 1L, 1L);
-        var accessories = new net.bailanya.cebotania.bauble.BeltAndPendantEffects(equipment);
+        accessories = new net.bailanya.cebotania.bauble.BeltAndPendantEffects(equipment);
         events.registerEvents(accessories, this);
         Bukkit.getOnlinePlayers().forEach(accessories::refresh);
         Bukkit.getScheduler().runTaskTimer(this, accessories, 1L, 1L);
@@ -188,6 +191,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (armorEffects != null) armorEffects.clearPixies();
+        if (accessories != null) accessories.close();
         if (snowflake != null) Bukkit.getOnlinePlayers().forEach(snowflake::clear);
         Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.BeltAndPendantEffects::clear);
         Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.ReachRing::clear);

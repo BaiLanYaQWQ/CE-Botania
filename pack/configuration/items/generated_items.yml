@@ -152,8 +152,16 @@ items:
     model:
       type: minecraft:model
       path: botania:item/blood_pendant
+      tints:
+        - type: minecraft:constant
+          value: 16777215
+        - type: minecraft:custom_model_data
+          index: 0
+          default: 12976142
     data:
       item_name: '<!i><white><lang:botania.item.blood_pendant>'
+      lore:
+        - '<!i><light_purple><lang:botaniamisc.notInfused>'
       max_stack_size: 1
     settings:
       tags:
@@ -172,8 +180,69 @@ items:
   botania:brew_flask:
     material: paper
     model:
-      type: minecraft:model
-      path: botania:item/brew_flask
+      type: minecraft:range_dispatch
+      property: minecraft:custom_model_data
+      index: 0
+      fallback:
+        type: minecraft:model
+        path: botania:item/brew_flask
+        tints:
+          - type: minecraft:constant
+            value: 16777215
+          - type: minecraft:custom_model_data
+            index: 0
+            default: 10000536
+      entries:
+        - threshold: 1
+          model:
+            type: minecraft:model
+            path: botania:item/brew_flask_1
+            tints:
+              - type: minecraft:constant
+                value: 16777215
+              - type: minecraft:custom_model_data
+                index: 0
+                default: 10000536
+        - threshold: 2
+          model:
+            type: minecraft:model
+            path: botania:item/brew_flask_2
+            tints:
+              - type: minecraft:constant
+                value: 16777215
+              - type: minecraft:custom_model_data
+                index: 0
+                default: 10000536
+        - threshold: 3
+          model:
+            type: minecraft:model
+            path: botania:item/brew_flask_3
+            tints:
+              - type: minecraft:constant
+                value: 16777215
+              - type: minecraft:custom_model_data
+                index: 0
+                default: 10000536
+        - threshold: 4
+          model:
+            type: minecraft:model
+            path: botania:item/brew_flask_4
+            tints:
+              - type: minecraft:constant
+                value: 16777215
+              - type: minecraft:custom_model_data
+                index: 0
+                default: 10000536
+        - threshold: 5
+          model:
+            type: minecraft:model
+            path: botania:item/brew_flask_5
+            tints:
+              - type: minecraft:constant
+                value: 16777215
+              - type: minecraft:custom_model_data
+                index: 0
+                default: 10000536
     data:
       item_name: '<!i><white><lang:botania.item.brew_flask>'
   botania:brew_flask_1:
@@ -214,8 +283,49 @@ items:
   botania:brew_vial:
     material: paper
     model:
-      type: minecraft:model
-      path: botania:item/brew_vial
+      type: minecraft:range_dispatch
+      property: minecraft:custom_model_data
+      index: 0
+      fallback:
+        type: minecraft:model
+        path: botania:item/brew_vial
+        tints:
+          - type: minecraft:constant
+            value: 16777215
+          - type: minecraft:custom_model_data
+            index: 0
+            default: 10000536
+      entries:
+        - threshold: 1
+          model:
+            type: minecraft:model
+            path: botania:item/brew_vial_1
+            tints:
+              - type: minecraft:constant
+                value: 16777215
+              - type: minecraft:custom_model_data
+                index: 0
+                default: 10000536
+        - threshold: 2
+          model:
+            type: minecraft:model
+            path: botania:item/brew_vial_2
+            tints:
+              - type: minecraft:constant
+                value: 16777215
+              - type: minecraft:custom_model_data
+                index: 0
+                default: 10000536
+        - threshold: 3
+          model:
+            type: minecraft:model
+            path: botania:item/brew_vial_3
+            tints:
+              - type: minecraft:constant
+                value: 16777215
+              - type: minecraft:custom_model_data
+                index: 0
+                default: 10000536
     data:
       item_name: '<!i><white><lang:botania.item.brew_vial>'
   botania:brew_vial_1:

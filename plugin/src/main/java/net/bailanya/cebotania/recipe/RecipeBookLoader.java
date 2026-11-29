@@ -36,7 +36,23 @@ final class RecipeBookLoader {
         loadInfusions();
         loadRunics();
         loadElven();
-        return new RecipeBook(this.tags, this.apothecary, this.infusions, this.runics, this.elvens);
+        var book = new RecipeBook(this.tags, this.apothecary, this.infusions, this.runics, this.elvens);
+        var brews = read("recipes/brew.json");
+        if (brews == null) return book;
+        for (var entry : brews.getAsJsonArray()) {
+            var row = entry.getAsJsonObject();
+            var ingredients = new ArrayList<Ingredient>();
+            for (var ingredient : row.getAsJsonArray("ingredients")) ingredients.add(Ingredient.parse(ingredient));
+            var effects = new ArrayList<Brew.Effect>();
+            for (var element : row.getAsJsonArray("effects")) {
+                var effect = element.getAsJsonObject();
+                effects.add(new Brew.Effect(effect.get("type").getAsString(), effect.get("duration").getAsInt(),
+                        effect.get("amplifier").getAsInt()));
+            }
+            book.addBrew(new Brew(row.get("brew").getAsString(), row.get("mana").getAsInt(),
+                    row.get("color").getAsInt(), row.get("pendant").getAsBoolean(), ingredients, effects));
+        }
+        return book;
     }
 
     private JsonElement read(String name) {

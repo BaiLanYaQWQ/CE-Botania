@@ -44,31 +44,6 @@ _STATION_ICONS = {
 
 _EXTRACTED_STATIONS = ("mana_infusion", "petal_apothecary", "runic_altar", "elven_trade", "pure_daisy")
 
-# Botanical Brewery costs and colors are registered in BotaniaBrews.java and the custom effect classes.
-_BREWS = {
-    "speed": (4000, 0x59B7FF),
-    "strength": (4000, 0xEE3F3F),
-    "haste": (4000, 0xF4A432),
-    "healing": (6000, 0xFF5ECC),
-    "jump_boost": (4000, 0x32F46D),
-    "regen": (7000, 0xFD6488),
-    "regen_weak": (9000, 0xFD6488),
-    "resistance": (4000, 0xB44E17),
-    "fire_resistance": (4000, 0xF86900),
-    "water_breathing": (4000, 0x84A7CF),
-    "invisibility": (8000, 0xAEAEAE),
-    "night_vision": (4000, 0x7C4BEB),
-    "absorption": (7000, 0xF2EB23),
-    "allure": (2000, 0x0034E4),
-    "soul_cross": (10000, 0x47453D),
-    "feather_feet": (7000, 0x26ADFF),
-    "emptiness": (30000, 0xFACFFF),
-    "bloodthirst": (20000, 0xC30000),
-    "overload": (12000, 0x232323),
-    "clear": (4000, 0xFFFFFF),
-}
-
-
 def supports(recipe: dict) -> bool:
     return recipe.get("type") in STATION_LABELS
 
@@ -95,12 +70,12 @@ def load_station_recipes(root: Path) -> dict[str, dict]:
                 recipe_id = f"{namespace}:{path.relative_to(directory).with_suffix('').as_posix()}"
                 index[recipe_id] = dict(recipe, id=recipe_id)
 
+    brew_data = root / "plugin/src/main/resources/data/recipes/brew.json"
+    for brew in json.loads(brew_data.read_text(encoding="utf-8")):
+        index[brew["id"]] = dict(brew, _brew_color=brew["color"])
     for recipe in index.values():
         # TerrasteelBehavior implements this recipe directly, outside RecipeBookLoader.
-        recipe["_server"] = recipe["id"] == "botania:terra_plate/terrasteel_ingot"
-        if recipe["type"] == "botania:brew":
-            brew = recipe["brew"].split(":", 1)[-1]
-            recipe["mana"], recipe["_brew_color"] = _BREWS[brew]
+        recipe["_server"] = recipe["id"] == "botania:terra_plate/terrasteel_ingot" or "_brew_color" in recipe
         if recipe["type"] == "botania:elven_trade_lexicon":
             # LexiconElvenTradeRecipe sets the elven-unlock flag on the input book.
             recipe["ingredients"] = [{"item": "botania:lexicon"}]

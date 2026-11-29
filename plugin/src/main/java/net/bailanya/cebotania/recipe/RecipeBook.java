@@ -30,6 +30,18 @@ public final class RecipeBook {
     public record Runic(String id, List<Ingredient> ingredients, String output, int count, long mana) {
     }
 
+    private final Map<String, Brew> brews = new java.util.LinkedHashMap<>();
+    public Map<String, Brew> brews() { return java.util.Collections.unmodifiableMap(brews); }
+
+    void addBrew(Brew brew) { brews.put(brew.id(), brew); }
+
+    public Brew matchBrew(List<String> ingredients, boolean pendant) {
+        for (var brew : brews.values()) {
+            if ((!pendant || brew.pendant()) && matchMultiset(brew.ingredients(), ingredients)) return brew;
+        }
+        return null;
+    }
+
     private final Tags tags;
     private final List<Apothecary> apothecary;
     private final List<Infusion> infusions;
@@ -66,11 +78,11 @@ public final class RecipeBook {
     }
 
     public String summary() {
-        return "配方 " + (this.apothecary.size() + this.infusions.size() + this.runics.size())
+        return "配方 " + (this.apothecary.size() + this.infusions.size() + this.runics.size() + brews.size())
                 + " 条（花药台 " + this.apothecary.size()
                 + " / 灌注 " + this.infusions.size()
                 + " / 符文 " + this.runics.size()
-                + "），标签 " + this.tags.allTagIds().size() + " 组";
+                + " / 酿造 " + brews.size() + "），标签 " + this.tags.allTagIds().size() + " 组";
     }
 
     public static RecipeBook load(ClassLoader loader) {

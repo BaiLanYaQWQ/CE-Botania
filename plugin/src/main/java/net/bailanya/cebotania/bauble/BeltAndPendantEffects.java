@@ -1,5 +1,8 @@
 package net.bailanya.cebotania.bauble;
 
+import net.bailanya.cebotania.brew.BrewItems;
+import net.bailanya.cebotania.brew.BrewEffects;
+import net.bailanya.cebotania.brew.NativeBrews;
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.TypedKey;
@@ -22,6 +25,7 @@ public final class BeltAndPendantEffects implements Listener, Runnable {
     private static final NamespacedKey TRAVEL = new NamespacedKey("cebotania", "travel_belt");
     private static final NamespacedKey GIRDLE = new NamespacedKey("cebotania", "knockback_belt");
     private final BaubleEquipment equipment;
+    private NativeBrews spawnRules;
 
     public BeltAndPendantEffects(BaubleEquipment equipment) {
         this.equipment = equipment;
@@ -69,12 +73,29 @@ public final class BeltAndPendantEffects implements Listener, Runnable {
 
     @Override
     public void run() {
-        Bukkit.getOnlinePlayers().forEach(this::tick);
+        boolean bloodthirst = false;
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            tick(player);
+            bloodthirst |= BrewEffects.bloodthirst(player);
+        }
+        if (bloodthirst && spawnRules == null) spawnRules = new NativeBrews();
+        if (!bloodthirst) close();
+    }
+
+    public void close() {
+        if (spawnRules != null) {
+            spawnRules.close();
+            spawnRules = null;
+        }
     }
 
     public void tick(Player player) {
         if (player.isDead()) return;
+        BrewEffects.tickCustom(player);
         String pendant = equipment.equippedId(player, BaubleSlot.NECKLACE.ordinal());
+        if (BrewItems.PENDANT.equals(pendant)) {
+            BrewEffects.wear(player, equipment, equipment.necklaceBrew(player));
+        }
         if (BaubleEquipment.SNOWFLAKE_PENDANT.equals(pendant)) equipment.snowflake().tick(player);
         if (player.getFireTicks() > 0) {
             if (BaubleEquipment.FIRE_PENDANT.equals(pendant) || BaubleEquipment.CRIMSON_PENDANT.equals(pendant)) {

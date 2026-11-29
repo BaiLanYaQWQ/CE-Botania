@@ -1,0 +1,576 @@
+[
+  {
+    "id": "botania:brew/absorption",
+    "type": "botania:brew",
+    "brew": "botania:absorption",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:golden_apple"
+      },
+      {
+        "item": "minecraft:potato"
+      }
+    ],
+    "mana": 7000,
+    "color": 15919907,
+    "pendant": false,
+    "effects": [
+      {
+        "type": "minecraft:absorption",
+        "duration": 1800,
+        "amplifier": 3
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/allure",
+    "type": "botania:brew",
+    "brew": "botania:allure",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:cod"
+      },
+      {
+        "item": "minecraft:quartz"
+      },
+      {
+        "item": "minecraft:golden_carrot"
+      }
+    ],
+    "mana": 2000,
+    "color": 13540,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "botania:allure",
+        "duration": 4800,
+        "amplifier": 0
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/bloodthirst",
+    "type": "botania:brew",
+    "brew": "botania:bloodthirst",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:fermented_spider_eye"
+      },
+      {
+        "item": "minecraft:lapis_lazuli"
+      },
+      {
+        "item": "minecraft:fire_charge"
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      }
+    ],
+    "mana": 20000,
+    "color": 12779520,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "botania:bloodthirst",
+        "duration": 7200,
+        "amplifier": 0
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/clear",
+    "type": "botania:brew",
+    "brew": "botania:clear",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:quartz"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:melon_slice"
+      }
+    ],
+    "mana": 4000,
+    "color": 16777215,
+    "pendant": false,
+    "effects": [
+      {
+        "type": "botania:clear",
+        "duration": 0,
+        "amplifier": 0
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/emptiness",
+    "type": "botania:brew",
+    "brew": "botania:emptiness",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:gunpowder"
+      },
+      {
+        "item": "minecraft:rotten_flesh"
+      },
+      {
+        "item": "minecraft:bone"
+      },
+      {
+        "item": "minecraft:string"
+      },
+      {
+        "item": "minecraft:ender_pearl"
+      }
+    ],
+    "mana": 30000,
+    "color": 16437247,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "botania:emptiness",
+        "duration": 7200,
+        "amplifier": 0
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/feather_feet",
+    "type": "botania:brew",
+    "brew": "botania:feather_feet",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:feather"
+      },
+      {
+        "item": "minecraft:leather"
+      },
+      {
+        "tag": "minecraft:wool"
+      }
+    ],
+    "mana": 7000,
+    "color": 2534911,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "botania:feather_feet",
+        "duration": 1800,
+        "amplifier": 0
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/fire_resistance",
+    "type": "botania:brew",
+    "brew": "botania:fire_resistance",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:magma_cream"
+      },
+      {
+        "item": "minecraft:netherrack"
+      }
+    ],
+    "mana": 4000,
+    "color": 16279808,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "minecraft:fire_resistance",
+        "duration": 9600,
+        "amplifier": 0
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/haste",
+    "type": "botania:brew",
+    "brew": "botania:haste",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:sugar"
+      },
+      {
+        "item": "minecraft:gold_nugget"
+      }
+    ],
+    "mana": 4000,
+    "color": 16032818,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "minecraft:haste",
+        "duration": 1800,
+        "amplifier": 1
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/healing",
+    "type": "botania:brew",
+    "brew": "botania:healing",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:glistering_melon_slice"
+      },
+      {
+        "item": "minecraft:potato"
+      }
+    ],
+    "mana": 6000,
+    "color": 16735948,
+    "pendant": false,
+    "effects": [
+      {
+        "type": "minecraft:instant_health",
+        "duration": 1,
+        "amplifier": 1
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/invisibility",
+    "type": "botania:brew",
+    "brew": "botania:invisibility",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:snowball"
+      },
+      {
+        "item": "minecraft:glowstone_dust"
+      }
+    ],
+    "mana": 8000,
+    "color": 11447982,
+    "pendant": false,
+    "effects": [
+      {
+        "type": "minecraft:invisibility",
+        "duration": 9600,
+        "amplifier": 0
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/jump_boost",
+    "type": "botania:brew",
+    "brew": "botania:jump_boost",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:feather"
+      },
+      {
+        "item": "minecraft:carrot"
+      }
+    ],
+    "mana": 4000,
+    "color": 3339373,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "minecraft:jump_boost",
+        "duration": 1800,
+        "amplifier": 1
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/night_vision",
+    "type": "botania:brew",
+    "brew": "botania:night_vision",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:spider_eye"
+      },
+      {
+        "item": "minecraft:golden_carrot"
+      }
+    ],
+    "mana": 4000,
+    "color": 8145899,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "minecraft:night_vision",
+        "duration": 9600,
+        "amplifier": 0
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/overload",
+    "type": "botania:brew",
+    "brew": "botania:overload",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:blaze_powder"
+      },
+      {
+        "item": "minecraft:sugar"
+      },
+      {
+        "item": "minecraft:glowstone_dust"
+      },
+      {
+        "item": "botania:manasteel_ingot"
+      },
+      {
+        "item": "minecraft:spider_eye"
+      }
+    ],
+    "mana": 12000,
+    "color": 2302755,
+    "pendant": false,
+    "effects": [
+      {
+        "type": "minecraft:strength",
+        "duration": 1800,
+        "amplifier": 3
+      },
+      {
+        "type": "minecraft:speed",
+        "duration": 1800,
+        "amplifier": 2
+      },
+      {
+        "type": "minecraft:weakness",
+        "duration": 3600,
+        "amplifier": 1
+      },
+      {
+        "type": "minecraft:hunger",
+        "duration": 200,
+        "amplifier": 2
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/regeneration",
+    "type": "botania:brew",
+    "brew": "botania:regen",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:ghast_tear"
+      },
+      {
+        "item": "minecraft:glowstone_dust"
+      }
+    ],
+    "mana": 7000,
+    "color": 16606344,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "minecraft:regeneration",
+        "duration": 500,
+        "amplifier": 1
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/resistance",
+    "type": "botania:brew",
+    "brew": "botania:resistance",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "minecraft:leather"
+      }
+    ],
+    "mana": 4000,
+    "color": 11816471,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "minecraft:resistance",
+        "duration": 1800,
+        "amplifier": 1
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/soul_cross",
+    "type": "botania:brew",
+    "brew": "botania:soul_cross",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:soul_sand"
+      },
+      {
+        "item": "minecraft:paper"
+      },
+      {
+        "item": "minecraft:apple"
+      },
+      {
+        "item": "minecraft:bone"
+      }
+    ],
+    "mana": 10000,
+    "color": 4670781,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "botania:soul_cross",
+        "duration": 1800,
+        "amplifier": 0
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/speed",
+    "type": "botania:brew",
+    "brew": "botania:speed",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:sugar"
+      },
+      {
+        "item": "minecraft:redstone"
+      }
+    ],
+    "mana": 4000,
+    "color": 5879807,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "minecraft:speed",
+        "duration": 1800,
+        "amplifier": 1
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/strength",
+    "type": "botania:brew",
+    "brew": "botania:strength",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:blaze_powder"
+      },
+      {
+        "item": "minecraft:glowstone_dust"
+      }
+    ],
+    "mana": 4000,
+    "color": 15613759,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "minecraft:strength",
+        "duration": 1800,
+        "amplifier": 1
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/water_breathing",
+    "type": "botania:brew",
+    "brew": "botania:water_breathing",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:prismarine_crystals"
+      },
+      {
+        "item": "minecraft:glowstone_dust"
+      }
+    ],
+    "mana": 4000,
+    "color": 8693711,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "minecraft:water_breathing",
+        "duration": 9600,
+        "amplifier": 0
+      }
+    ]
+  },
+  {
+    "id": "botania:brew/weak_regeneration",
+    "type": "botania:brew",
+    "brew": "botania:regen_weak",
+    "ingredients": [
+      {
+        "item": "minecraft:nether_wart"
+      },
+      {
+        "item": "minecraft:ghast_tear"
+      },
+      {
+        "item": "minecraft:redstone"
+      }
+    ],
+    "mana": 9000,
+    "color": 16606344,
+    "pendant": true,
+    "effects": [
+      {
+        "type": "minecraft:regeneration",
+        "duration": 2400,
+        "amplifier": 0
+      }
+    ]
+  }
+]
