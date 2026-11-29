@@ -49,6 +49,8 @@ public final class ArmorEffects implements Listener, Runnable {
             if (stack == null) continue;
             if (stack.getType() == org.bukkit.Material.PAPER) SkiesRod.tick(player, stack, slot);
             if (stack.getType().getMaxDurability() == 0) continue;
+            if (age % 20 == 0 && stack.getType() == org.bukkit.Material.IRON_PICKAXE
+                    && net.bailanya.cebotania.listener.TorchPickaxe.refresh(stack)) inv.setItem(slot, stack);
             if (age % 20 == 0 && stack.getType().getEquipmentSlot().isArmor()) {
                 var updated = ArmorUpgrade.refresh(stack);
                 if (updated != stack) {

@@ -2,6 +2,14 @@
 
 [中文](CHANGELOG.md)
 
+## 1.0.3 · November 29, 2026
+
+[Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.3)
+
+- The Elementium Pickaxe now has 720 durability, 20 enchantability and diamond-tier harvesting. Its base mining speed is 6.2 on pickaxe blocks and 1 on other blocks. Existing picks keep their wear, enchantments and custom names.
+- Right-clicking a block with a Manasteel or Elementium Pickaxe tries torches in inventory order. A block held in the offhand takes precedence over a main-hand pickaxe. Successful placement has a five-tick cooldown.
+- The Elementium Pickaxe filters the resulting drops. Cobblestone, gravel and sand are always discarded. Sneaking keeps semi-disposable drops such as granite, tuff and Silk Touch stone. Ores and their valuable drops are retained.
+
 ## 1.0.2 · November 29, 2026
 
 [Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.2)

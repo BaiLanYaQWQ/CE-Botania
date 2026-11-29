@@ -93,6 +93,8 @@ public final class AcceptanceProbe extends JavaPlugin {
             int spreaders = SpreaderChecks.run(world);
             getLogger().info("CE_ACCEPT SPREADERS states=" + spreaders + " collision=upstream");
             StepChecks.run(world);
+            PickaxeChecks.run(world);
+            getLogger().info("CE_ACCEPT PICKAXES durability=720 speed=6.2,1 harvest=diamond migration=true torches=order,cooldown,offhand,wall,creative,cancel drops=normal,sneaking,silk,ore,last_use");
             getLogger().info("CE_ACCEPT STEPS variants=51+51 states=4386 slabs=bottom,top,double,drops=2"
                     + " stairs=4directions,2halves,4corners waterlogged=true");
             var pots = PotChecks.run(world);

@@ -1,10 +1,10 @@
 # CeBotania — Recreating Botania on CraftEngine
 
-> **1.0.2 · Official release · November 29, 2026**
+> **1.0.3 · Official release · November 29, 2026**
 >
 > Download the plugin JAR and matching CraftEngine pack together. The Gaia Guardian and some tools, trinkets and decorative interactions are still in development.
 
-[Download 1.0.2](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.2) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
+[Download 1.0.3](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.3) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
 
 [中文](README.md) | English
 
@@ -83,6 +83,10 @@ Mystical flower --break--> petal --+--> petal apothecary (fill with water)
 > **Note**: only **mystical flowers / shiny flowers / double flowers / mushrooms** drop petals.
 > Vanilla flowers do **not** drop Botania petals.
 
+## Using the pickaxes
+
+The Elementium Pickaxe now has 720 durability, 20 enchantability and diamond-tier harvesting. Its base mining speed is 6.2 on pickaxe blocks and 1 on other blocks. Existing picks keep their wear, enchantments and custom names. Right-clicking a block with a Manasteel or Elementium Pickaxe tries torches in inventory order. A block held in the offhand takes precedence over a main-hand pickaxe. Successful placement has a five-tick cooldown. The Elementium Pickaxe filters the resulting drops. Cobblestone, gravel and sand are always discarded. Sneaking keeps semi-disposable drops such as granite, tuff and Silk Touch stone. Ores and their valuable drops are retained.
+
 ## Build and distribution
 
 Use JDK 25, Leaves 26.3 or a compatible Paper 26.3 server, and CraftEngine 26.9.2.
@@ -96,9 +100,9 @@ From the repository root, run the Gradle wrapper and package the CraftEngine res
 (cd plugin && ./gradlew releaseZip)
 ```
 
-Distribute `plugin/build/libs/CE-植物魔法-1.0.2.jar` with the matching
+Distribute `plugin/build/libs/CE-植物魔法-1.0.3.jar` with the matching
 `plugin/build/libs/CE-Botania-pack.zip`. The local distribution archive at
-`dist/ce-botania-latest/CE-Botania-1.0.2.zip` contains deployment instructions, the plugin JAR
+`dist/ce-botania-latest/CE-Botania-1.0.3.zip` contains deployment instructions, the plugin JAR
 and the pack ZIP. The alpha packs under `dist/` are historical releases.
 
 ## Installation

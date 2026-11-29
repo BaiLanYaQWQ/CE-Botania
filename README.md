@@ -1,10 +1,10 @@
 # CeBotania —— 用 CraftEngine 还原植物魔法
 
-> **1.0.2 正式版 · 2026 年 11 月 29 日**
+> **1.0.3 正式版 · 2026 年 11 月 29 日**
 >
 > 插件 JAR 和配套 CraftEngine 包已合并提供下载。盖亚守护者及部分工具、饰品和装饰交互仍在开发中。
 
-[下载 1.0.2 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.2) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
+[下载 1.0.3 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.3) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
 
 中文 | [English](README_EN.md)
 
@@ -75,6 +75,10 @@
 
 > **注意**：只有 **神秘花 / 微光花 / 高花 / 蘑菇** 会掉花瓣，**原版花不掉**。
 
+## 镐的使用
+
+源质钢镐恢复 720 耐久、20 附魔能力及钻石级采集。挖掘镐类方块时基础速度为 6.2，其他方块为 1。旧镐保留损耗、附魔和自定义名称。 魔钢镐和源质钢镐右键方块时，按背包顺序尝试放置火把；主手持镐时优先让副手方块处理。成功后冷却 5 刻。 源质钢镐按实际掉落物过滤。圆石、砂砾、沙等始终过滤；花岗岩、凝灰岩及精准采集得到的石头等在潜行时保留。矿物正常掉落。
+
 ## 构建与分发
 
 构建需要 JDK 25。服务端使用 Leaves 26.3 或兼容的 Paper 26.3 服务端，搭配 CraftEngine 26.9.2。Minecraft 26.3 客户端接受服务端资源包即可。
@@ -87,7 +91,7 @@
 (cd plugin && ./gradlew releaseZip)
 ```
 
-分发同一次构建的 `plugin/build/libs/CE-植物魔法-1.0.2.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.2.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
+分发同一次构建的 `plugin/build/libs/CE-植物魔法-1.0.3.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.3.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
 
 ## 部署
 

@@ -896,6 +896,23 @@ items:
       path: botania:item/elementium_pickaxe
     data:
       item_name: '<!i><white><lang:botania.item.elementium_pickaxe>'
+      use_cooldown:
+        seconds: 0.25
+        cooldown_group: botania:elementium_pickaxe
+      max_damage: 720
+      enchantable:
+        value: 20
+      tool:
+        default_mining_speed: 1.0
+        damage_per_block_break: 1
+        rules:
+          - blocks: '#minecraft:incorrect_for_diamond_tool'
+            correct_for_drops: false
+          - blocks: '#minecraft:mineable/pickaxe'
+            speed: 6.2
+            correct_for_drops: true
+    behavior:
+      type: botania:torch_pickaxe
     settings:
       tags:
         - botania:mana_using_items
@@ -2237,6 +2254,9 @@ items:
       path: botania:item/manasteel_pick
     data:
       item_name: '<!i><white><lang:botania.item.manasteel_pick>'
+      use_cooldown:
+        seconds: 0.25
+        cooldown_group: botania:manasteel_pick
       max_damage: 300
       enchantable:
         value: 20
@@ -2247,6 +2267,8 @@ items:
           - blocks: '#minecraft:mineable/pickaxe'
             speed: 6.2
             correct_for_drops: true
+    behavior:
+      type: botania:torch_pickaxe
     settings:
       tags:
         - botania:mana_using_items

@@ -71,6 +71,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         BlockBehaviors.register(ApothecaryBehavior.KEY, ApothecaryBehavior.factory(this));
         BlockBehaviors.register(PaneBehavior.KEY, PaneBehavior.factory(this));
         BlockBehaviors.register(WallBehavior.KEY, WallBehavior.factory());
+        ItemBehaviors.register(net.bailanya.cebotania.listener.TorchPickaxe.KEY, (pack, path, id, section) -> new net.bailanya.cebotania.listener.TorchPickaxe());
         ItemBehaviors.register(SlabItemBehavior.KEY, SlabItemBehavior.factory());
 
         // 2b) 植物魔法辞典：索引界面 + 成书阅读
@@ -130,6 +131,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         var events = Bukkit.getPluginManager();
         this.armorEffects = new net.bailanya.cebotania.armor.ArmorEffects(this, equipment, aura);
         events.registerEvents(armorEffects, this);
+        events.registerEvents(new net.bailanya.cebotania.listener.ElementiumMining(this, recipes.tags()), this);
         events.registerEvents(new net.bailanya.cebotania.armor.SkiesRod(equipment), this);
         events.registerEvents(new net.bailanya.cebotania.armor.AncientWills(), this);
         Bukkit.getScheduler().runTaskTimer(this, armorEffects, 1L, 1L);

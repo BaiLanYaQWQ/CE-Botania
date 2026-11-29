@@ -349,6 +349,8 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
         lines.append(
             f"      item_name: '<!i><white><lang:{NAMESPACE}.item.{name}>'"
         )
+        if name in ("manasteel_pick", "elementium_pickaxe"):
+            lines.extend(["      use_cooldown:", "        seconds: 0.25", f"        cooldown_group: botania:{name}"])
         if unstackable(name):
             lines.append("      max_stack_size: 1")
         # 泰拉工具：上游 TERRASTEEL(2300, 9, 4, 4, 26)
@@ -408,12 +410,18 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
                 # 挖掘速度 6.2（铁 6.0）+ 钻石级挖掘等级，跟上游 ManasteelTier 一致
                 blocks, speed = digging
                 lines.append("      tool:")
-                lines.append(f"        default_mining_speed: {speed}")
+                default_speed = 1.0 if name == "elementium_pickaxe" else speed
+                lines.append(f"        default_mining_speed: {default_speed}")
                 lines.append("        damage_per_block_break: 1")
                 lines.append("        rules:")
+                if name == "elementium_pickaxe":
+                    lines.extend(["          - blocks: '#minecraft:incorrect_for_diamond_tool'",
+                                  "            correct_for_drops: false"])
                 lines.append("          - blocks: '" + blocks + "'")
                 lines.append(f"            speed: {speed}")
                 lines.append("            correct_for_drops: true")
+        if name in ("manasteel_pick", "elementium_pickaxe"):
+            lines.extend(["    behavior:", "      type: botania:torch_pickaxe"])
         owned = tags.get(f"{NAMESPACE}:{name}")
         repair_set = ARMOR_REPAIR.get(name)
         if owned or repair_set:
@@ -935,6 +943,7 @@ MATERIAL_MAP = {
 #   铁的是      (250, 6.0F, 2, 2, 14)，所以魔钢是"耐久更高、挖掘快一点、钻石级挖掘等级"
 TOOL_STATS = {
     "_pick": ("iron_pickaxe", 300),
+    "_pickaxe": ("iron_pickaxe", 300),
     "_sword": ("iron_sword", 300),
     "_axe": ("iron_axe", 300),
     "_shovel": ("iron_shovel", 300),
@@ -986,6 +995,7 @@ def tool_stats(name: str):
 # 各类工具的"能挖什么"和速度（上游 ManasteelTier: efficiency 6.2）
 DIGGING = {
     "_pick": ("#minecraft:mineable/pickaxe", 6.2),
+    "_pickaxe": ("#minecraft:mineable/pickaxe", 6.2),
     "_axe": ("#minecraft:mineable/axe", 6.2),
     "_shovel": ("#minecraft:mineable/shovel", 6.2),
     "_hoe": ("#minecraft:mineable/hoe", 6.2),
