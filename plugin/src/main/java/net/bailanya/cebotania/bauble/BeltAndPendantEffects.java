@@ -27,7 +27,7 @@ public final class BeltAndPendantEffects implements Listener, Runnable {
         this.equipment = equipment;
     }
 
-    private static void modifier(Player player, Attribute attribute, NamespacedKey key, double amount) {
+    static void modifier(Player player, Attribute attribute, NamespacedKey key, double amount) {
         var instance = player.getAttribute(attribute);
         if (instance == null) return;
         var existing = instance.getModifier(key);
@@ -60,6 +60,7 @@ public final class BeltAndPendantEffects implements Listener, Runnable {
 
     public static void clear(Player player) {
         applyBelt(player, false, null, false);
+        CloudAmulets.clearBuffer(player);
     }
 
     public void refresh(Player player) {

@@ -24,7 +24,8 @@ enum BaubleSlot {
         return switch (this) {
             case FIRST_RING, SECOND_RING -> BaubleEquipment.isRingId(id);
             case BELT -> TravelSash.fromId(id) != null || BaubleEquipment.KNOCKBACK_BELT.equals(id);
-            case NECKLACE -> BaubleEquipment.FIRE_PENDANT.equals(id) || BaubleEquipment.CRIMSON_PENDANT.equals(id);
+            case NECKLACE -> BaubleEquipment.FIRE_PENDANT.equals(id) || BaubleEquipment.CRIMSON_PENDANT.equals(id)
+                    || CloudAmulets.jumpLimit(id) > 0;
         };
     }
 }

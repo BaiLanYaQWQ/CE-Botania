@@ -24,7 +24,9 @@ final class RingNativeEffects {
             var gameMode = Class.forName("net.minecraft.server.level.ServerPlayer").getField("gameMode");
             var destroying = gameMode.getType().getDeclaredField("isDestroyingBlock");
             destroying.setAccessible(true);
-            return new Access(gameMode, destroying, craftPlayer.getMethod("getHandle"), living.getMethod("getSwingAnimation", float.class),
+            var jumpPower = living.getDeclaredMethod("getJumpPower");
+            jumpPower.setAccessible(true);
+            return new Access(jumpPower, gameMode, destroying, craftPlayer.getMethod("getHandle"), living.getMethod("getSwingAnimation", float.class),
                     living.getMethod("getEffect", holder), craftType.getMethod("bukkitToMinecraftHolder",
                     PotionEffectType.class), effect.getField("hiddenEffect"));
         } catch (ReflectiveOperationException e) {
@@ -45,6 +47,14 @@ final class RingNativeEffects {
             return (float) ACCESS.swing().invoke(ACCESS.handle().invoke(player), 1f) == 0.25f;
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Could not read player swing animation", e);
+        }
+    }
+
+    static float jumpPower(Player player) {
+        try {
+            return (float) ACCESS.jumpPower().invoke(ACCESS.handle().invoke(player));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not read native jump power", e);
         }
     }
 
@@ -74,6 +84,6 @@ final class RingNativeEffects {
         }
     }
 
-    private record Access(Field gameMode, Field destroying, Method handle, Method swing, Method effect, Method holder, Field hidden) {
+    private record Access(Method jumpPower, Field gameMode, Field destroying, Method handle, Method swing, Method effect, Method holder, Field hidden) {
     }
 }

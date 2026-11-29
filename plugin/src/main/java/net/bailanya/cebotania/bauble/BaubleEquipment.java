@@ -1,11 +1,13 @@
 package net.bailanya.cebotania.bauble;
 
 import net.bailanya.cebotania.platform.BotaniaItems;
+import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityExhaustionEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -35,8 +37,27 @@ public final class BaubleEquipment implements Listener {
     public static final String FIRE_PENDANT = "botania:lava_pendant";
     public static final String CRIMSON_PENDANT = "botania:super_lava_pendant";
 
+    public static final String CIRRUS_AMULET = "botania:cloud_pendant";
+    public static final String NIMBUS_AMULET = "botania:super_cloud_pendant";
+
+    private final CloudAmulets cloudAmulets = new CloudAmulets(this);
+
+    public CloudAmulets cloudAmulets() {
+        return cloudAmulets;
+    }
+
     // Keep the existing container; new equipment adds siblings alongside the saved rings.
     static final NamespacedKey EQUIPMENT = new NamespacedKey("cebotania", "bauble_rings");
+
+    static void applyExhaustion(Player player, float amount) {
+        if (player.getGameMode() == GameMode.CREATIVE) {
+            return;
+        }
+        var event = new EntityExhaustionEvent(player, EntityExhaustionEvent.ExhaustionReason.UNKNOWN, amount);
+        if (event.callEvent()) {
+            player.setExhaustion(Math.min(40.0f, player.getExhaustion() + event.getExhaustion()));
+        }
+    }
 
     public static boolean isRing(ItemStack stack) {
         return stack != null && !stack.isEmpty() && isRingId(BotaniaItems.idOf(stack));
@@ -90,8 +111,11 @@ public final class BaubleEquipment implements Listener {
         }
         switch (position) {
             case FIRST_RING, SECOND_RING -> ReachRing.apply(player, slot, REACH_RING.equals(id));
-            case BELT -> BeltAndPendantEffects.refreshBelt(player, id, this);
-            case NECKLACE -> { }
+            case BELT -> {
+                BeltAndPendantEffects.refreshBelt(player, id, this);
+                cloudAmulets.equipmentChanged(player);
+            }
+            case NECKLACE -> cloudAmulets.equipmentChanged(player);
         }
         BaubleMenu.refreshSlot(player, slot, stack);
     }

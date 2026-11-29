@@ -202,12 +202,16 @@ final class MovementRingChecks {
                 .invoke(handle, block, 0.0));
     }
 
+    static void jumpKey(Player player, boolean pressed) throws ReflectiveOperationException {
+        input(player, pressed ? Direction.JUMP : Direction.NONE);
+    }
+
     private static void input(Player player, Direction direction) throws ReflectiveOperationException {
         var inputType = Class.forName("net.minecraft.world.entity.player.Input");
         var nativeInput = inputType.getConstructor(boolean.class, boolean.class, boolean.class, boolean.class,
                         boolean.class, boolean.class, boolean.class)
                 .newInstance(direction == Direction.FORWARD, direction == Direction.BACKWARD,
-                        direction == Direction.LEFT, direction == Direction.RIGHT, false, false, false);
+                        direction == Direction.LEFT, direction == Direction.RIGHT, direction == Direction.JUMP, false, false);
         var packetType = Class.forName("net.minecraft.network.protocol.game.ServerboundPlayerInputPacket");
         var packet = packetType.getConstructor(inputType).newInstance(nativeInput);
         var handle = handle(player);
@@ -267,7 +271,7 @@ final class MovementRingChecks {
         }
     }
 
-    private enum Direction { NONE, FORWARD, BACKWARD, LEFT, RIGHT }
+    private enum Direction { NONE, FORWARD, BACKWARD, LEFT, RIGHT, JUMP }
 
     @FunctionalInterface
     private interface CheckedStep {

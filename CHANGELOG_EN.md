@@ -2,6 +2,11 @@
 
 [中文](CHANGELOG.md)
 
+## 1.0.6 · Unreleased
+
+- The Cirrus and Nimbus Amulets grant one and two extra jumps respectively in the necklace slot. Each air jump resets fall distance and adds 0.3 exhaustion, even with no mana available.
+- Landing restores the jump allowance. Changing amulets in midair preserves the number used. After an air jump, wearing Cirrus or Nimbus on landing multiplies the fall buffer of any of the three travel sashes by 2 or 3 respectively.
+
 ## 1.0.5 · November 29, 2026
 
 [Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.5)

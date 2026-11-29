@@ -152,6 +152,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         events.registerEvents(accessories, this);
         Bukkit.getOnlinePlayers().forEach(accessories::refresh);
         Bukkit.getScheduler().runTaskTimer(this, accessories, 1L, 1L);
+        events.registerEvents(equipment.cloudAmulets(), this);
         events.registerEvents(equipment, this);
         events.registerEvents(baubleMenu, this);
         events.registerEvents(new net.bailanya.cebotania.bauble.TemperanceStone(), this);

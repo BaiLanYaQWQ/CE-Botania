@@ -8,7 +8,6 @@ import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityExhaustionEvent;
 import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
@@ -65,7 +64,7 @@ public final class DodgeRing implements Listener, Runnable {
         storeCooldown(player, slot, ring, COOLDOWN_TICKS);
         presses.clear();
         player.setVelocity(direction.velocity(player.getYaw()));
-        applyExhaustion(player);
+        BaubleEquipment.applyExhaustion(player, 0.3f);
         player.getWorld().playSound(player.getLocation(), "botania:dash", SoundCategory.PLAYERS, 1f, 1f);
     }
 
@@ -133,16 +132,6 @@ public final class DodgeRing implements Listener, Runnable {
             }
         });
         this.equipment.set(player, slot, ring);
-    }
-
-    private static void applyExhaustion(Player player) {
-        if (player.getGameMode() == GameMode.CREATIVE) {
-            return;
-        }
-        var event = new EntityExhaustionEvent(player, EntityExhaustionEvent.ExhaustionReason.UNKNOWN, 0.3f);
-        if (event.callEvent()) {
-            player.setExhaustion(Math.min(40.0f, player.getExhaustion() + event.getExhaustion()));
-        }
     }
 
     @EventHandler

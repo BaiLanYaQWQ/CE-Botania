@@ -100,9 +100,9 @@ From the repository root, run the Gradle wrapper and package the CraftEngine res
 (cd plugin && ./gradlew releaseZip)
 ```
 
-Distribute `plugin/build/libs/CE-植物魔法-1.0.5.jar` with the matching
+Distribute `plugin/build/libs/CE-植物魔法-1.0.6.jar` with the matching
 `plugin/build/libs/CE-Botania-pack.zip`. The local distribution archive at
-`dist/ce-botania-latest/CE-Botania-1.0.5.zip` contains deployment instructions, the plugin JAR
+`dist/ce-botania-latest/CE-Botania-1.0.6.zip` contains deployment instructions, the plugin JAR
 and the pack ZIP. The alpha packs under `dist/` are historical releases.
 
 ## Installation
@@ -152,7 +152,11 @@ Moving forward on the ground or in flight accelerates the wearer and costs 1 man
 
 The Planestrider’s Sash applies its current boost before increasing it for the next tick. Coasting preserves the accumulated boost. Coming to rest while powered clears it, and changing belts keeps it with the original item. The Tectonic Girdle grants ordinary and explosion knockback resistance without consuming mana.
 
-Both pendants extinguish the wearer each tick and require no mana. Fire and lava still deal contact damage through the Pyroclast Pendant. The Crimson Pendant also grants immunity to damage tagged as fire, including lava.
+**1.0.6 development build.** The necklace slot accepts the Cirrus and Nimbus Amulets. After leaving the ground, release and press jump again for one extra jump with Cirrus or up to two with Nimbus. Each successful air jump adds 0.3 exhaustion, resets accumulated fall distance and costs zero mana. Landing restores the jumps. Swapping amulets in midair preserves the number already used.
+
+After an air jump, landing with a travel sash and amulet equipped multiplies the sash’s fall buffer by 2 for Cirrus or 3 for Nimbus. Removing the amulet before landing restores the sash’s ordinary buffer.
+
+Both fire pendants extinguish the wearer each tick and require no mana. Fire and lava still deal contact damage through the Pyroclast Pendant. The Crimson Pendant also grants immunity to damage tagged as fire, including lava.
 
 Either ring slot also accepts a Band of Mana (500,000 mana) or a Greater Band of Mana (2,000,000). Drop a band into a mana pool to transfer up to 1,000 mana per tick in the selected direction without bellows. When compatible equipment exhausts its own charge, it draws from the inventory (including the offhand), then from the first and second ring slots.
 

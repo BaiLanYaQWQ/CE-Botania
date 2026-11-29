@@ -75,6 +75,7 @@ public final class AcceptanceProbe extends JavaPlugin {
             ArmorChecks.run(world);
             CorrectionPixieChecks.run(world);
             BeltPendantChecks.run(world);
+            getLogger().info("CE_ACCEPT CLOUD_AMULETS " + CloudAmuletChecks.run(world));
             getLogger().info("CE_ACCEPT TRAVEL_SASHES " + TravelSashChecks.run(world));
             getLogger().info("CE_ACCEPT ACCESSORIES legacy=1.0.3 ring_bytes=identical slots=4 persistence=true death=true sash=forward,jump,step,fall,mana girdle=normal,explosion pendants=extinguish,direct_fire,lava,unequip,nonfire");
             getLogger().info("CE_ACCEPT CORRECTION_PIXIE full_inventory=exact_swap native_mining=start,abort glass=offhand both_slots=true pixie_chance=25,82,100,82,57,0 summoned=true unequipped=true");
