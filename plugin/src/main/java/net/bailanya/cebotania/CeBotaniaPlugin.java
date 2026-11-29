@@ -122,6 +122,8 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(this.manaRepair, this);
 
         var baubleMenu = new BaubleMenu(this, equipment);
+        var correction = new net.bailanya.cebotania.bauble.CorrectionRing(equipment, manaRepair);
+        Bukkit.getScheduler().runTaskTimer(this, correction, 1L, 1L);
         var magnets = new MagnetRings(equipment);
         var aura = new net.bailanya.cebotania.bauble.AuraRings(equipment);
         Bukkit.getScheduler().runTaskTimer(this, aura, 1L, 1L);

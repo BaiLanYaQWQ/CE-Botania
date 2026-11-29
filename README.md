@@ -1,10 +1,10 @@
 # CeBotania —— 用 CraftEngine 还原植物魔法
 
-> **1.0.1 正式版 · 2026 年 11 月 28 日**
+> **1.0.2 正式版 · 2026 年 11 月 29 日**
 >
 > 插件 JAR 和配套 CraftEngine 包已合并提供下载。盖亚守护者及部分工具、饰品和装饰交互仍在开发中。
 
-[下载 1.0.1 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.1) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
+[下载 1.0.2 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.2) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
 
 中文 | [English](README_EN.md)
 
@@ -87,7 +87,7 @@
 (cd plugin && ./gradlew releaseZip)
 ```
 
-分发同一次构建的 `plugin/build/libs/CE-植物魔法-1.0.1.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.1.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
+分发同一次构建的 `plugin/build/libs/CE-植物魔法-1.0.2.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.2.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
 
 ## 部署
 
@@ -129,6 +129,8 @@ python3 tools/acceptance/run.py --server-template /path/to/Server
 闪避指环和触物指环在魔力为零时也能使用。佩戴闪避指环，在地面上两次按下相同移动键（间隔小于 5 刻）即可向该方向冲刺，水平速度为 1.25，每次产生 0.3 饥饿消耗并进入 20 个佩戴刻的冷却。每枚触物指环增加 3.5 格方块交互距离，摘下后移除加成。
 
 光环之戒佩戴后每 50 刻产 5 魔力，高级光环之戒每 10 刻产 5 魔力。两枚分别结算，每次先找背包、再找副手、最后找饰品栏中能完整接收 5 魔力的石板或魔力指环。没有合适容器时，本次产魔不会累积。
+
+修正指环在玩家持植物魔法采掘工具、正在挖掘并瞄准 4.5 格内的方块时，从背包和副手选取适用且优先级更高的工具，与主手原位互换。优先级相同保留当前工具。精灵指环每枚增加 25 个百分点的受击反击概率，可与另一枚指环、源质护甲和主手源质钢剑叠加，最高 100%。两种指环都不耗魔，摘下即移除对应效果。
 
 磁化指环和高级磁化指环可在同一菜单佩戴。吸引区域是以玩家脚底上方 0.75 格为中心、沿各轴向外延伸 6 格或 16 格的立方体。判断掉落物是否在范围内时，以它的碰撞盒与该区域有重叠为准。两种指环都不耗魔，空魔力也能使用。潜行时暂停吸引。丢出物品后，槽位顺序中的第一枚磁化指环冷却 100 个佩戴刻，另一枚仍按自己的范围生效。饰品随玩家保存，死亡时按 `keepInventory` 保留或掉落。
 

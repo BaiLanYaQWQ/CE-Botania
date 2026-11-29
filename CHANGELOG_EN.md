@@ -2,6 +2,13 @@
 
 [中文](CHANGELOG.md)
 
+## 1.0.2 · November 29, 2026
+
+[Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.2)
+
+- The Ring of Correction now works in either ring slot. While mining, it swaps the held tool with a higher-priority effective tool in place, preserving stack counts, durability, enchantments and custom data.
+- Each equipped Great Fairy Ring adds 25 percentage points to the retaliating pixie chance, stacking with Elementium armour and a main-hand Elementium Sword up to 100%. Unequipping the ring leaves the equipment bonuses intact.
+
 ## 1.0.1 · November 28, 2026
 
 [Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.1)

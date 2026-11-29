@@ -78,17 +78,24 @@ public final class ArmorEffects implements Listener, Runnable {
         if (!(event.getEntity() instanceof Player wearer)
                 || !(event.getDamageSource().getCausingEntity() instanceof LivingEntity attacker)
                 || attacker == wearer) return;
-        var armor = BotaniaArmor.ELEMENTIUM;
-        double chance = 0;
-        if (armor.wears(wearer, EquipmentSlot.HEAD)) chance += .11;
-        if (armor.wears(wearer, EquipmentSlot.CHEST)) chance += .17;
-        if (armor.wears(wearer, EquipmentSlot.LEGS)) chance += .15;
-        if (armor.wears(wearer, EquipmentSlot.FEET)) chance += .09;
+        if (ThreadLocalRandom.current().nextDouble() >= pixieChance(wearer)) return;
         boolean sword = BotaniaItems.isAny(wearer.getInventory().getItemInMainHand(), "botania:elementium_sword");
-        if (sword) chance += .05;
-        if (ThreadLocalRandom.current().nextDouble() >= chance) return;
         boolean eitherSword = sword || BotaniaItems.isAny(wearer.getInventory().getItemInOffHand(), "botania:elementium_sword");
-        sendPixie(wearer, attacker, eitherSword ? 6 : 4, BotaniaArmor.fullSet(wearer) == armor);
+        sendPixie(wearer, attacker, eitherSword ? 6 : 4, BotaniaArmor.fullSet(wearer) == BotaniaArmor.ELEMENTIUM);
+    }
+
+    public double pixieChance(Player wearer) {
+        var armor = BotaniaArmor.ELEMENTIUM;
+        int percent = 0;
+        if (armor.wears(wearer, EquipmentSlot.HEAD)) percent += 11;
+        if (armor.wears(wearer, EquipmentSlot.CHEST)) percent += 17;
+        if (armor.wears(wearer, EquipmentSlot.LEGS)) percent += 15;
+        if (armor.wears(wearer, EquipmentSlot.FEET)) percent += 9;
+        if (BotaniaItems.isAny(wearer.getInventory().getItemInMainHand(), "botania:elementium_sword")) percent += 5;
+        for (int slot = 0; slot < 2; slot++) {
+            if (BaubleEquipment.PIXIE_RING.equals(equipment.equippedId(wearer, slot))) percent += 25;
+        }
+        return Math.min(100, percent) / 100.0;
     }
 
     @EventHandler(ignoreCancelled = true)

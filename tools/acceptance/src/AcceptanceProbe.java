@@ -73,6 +73,8 @@ public final class AcceptanceProbe extends JavaPlugin {
                     .getPlugin("CeBotania")).lexicon();
             getLogger().info("CE_ACCEPT LEXICON " + LexiconChecks.run(lexicon));
             ArmorChecks.run(world);
+            CorrectionPixieChecks.run(world);
+            getLogger().info("CE_ACCEPT CORRECTION_PIXIE full_inventory=exact_swap native_mining=start,abort glass=offhand both_slots=true pixie_chance=25,82,100,82,57,0 summoned=true unequipped=true");
             getLogger().info("CE_ACCEPT ARMOR pieces=16 discounts=10,10,20,40 repair=true migration=true terra_regen=true skies=true crafting=upgrade,ink,wills critical=true pixie=true");
             getLogger().info("CE_ACCEPT TABLET capacity=500000 rate=1000 directions=both tint=empty,half,full,legacy"
                     + " item_serialization=true direction_persistence=true transfer_bounds=true"

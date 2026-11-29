@@ -1,10 +1,10 @@
 # CeBotania — Recreating Botania on CraftEngine
 
-> **1.0.1 · Official release · November 28, 2026**
+> **1.0.2 · Official release · November 29, 2026**
 >
 > Download the plugin JAR and matching CraftEngine pack together. The Gaia Guardian and some tools, trinkets and decorative interactions are still in development.
 
-[Download 1.0.1](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.1) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
+[Download 1.0.2](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.2) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
 
 [中文](README.md) | English
 
@@ -96,9 +96,9 @@ From the repository root, run the Gradle wrapper and package the CraftEngine res
 (cd plugin && ./gradlew releaseZip)
 ```
 
-Distribute `plugin/build/libs/CE-植物魔法-1.0.1.jar` with the matching
+Distribute `plugin/build/libs/CE-植物魔法-1.0.2.jar` with the matching
 `plugin/build/libs/CE-Botania-pack.zip`. The local distribution archive at
-`dist/ce-botania-latest/CE-Botania-1.0.1.zip` contains deployment instructions, the plugin JAR
+`dist/ce-botania-latest/CE-Botania-1.0.2.zip` contains deployment instructions, the plugin JAR
 and the pack ZIP. The alpha packs under `dist/` are historical releases.
 
 ## Installation
@@ -147,6 +147,8 @@ The Ring of the Mantle grants Haste II with at least 5 mana available and spends
 The Ring of Dexterous Motion and Ring of Far Reach work at zero mana. Double-tap a movement key less than five ticks apart while grounded to dash at a horizontal speed of 1.25. Each dash adds 0.3 food exhaustion and starts a 20-equipped-tick cooldown. Each worn Ring of Far Reach adds 3.5 blocks to block interaction range until removed.
 
 A worn Band of Aura supplies 5 mana every 50 ticks. The greater band supplies 5 every 10 ticks. Each equipped band independently charges the first tablet or mana band with space for the entire packet, checking inventory, offhand and then accessory slots. Unused pulses do not accumulate.
+
+While you mine with a Botania digging tool, the Ring of Correction swaps it with a higher-priority effective tool from your inventory or offhand for the block you are looking at within 4.5 blocks. Ties keep the current tool. Each Great Fairy Ring adds 25 percentage points to the chance of summoning a retaliating pixie when hit by a living attacker. It stacks with a second ring, Elementium armour and a main-hand Elementium Sword, up to 100%. Both rings work without mana. Removing a ring removes its contribution immediately.
 
 The same slots accept the Ring of Magnetization and its greater variant. Their attraction boxes extend 6 and 16 blocks in each direction from a point 0.75 blocks above the player’s feet. An eligible drop is in range when its hitbox overlaps that box. Both rings work with zero mana and consume none. Sneaking suspends attraction. Dropping an item puts the first equipped magnet ring on cooldown for 100 worn ticks. A second ring continues to work within its own range. Rings persist with the player and follow `keepInventory` on death.
 

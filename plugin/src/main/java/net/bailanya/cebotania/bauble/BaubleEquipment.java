@@ -16,6 +16,8 @@ import java.util.ArrayList;
 /** 玩家数据保存两枚戒指的完整物品堆。槽位编号为 0 和 1。 */
 public final class BaubleEquipment implements Listener {
 
+    public static final String CORRECTION_RING = "botania:swap_ring";
+    public static final String PIXIE_RING = "botania:pixie_ring";
     public static final String MINING_RING = "botania:mining_ring";
     public static final String WATER_RING = "botania:water_ring";
     public static final String REACH_RING = "botania:reach_ring";
@@ -108,7 +110,7 @@ public final class BaubleEquipment implements Listener {
 
     private static boolean isRingId(String id) {
         return switch (id) {
-            case MINING_RING, WATER_RING, DODGE_RING, REACH_RING, AURA_RING, GREATER_AURA_RING, MAGNET_RING, GREATER_MAGNET_RING,
+            case CORRECTION_RING, PIXIE_RING, MINING_RING, WATER_RING, DODGE_RING, REACH_RING, AURA_RING, GREATER_AURA_RING, MAGNET_RING, GREATER_MAGNET_RING,
                     "botania:mana_ring", "botania:mana_ring_greater" -> true;
             case null, default -> false;
         };

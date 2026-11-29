@@ -21,11 +21,22 @@ final class RingNativeEffects {
             var holder = Class.forName("net.minecraft.core.Holder");
             var craftType = Class.forName("org.bukkit.craftbukkit.potion.CraftPotionEffectType");
             var effect = Class.forName("net.minecraft.world.effect.MobEffectInstance");
-            return new Access(craftPlayer.getMethod("getHandle"), living.getMethod("getSwingAnimation", float.class),
+            var gameMode = Class.forName("net.minecraft.server.level.ServerPlayer").getField("gameMode");
+            var destroying = gameMode.getType().getDeclaredField("isDestroyingBlock");
+            destroying.setAccessible(true);
+            return new Access(gameMode, destroying, craftPlayer.getMethod("getHandle"), living.getMethod("getSwingAnimation", float.class),
                     living.getMethod("getEffect", holder), craftType.getMethod("bukkitToMinecraftHolder",
                     PotionEffectType.class), effect.getField("hiddenEffect"));
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Could not initialize ring effects for this server", e);
+        }
+    }
+
+    static boolean isDestroyingBlock(Player player) {
+        try {
+            return ACCESS.destroying().getBoolean(ACCESS.gameMode().get(ACCESS.handle().invoke(player)));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not read server mining state", e);
         }
     }
 
@@ -63,6 +74,6 @@ final class RingNativeEffects {
         }
     }
 
-    private record Access(Method handle, Method swing, Method effect, Method holder, Field hidden) {
+    private record Access(Field gameMode, Field destroying, Method handle, Method swing, Method effect, Method holder, Field hidden) {
     }
 }

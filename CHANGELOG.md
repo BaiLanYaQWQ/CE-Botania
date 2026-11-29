@@ -2,6 +2,13 @@
 
 [English](CHANGELOG_EN.md)
 
+## 1.0.2 正式版 · 2026-11-29
+
+[下载发行包](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.2)
+
+- 修正指环接入双戒指槽。挖掘时会按方块和工具优先级原位交换主手与候选工具，保留数量、耐久、附魔和自定义数据。
+- 精灵指环接入双戒指槽。每枚为受击召唤精灵的概率增加 25 个百分点，与源质护甲和主手源质钢剑叠加，最高 100%。摘下戒指后仍保留装备自身的加成。
+
 ## 1.0.1 正式版 · 2026-11-28
 
 [下载发行包](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.1)
