@@ -1,10 +1,10 @@
 # CeBotania — Recreating Botania on CraftEngine
 
-> **1.0.5 · Official release · November 29, 2026**
+> **1.0.6 · Official release · November 29, 2026**
 >
-> Download the plugin JAR and matching CraftEngine pack together. The Gaia Guardian and some tools, trinkets and decorative interactions are still in development.
+> This release adds Floral Fertilizer, the Flower Pouch, the Botanical Brewery and new necklaces. It also fixes mana infusion, Alfheim trades, the Runic Altar and two generating flowers. The download includes the plugin JAR and matching CraftEngine pack. The Gaia Guardian and some tools, trinkets and decorative interactions are still in development.
 
-[Download 1.0.5](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.5) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
+[Download 1.0.6](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.6) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
 
 [中文](README.md) | English
 
@@ -36,9 +36,9 @@ Forge (mod) to Paper (plugin) and claims no rights over the original assets.
 | Generating flowers | ✅ | **10 types**; Endoflame now burns continuously (one coal = 800 mana over 40 s) |
 | Functional flowers | ✅ | **20 types**, costs and intervals aligned with upstream |
 | Mana spreader | ✅ | Six directions, 16-block scan, relay chains, adjacent pool extraction and four variants with distinct mana parameters |
-| Mana pool | ✅ | In development builds, normal and fabulous pools store 1,000,000 mana and diluted pools store 10,000. Creative pools stay at 1,000,000 while supplying mana. |
-| Mana Tablet (development build) | ✅ | Craft with eight livingrock around a mana pearl or mana diamond. Drop the tablet into a pool to empty it. Sneak-use the Wand of the Forest on the pool to reverse the flow. Each tablet stores 500,000 mana and transfers up to 1,000 per tick without bellows. A charged tablet in the inventory or offhand can absorb durability damage once compatible equipment runs out of its own mana. |
-| Mana Mirror (development build) | ✅ | Sneak-use the mirror on a pool to bind it. Gear can draw from the bound pool through a mirror in the inventory or offhand, including across dimensions. A withdrawal can load the pool’s saved chunk. Dropped mirrors do not exchange mana with pools. |
+| Mana pool | ✅ | Normal and fabulous pools store 1,000,000 mana and diluted pools store 10,000. Creative pools stay at 1,000,000 while supplying mana. |
+| Mana Tablet | ✅ | Craft with eight livingrock around a mana pearl or mana diamond. Drop the tablet into a pool to empty it. Sneak-use the Wand of the Forest on the pool to reverse the flow. Each tablet stores 500,000 mana and transfers up to 1,000 per tick without bellows. A charged tablet in the inventory or offhand can absorb durability damage once compatible equipment runs out of its own mana. |
+| Mana Mirror | ✅ | Sneak-use the mirror on a pool to bind it. Gear can draw from the bound pool through a mirror in the inventory or offhand, including across dimensions. A withdrawal can load the pool’s saved chunk. Dropped mirrors do not exchange mana with pools. |
 | Mana infusion | ✅ | **158 recipes**. Use an item on the pool or drop it in. Recipes matching the catalyst underneath take priority. |
 | Runic altar | ✅ | **17 recipes**, insert ingredients, supply mana, add livingrock and finish with the Wand of the Forest. Mana intake is capped at the recipe cost. Survival crafting returns input runes. |
 | Pure daisy | ✅ | 3×3×1 area, 40-tick delay per conversion |
@@ -50,7 +50,7 @@ Forge (mod) to Paper (plugin) and claims no rights over the original assets.
 | **Spark system** | ✅ | Installs on pools/altars/plates, 16-block radius, particles only on transfer |
 | Decorative block collision | ⚠️ | Slabs, stairs, panes, fences, gates and walls have placement-dependent shapes. |
 
-**Distribution contents** include 610 block definitions, 1,356 item definitions (including render items), and 611 CraftEngine recipes. The plugin also loads 61 tag groups.
+**Distribution contents** include 610 block definitions, 1,682 item definitions (including render items), and 640 CraftEngine recipes. The plugin also loads 61 tag groups.
 
 **Still missing**: Gaia Guardian (boss fight), precise decorative block collision, pixie entities
 (trades currently swap directly), and the mana prism.
@@ -83,7 +83,7 @@ Mystical flower --break--> petal --+--> petal apothecary (fill with water)
 > **Note**: only **mystical flowers / shiny flowers / double flowers / mushrooms** drop petals.
 > Vanilla flowers do **not** drop Botania petals.
 
-## Floral Fertilizer and the Flower Pouch (1.0.6 development build)
+## Floral Fertilizer and the Flower Pouch (1.0.6)
 
 Craft one Floral Fertilizer from one bone meal and four dyes of any colors. Use it on grass to grow Mystical Flowers or on either type of nylium to grow Shimmering Mushrooms. Mycelium and podzol can grow either. In ultrawarm dimensions only mushrooms grow.
 
@@ -93,9 +93,9 @@ Craft a Flower Pouch from five wool blocks and one Mystical Petal. Carry the pou
 
 The Elementium Pickaxe now has 720 durability, 20 enchantability and diamond-tier harvesting. Its base mining speed is 6.2 on pickaxe blocks and 1 on other blocks. Existing picks keep their wear, enchantments and custom names. Right-clicking a block with a Manasteel or Elementium Pickaxe tries torches in inventory order. A block held in the offhand takes precedence over a main-hand pickaxe. Successful placement has a five-tick cooldown. The Elementium Pickaxe filters the resulting drops. Cobblestone, gravel and sand are always discarded. Sneaking keeps semi-disposable drops such as granite, tuff and Silk Touch stone. Ores and their valuable drops are retained.
 
-**1.0.6 development build.** Craft the Vitreous Pickaxe from two glass blocks, a Manasteel Ingot and two Livingwood Twigs. It has 125 durability, 4.8 mining speed on pickaxe blocks and wood-tier harvesting. It collects glass blocks and panes intact and can place torches on right-click. It can spend 160 mana per point of wear or repair one point per inventory tick for 120 mana.
+**1.0.6.** Craft the Vitreous Pickaxe from two glass blocks, a Manasteel Ingot and two Livingwood Twigs. It has 125 durability, 4.8 mining speed on pickaxe blocks and wood-tier harvesting. It collects glass blocks and panes intact and can place torches on right-click. It can spend 160 mana per point of wear or repair one point per inventory tick for 120 mana.
 
-### Livingwood and Crystal Bows (1.0.6 development build)
+### Livingwood and Crystal Bows (1.0.6)
 
 Both bows have 500 durability. The Livingwood Bow uses regular ammunition, draws fully in 20 ticks and can spend 40 mana to prevent a point of wear. The Crystal Bow draws fully in 10 ticks. Starting a draw in survival requires 200 mana, or 100 with Infinity. An empty quiver produces an ordinary arrow. Equipped ordinary arrows are retained. Neither kind can be picked up in survival. Selected spectral and tipped arrows are consumed and retain their effects. Both bows repair one point of wear per inventory tick for 80 mana.
 
@@ -164,11 +164,11 @@ Moving forward on the ground or in flight accelerates the wearer and costs 1 man
 
 The Planestrider’s Sash applies its current boost before increasing it for the next tick. Coasting preserves the accumulated boost. Coming to rest while powered clears it, and changing belts keeps it with the original item. The Tectonic Girdle grants ordinary and explosion knockback resistance without consuming mana.
 
-**1.0.6 development build.** The necklace slot accepts the Cirrus and Nimbus Amulets. After leaving the ground, release and press jump again for one extra jump with Cirrus or up to two with Nimbus. Each successful air jump adds 0.3 exhaustion, resets accumulated fall distance and costs zero mana. Landing restores the jumps. Swapping amulets in midair preserves the number already used.
+**1.0.6.** The necklace slot accepts the Cirrus and Nimbus Amulets. After leaving the ground, release and press jump again for one extra jump with Cirrus or up to two with Nimbus. Each successful air jump adds 0.3 exhaustion, resets accumulated fall distance and costs zero mana. Landing restores the jumps. Swapping amulets in midair preserves the number already used.
 
 After an air jump, landing with a travel sash and amulet equipped multiplies the sash’s fall buffer by 2 for Cirrus or 3 for Nimbus. Removing the amulet before landing restores the sash’s ordinary buffer.
 
-**Botanical Brewery and Tainted Blood Pendant (1.0.6 development build).** Insert an empty Managlass Vial, Alfglass Flask or pendant first, then the Lexica recipe ingredients. Use items on the brewery or drop them into its block space. An empty hand takes back the last input until a recipe locks. Aim a mana spreader at the brewery. Vials hold four drinks, flasks hold six, and the last drink returns the empty vessel.
+**Botanical Brewery and Tainted Blood Pendant (1.0.6).** Insert an empty Managlass Vial, Alfglass Flask or pendant first, then the Lexica recipe ingredients. Use items on the brewery or drop them into its block space. An empty hand takes back the last input until a recipe locks. Aim a mana spreader at the brewery. Vials hold four drinks, flasks hold six, and the last drink returns the empty vessel.
 
 Fifteen of the twenty brews can infuse a pendant. For Fleetfeet, add one nether wart, one sugar and one redstone dust. A vial costs 4,000 mana, a flask costs 8,000, and a pendant costs 40,000. Wearing it in the necklace slot spends 3 mana per tick to sustain Speed II. Removing it or running short of mana lets the existing effect expire.
 
