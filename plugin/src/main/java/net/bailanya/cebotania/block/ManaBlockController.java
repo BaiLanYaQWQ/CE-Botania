@@ -1,5 +1,10 @@
 package net.bailanya.cebotania.block;
 
+import net.momirealms.craftengine.bukkit.util.LocationUtils;
+import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
+import net.momirealms.craftengine.proxy.bukkit.craftbukkit.CraftWorldProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
+import net.bailanya.cebotania.platform.Platform;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.block.entity.BlockEntityController;
 import net.momirealms.craftengine.core.world.BlockPos;
@@ -36,6 +41,15 @@ public abstract class ManaBlockController extends BlockEntityController {
         // 构造时就挂进调度：运行时 /place 出来的方块实体，CE 不一定会走 onLoad，
         // 等 onLoad 会漏掉；Set 去重，两处都注册也不会重复 tick。
         attach();
+    }
+
+    protected final void updateComparators() {
+        var entity = blockEntity();
+        if (entity == null || entity.world == null) return;
+        var level = CraftWorldProxy.INSTANCE.getWorld(Platform.bukkit(entity.world));
+        var state = entity.blockState().customBlockState().minecraftState();
+        LevelProxy.INSTANCE.updateNeighbourForOutputSignal(level, LocationUtils.toBlockPos(entity.pos),
+                BlockStateUtils.getBlockOwner(state));
     }
 
     protected abstract String rootKey();

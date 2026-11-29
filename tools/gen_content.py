@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 from gen_connections import CONNECTION_TAGS, connection_kind, connection_render_models, connection_states
-from gen_steps import STEP_TAGS, slab_loot, step_kind, step_output_paths, step_render_models, step_states
+from gen_steps import display_rotation, STEP_TAGS, slab_loot, step_kind, step_output_paths, step_render_models, step_states
 from gen_walls import WALL_TAG, is_wall, wall_render_models, wall_states
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -374,8 +374,8 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
         else:
             lines.append("      type: minecraft:model")
             lines.append(f"      path: {NAMESPACE}:item/{name}")
-        if name in ("mana_tablet", "blood_pendant"):
-            default_tint = 0xC6000E if name == "blood_pendant" else 0xFFFFFF
+        if name in ("mana_tablet", "blood_pendant", "incense_stick"):
+            default_tint = {"blood_pendant": 0xC6000E, "incense_stick": 0x989898}.get(name, 0xFFFFFF)
             lines.extend(["      tints:", "        - type: minecraft:constant", "          value: 16777215",
                           "        - type: minecraft:custom_model_data", "          index: 0",
                           f"          default: {default_tint}"])
@@ -383,7 +383,7 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
         lines.append(
             f"      item_name: '<!i><white><lang:{NAMESPACE}.item.{name}>'"
         )
-        if name == "blood_pendant":
+        if name in ("blood_pendant", "incense_stick"):
             lines.extend(["      lore:", "        - '<!i><light_purple><lang:botaniamisc.notInfused>'"])
         if name in ("manasteel_pick", "elementium_pickaxe", "glass_pickaxe"):
             lines.extend(["      use_cooldown:", "        seconds: 0.25", f"        cooldown_group: botania:{name}"])
@@ -763,6 +763,27 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
             lines.extend(item_display(name, 6, plate_carrier))
             lines.extend(special_block_settings(name, "metal", 3.0, 10.0, label=True))
             lines.append("")
+            continue
+        if name == "incense_plate":
+            lines.extend(["    behavior:", "      type: botania:incense_plate", "    states:", "      properties:",
+                          "        facing:", "          type: horizontal_direction", "          default: south",
+                          "        waterlogged:", "          type: boolean", "          default: false", "      appearances:"])
+            variants = []
+            for facing, model in idx.blockstates[name]["variants"].items():
+                for wet in ("false", "true"):
+                    variant = f"{facing},waterlogged={wet}"
+                    variants.append(variant)
+                    lines.append(f"        '{variant}':")
+                    carrier = f"minecraft:iron_trapdoor[{facing},half=bottom,open=false,powered=true,waterlogged={wet}]"
+                    lines.extend(item_display(name, 10, carrier))
+                    lines.append(f"            rotation: {display_rotation(model)}")
+            lines.append("      variants:")
+            for variant in variants:
+                lines.extend([f"        '{variant}':", f"          appearance: '{variant}'"])
+                if variant.endswith("=true"):
+                    lines.extend(["          settings:", "            fluid_state: water"])
+            lines.extend(special_block_settings(name, "wood", 2.0, 2.0, require_correct_tools=False))
+            lines.extend(block_loot(name))
             continue
         if name == "bellows":
             lines.extend([

@@ -41,6 +41,12 @@ public final class BrewEffects implements Listener {
         if (rate >= 1 || ThreadLocalRandom.current().nextFloat() < rate) funds.spend(cost);
     }
 
+    public static void incense(Player player, Brew.Effect effect) {
+        boolean night = effect.type().equals("minecraft:night_vision");
+        int remaining = duration(player, effect.type());
+        if (remaining >= 0 && remaining < (night ? 205 : 3)) apply(player, effect, night ? 285 : 80);
+    }
+
     private static int duration(Player player, String type) {
         var key = NamespacedKey.fromString(type);
         if (key.getNamespace().equals("minecraft")) {
@@ -78,12 +84,12 @@ public final class BrewEffects implements Listener {
         boolean vial = BrewItems.BREW_VIAL.equals(id);
         if (!vial && !BrewItems.BREW_FLASK.equals(id)) return;
         var brew = BrewItems.brew(stack);
-        int sips = stack.getPersistentDataContainer().getOrDefault(BrewItems.SIPS, PersistentDataType.INTEGER, 0);
+        int sips = BrewItems.sips(stack);
         if (brew == null || sips <= 0) return;
         for (var effect : brew.effects()) apply(player, effect, effect.duration());
         if (player.getGameMode() != GameMode.CREATIVE) {
             var next = sips == 1 ? BotaniaItems.create(vial ? BrewItems.VIAL : BrewItems.FLASK)
-                    : BrewItems.infused(id, brew, sips - 1);
+                    : BrewItems.withSips(stack, sips - 1);
             event.setReplacement(next);
         }
     }

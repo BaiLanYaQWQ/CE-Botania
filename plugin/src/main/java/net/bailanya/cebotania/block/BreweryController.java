@@ -8,10 +8,6 @@ import net.bailanya.cebotania.platform.BotaniaItems;
 import net.bailanya.cebotania.platform.Platform;
 import net.bailanya.cebotania.recipe.Brew;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
-import net.momirealms.craftengine.bukkit.util.LocationUtils;
-import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
-import net.momirealms.craftengine.proxy.bukkit.craftbukkit.CraftWorldProxy;
-import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import org.bukkit.Sound;
 import org.bukkit.entity.Item;
@@ -58,6 +54,7 @@ public final class BreweryController extends ManaBlockController {
         String container = BotaniaItems.idOf(slots.getFirst());
         var ingredients = slots.subList(1, slots.size()).stream().map(BotaniaItems::idOf).toList();
         recipe = BotaniaRuntime.recipes().matchBrew(ingredients, BrewItems.PENDANT.equals(container));
+        if (recipe != null && BrewItems.INCENSE.equals(container) && !recipe.incense()) recipe = null;
         if (recipe != null) cost = recipe.mana() * BrewItems.multiplier(container);
     }
 
@@ -103,15 +100,6 @@ public final class BreweryController extends ManaBlockController {
         updateComparators();
         markChanged();
         world.playSound(location, Sound.BLOCK_BREWING_STAND_BREW, 1, 1.5f);
-    }
-
-    private void updateComparators() {
-        var entity = blockEntity();
-        if (entity == null || entity.world == null) return;
-        var level = CraftWorldProxy.INSTANCE.getWorld(Platform.bukkit(entity.world));
-        var state = entity.blockState().customBlockState().minecraftState();
-        LevelProxy.INSTANCE.updateNeighbourForOutputSignal(level, LocationUtils.toBlockPos(entity.pos),
-                BlockStateUtils.getBlockOwner(state));
     }
 
     @Override

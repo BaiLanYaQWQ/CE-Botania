@@ -36,6 +36,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
 
     private net.bailanya.cebotania.bauble.SnowflakePendant snowflake;
     private net.bailanya.cebotania.bauble.BeltAndPendantEffects accessories;
+    private net.bailanya.cebotania.brew.VialMergeRecipe vialMerge;
     private RecipeBook recipes;
     private net.bailanya.cebotania.lexicon.Lexicon lexicon;
     private net.bailanya.cebotania.listener.ManaRepair manaRepair;
@@ -62,6 +63,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         BlockBehaviors.register(FlowerBehavior.KEY, FlowerBehavior.flowerFactory());
         BlockBehaviors.register(PureDaisyBehavior.KEY, PureDaisyBehavior.pureDaisyFactory());
         BlockBehaviors.register(net.bailanya.cebotania.block.BreweryBehavior.KEY, net.bailanya.cebotania.block.BreweryBehavior.factory());
+        BlockBehaviors.register(net.bailanya.cebotania.block.IncensePlateBehavior.KEY, net.bailanya.cebotania.block.IncensePlateBehavior.factory());
         BlockBehaviors.register(RunicAltarBehavior.KEY, RunicAltarBehavior.runicFactory());
         BlockBehaviors.register(TerrasteelBehavior.KEY, TerrasteelBehavior.factory(this));
         var alfheimTrade = new AlfheimTrade(this.recipes);
@@ -139,6 +141,9 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         events.registerEvents(new net.bailanya.cebotania.flower.FloralFertilizer(), this);
         events.registerEvents(new net.bailanya.cebotania.flower.FlowerPouch(), this);
         events.registerEvents(new net.bailanya.cebotania.brew.BrewEffects(), this);
+        vialMerge = new net.bailanya.cebotania.brew.VialMergeRecipe();
+        vialMerge.register();
+        events.registerEvents(vialMerge, this);
         events.registerEvents(new net.bailanya.cebotania.listener.VitreousPickaxe(this), this);
         events.registerEvents(new net.bailanya.cebotania.listener.ElementiumMining(this, recipes.tags()), this);
         events.registerEvents(new net.bailanya.cebotania.armor.SkiesRod(equipment), this);
@@ -192,6 +197,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (vialMerge != null) vialMerge.close();
         if (armorEffects != null) armorEffects.clearPixies();
         if (accessories != null) accessories.close();
         if (snowflake != null) Bukkit.getOnlinePlayers().forEach(snowflake::clear);

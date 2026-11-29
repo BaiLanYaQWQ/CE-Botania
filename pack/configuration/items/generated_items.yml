@@ -1359,8 +1359,16 @@ items:
     model:
       type: minecraft:model
       path: botania:item/incense_stick
+      tints:
+        - type: minecraft:constant
+          value: 16777215
+        - type: minecraft:custom_model_data
+          index: 0
+          default: 10000536
     data:
       item_name: '<!i><white><lang:botania.item.incense_stick>'
+      lore:
+        - '<!i><light_purple><lang:botaniamisc.notInfused>'
       max_stack_size: 1
   botania:infinite_fruit:
     material: paper

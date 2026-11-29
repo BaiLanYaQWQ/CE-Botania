@@ -171,7 +171,7 @@ final class TabletChecks {
                 .invoke(gameMode, handle, nativeLevel, held, mainHand, blockHit(pos, hit));
     }
 
-    private static Object blockHit(BlockPos pos, Class<?> hitClass) throws ReflectiveOperationException {
+    static Object blockHit(BlockPos pos, Class<?> hitClass) throws ReflectiveOperationException {
         var positionClass = Class.forName("net.minecraft.core.BlockPos");
         var directionClass = Class.forName("net.minecraft.core.Direction");
         var vectorClass = Class.forName("net.minecraft.world.phys.Vec3");

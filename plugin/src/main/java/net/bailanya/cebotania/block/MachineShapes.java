@@ -18,6 +18,15 @@ public final class MachineShapes implements Listener {
 
     @EventHandler
     public void applyShapes(CraftEngineReloadEvent event) {
+        var plate = CraftEngineBlocks.byId(Key.of("botania:incense_plate"));
+        if (plate != null) {
+            for (var variant : plate.variantProvider().states()) {
+                var facing = variant.get(plate.getProperty("facing"));
+                boolean alongZ = facing == net.momirealms.craftengine.core.util.Direction.EAST
+                        || facing == net.momirealms.craftengine.core.util.Direction.WEST;
+                applyVariant(variant, alongZ ? box(6, 0, 2, 10, 1, 14) : box(2, 0, 6, 14, 1, 10));
+            }
+        }
         applyShape("brewery", box(6, .8, 6, 10, 15.2, 10));
         applyShape("mana_pool", basin(8, 2));
         applyShape("fabulous_pool", basin(8, 2));
@@ -37,13 +46,17 @@ public final class MachineShapes implements Listener {
             return;
         }
         for (var variant : definition.variantProvider().states()) {
-            Object state = variant.customBlockState().minecraftState();
-            DelegatingBlock block = (DelegatingBlock) BlockStateUtils.getBlockOwner(state);
-            var delegate = block.shapeDelegate();
-            delegate.bindValue(withShape(shape, delegate.value()));
-            // CraftEngine has already cached the carrier's collision by the time it fires this event.
-            BlockStateBaseProxy.INSTANCE.initCache(state);
+            applyVariant(variant, shape);
         }
+    }
+
+    private static void applyVariant(net.momirealms.craftengine.core.block.ImmutableBlockState variant, Object shape) {
+        Object state = variant.customBlockState().minecraftState();
+        DelegatingBlock block = (DelegatingBlock) BlockStateUtils.getBlockOwner(state);
+        var delegate = block.shapeDelegate();
+        delegate.bindValue(withShape(shape, delegate.value()));
+        // CraftEngine has already cached the carrier's collision by the time it fires this event.
+        BlockStateBaseProxy.INSTANCE.initCache(state);
     }
 
     private static BlockShape withShape(Object shape, BlockShape original) {

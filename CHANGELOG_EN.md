@@ -2,6 +2,11 @@
 
 [中文](CHANGELOG.md)
 
+## 1.0.7 · Unreleased
+
+- The Botanical Brewery can infuse Incense Sticks with 16 brews at ten times the base mana cost. Light a loaded Incense Plate with flint and steel, a fire charge or a burning projectile. It refreshes effects within 32 blocks on each axis. Waterlogging extinguishes a burning stick.
+- Combine vials and flasks of the same brew in a crafting grid. The first bottle fills in slot order. Donor bottles retain any excess doses or return their original empty vessel.
+
 ## 1.0.6 · November 29, 2026
 
 [Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.6)

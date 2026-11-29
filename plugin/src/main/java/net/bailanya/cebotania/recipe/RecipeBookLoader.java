@@ -50,7 +50,7 @@ final class RecipeBookLoader {
                         effect.get("amplifier").getAsInt()));
             }
             book.addBrew(new Brew(row.get("brew").getAsString(), row.get("mana").getAsInt(),
-                    row.get("color").getAsInt(), row.get("pendant").getAsBoolean(), ingredients, effects));
+                    row.get("color").getAsInt(), row.get("pendant").getAsBoolean(), row.get("incense").getAsBoolean(), ingredients, effects));
         }
         return book;
     }

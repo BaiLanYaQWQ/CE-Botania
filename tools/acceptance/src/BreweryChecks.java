@@ -86,6 +86,7 @@ final class BreweryChecks {
                 if (container.equals("flask")) drink(player, finish(site, brewery, 8000), container, 6, 24);
                 else wear(player, finish(site, brewery, 40000));
             }
+            IncenseChecks.run(site, ce, player, brewery);
             check(brewery.offer(BotaniaItems.create(BrewItems.PENDANT)), "blank pendant");
             for (var m : List.of(Material.NETHER_WART, Material.GLISTERING_MELON_SLICE, Material.POTATO))
                 check(brewery.offer(new ItemStack(m)), "rejected recipe input");
@@ -120,7 +121,7 @@ final class BreweryChecks {
         return (held.isEmpty() ? state.behavior().useWithoutItem(ctx, state) : state.behavior().useOnBlock(ctx, state)).success();
     }
 
-    private static ItemStack finish(Location site, BreweryController brewery, int cost) {
+    static ItemStack finish(Location site, BreweryController brewery, int cost) {
         check(brewery.capacity() == cost, "mana cost " + cost);
         brewery.insert(cost - 1 - brewery.mana());
         var nbt = new CompoundTag();
@@ -269,12 +270,12 @@ final class BreweryChecks {
 
     static void checkModels(Path root) throws Exception {
         Path items = root.resolve("assets/botania/items");
-        for (String id : List.of("brew_vial", "brew_flask", "blood_pendant")) {
+        for (String id : List.of("brew_vial", "brew_flask", "blood_pendant", "incense_stick")) {
             var model = JsonParser.parseString(Files.readString(items.resolve(id + ".json")))
                     .getAsJsonObject().getAsJsonObject("model");
-            if (id.equals("blood_pendant")) {
-                check(model.getAsJsonArray("tints").get(1).getAsJsonObject().get("default").getAsInt() == 0xC6000E,
-                        "blank pendant tint");
+            if (id.equals("blood_pendant") || id.equals("incense_stick")) {
+                check(model.getAsJsonArray("tints").get(1).getAsJsonObject().get("default").getAsInt() == (id.equals("incense_stick") ? 0x989898 : 0xC6000E),
+                        "blank tint " + id);
                 continue;
             }
             var stages = model.getAsJsonArray("entries");

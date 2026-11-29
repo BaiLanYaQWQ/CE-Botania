@@ -1,6 +1,10 @@
 package acceptance;
 
 import net.bailanya.cebotania.block.ManaBlockController;
+import net.bailanya.cebotania.block.IncensePlateController;
+import net.bailanya.cebotania.brew.BrewItems;
+import net.bailanya.cebotania.core.BotaniaRuntime;
+import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import net.bailanya.cebotania.block.ManaPoolController;
 import net.bailanya.cebotania.block.SparkNetwork;
 import net.bailanya.cebotania.block.TerrasteelController;
@@ -50,6 +54,7 @@ final class SparkChecks {
         place(SINK_X, Z, "botania:terra_plate");
         // Same target chunk as the in-range sink, but sqrt(16² + 1²) blocks away.
         place(SINK_X, Z + 1, "botania:terra_plate");
+        place(SINK_X, Z + 2, "botania:incense_plate");
         later(5, () -> seedAndUnload(40));
     }
 
@@ -70,6 +75,11 @@ final class SparkChecks {
         require(sink.mana() == 2000 && source.mana() == 0 && outside.mana() == 0,
                 "unexpected transfer at the 16-block boundary: " + mana(source, sink, outside));
 
+        // Exercise CE block-entity persistence during the same real chunk unload as the spark.
+        var plate = controller(SINK_X, Z + 2, IncensePlateController.class);
+        require(plate != null && plate.placeStick(BrewItems.fill(BrewItems.INCENSE,
+                BotaniaRuntime.recipes().brews().get("botania:speed"))), "incense reload fixture");
+        plate.ignite(world.getBlockAt(SINK_X, y, Z + 2));
         world.removePluginChunkTicket(SOURCE_CHUNK, CHUNK_Z, plugin);
         world.removePluginChunkTicket(SINK_CHUNK, CHUNK_Z, plugin);
         world.unloadChunkRequest(SOURCE_CHUNK, CHUNK_Z);
@@ -104,6 +114,13 @@ final class SparkChecks {
             later(2, () -> checkReloaded(remaining - 1));
             return;
         }
+        var plate = controller(SINK_X, Z + 2, IncensePlateController.class);
+        require(plate != null && plate.signal() == 2, "burning incense lost on chunk reload");
+        var tag = new CompoundTag();
+        plate.saveCustomData(tag);
+        int duration = tag.getCompound("cebotania:incense_plate").getInt("remaining", -1);
+        require(duration > 107500 && duration < 108000, "wrong persisted incense fuel " + duration);
+        plugin.getLogger().info("CE_ACCEPT INCENSE_RELOAD burning=true remaining=" + duration);
         require(spark.getUniqueId().equals(sinkSparkId),
                 "destination spark UUID changed after saving and reloading the chunk");
         require(sink.mana() == 2000 && source.mana() == 0 && outside.mana() == 0,

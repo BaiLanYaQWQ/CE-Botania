@@ -14,5 +14,11 @@
       }
     ],
     "subtitle": "botania.subtitle.airRod"
+  },
+  "incense_plate_ignite": {
+    "sounds": [
+      "botania:spreaderfire"
+    ],
+    "subtitle": "botania.subtitle.incensePlateIgnite"
   }
 }

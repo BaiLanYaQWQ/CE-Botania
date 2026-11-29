@@ -4916,29 +4916,132 @@ blocks:
             - type: item
               item: botania:hydroangeas_motif
   botania:incense_plate:
-    state:
-      auto_state:
-        type: sugar_cane
-        id: transparent
-      transparent: true
-      entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/incense_plate
-        display_transform: none
-        scale: 1.0
-        translation: '0,0,0'
-        rotation: '0,180,0'
+    behavior:
+      type: botania:incense_plate
+    states:
+      properties:
+        facing:
+          type: horizontal_direction
+          default: south
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'facing=east,waterlogged=false':
+          state: "minecraft:iron_trapdoor[facing=east,half=bottom,open=false,powered=true,waterlogged=false]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/incense_plate
+            display_transform: none
+            rotation: [0, 0.70710678, 0, 0.70710678]
+        'facing=east,waterlogged=true':
+          state: "minecraft:iron_trapdoor[facing=east,half=bottom,open=false,powered=true,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/incense_plate
+            display_transform: none
+            rotation: [0, 0.70710678, 0, 0.70710678]
+        'facing=north,waterlogged=false':
+          state: "minecraft:iron_trapdoor[facing=north,half=bottom,open=false,powered=true,waterlogged=false]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/incense_plate
+            display_transform: none
+            rotation: [0, 1.00000000, 0, 0]
+        'facing=north,waterlogged=true':
+          state: "minecraft:iron_trapdoor[facing=north,half=bottom,open=false,powered=true,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/incense_plate
+            display_transform: none
+            rotation: [0, 1.00000000, 0, 0]
+        'facing=south,waterlogged=false':
+          state: "minecraft:iron_trapdoor[facing=south,half=bottom,open=false,powered=true,waterlogged=false]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/incense_plate
+            display_transform: none
+            rotation: [0, 0, 0, 1.00000000]
+        'facing=south,waterlogged=true':
+          state: "minecraft:iron_trapdoor[facing=south,half=bottom,open=false,powered=true,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/incense_plate
+            display_transform: none
+            rotation: [0, 0, 0, 1.00000000]
+        'facing=west,waterlogged=false':
+          state: "minecraft:iron_trapdoor[facing=west,half=bottom,open=false,powered=true,waterlogged=false]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/incense_plate
+            display_transform: none
+            rotation: [0, 0.70710678, 0, -0.70710678]
+        'facing=west,waterlogged=true':
+          state: "minecraft:iron_trapdoor[facing=west,half=bottom,open=false,powered=true,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/incense_plate
+            display_transform: none
+            rotation: [0, 0.70710678, 0, -0.70710678]
+      variants:
+        'facing=east,waterlogged=false':
+          appearance: 'facing=east,waterlogged=false'
+        'facing=east,waterlogged=true':
+          appearance: 'facing=east,waterlogged=true'
+          settings:
+            fluid_state: water
+        'facing=north,waterlogged=false':
+          appearance: 'facing=north,waterlogged=false'
+        'facing=north,waterlogged=true':
+          appearance: 'facing=north,waterlogged=true'
+          settings:
+            fluid_state: water
+        'facing=south,waterlogged=false':
+          appearance: 'facing=south,waterlogged=false'
+        'facing=south,waterlogged=true':
+          appearance: 'facing=south,waterlogged=true'
+          settings:
+            fluid_state: water
+        'facing=west,waterlogged=false':
+          appearance: 'facing=west,waterlogged=false'
+        'facing=west,waterlogged=true':
+          appearance: 'facing=west,waterlogged=true'
+          settings:
+            fluid_state: water
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+      hardness: 2.0
+      resistance: 2.0
       require_correct_tools: false
       can_occlude: false
       is_suffocating: false

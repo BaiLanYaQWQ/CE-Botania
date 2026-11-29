@@ -17,6 +17,7 @@
     "mana": 7000,
     "color": 15919907,
     "pendant": false,
+    "incense": false,
     "effects": [
       {
         "type": "minecraft:absorption",
@@ -46,6 +47,7 @@
     "mana": 2000,
     "color": 13540,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "botania:allure",
@@ -78,6 +80,7 @@
     "mana": 20000,
     "color": 12779520,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "botania:bloodthirst",
@@ -107,6 +110,7 @@
     "mana": 4000,
     "color": 16777215,
     "pendant": false,
+    "incense": false,
     "effects": [
       {
         "type": "botania:clear",
@@ -142,6 +146,7 @@
     "mana": 30000,
     "color": 16437247,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "botania:emptiness",
@@ -171,6 +176,7 @@
     "mana": 7000,
     "color": 2534911,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "botania:feather_feet",
@@ -197,6 +203,7 @@
     "mana": 4000,
     "color": 16279808,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "minecraft:fire_resistance",
@@ -223,6 +230,7 @@
     "mana": 4000,
     "color": 16032818,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "minecraft:haste",
@@ -249,6 +257,7 @@
     "mana": 6000,
     "color": 16735948,
     "pendant": false,
+    "incense": false,
     "effects": [
       {
         "type": "minecraft:instant_health",
@@ -275,6 +284,7 @@
     "mana": 8000,
     "color": 11447982,
     "pendant": false,
+    "incense": true,
     "effects": [
       {
         "type": "minecraft:invisibility",
@@ -301,6 +311,7 @@
     "mana": 4000,
     "color": 3339373,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "minecraft:jump_boost",
@@ -327,6 +338,7 @@
     "mana": 4000,
     "color": 8145899,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "minecraft:night_vision",
@@ -362,6 +374,7 @@
     "mana": 12000,
     "color": 2302755,
     "pendant": false,
+    "incense": false,
     "effects": [
       {
         "type": "minecraft:strength",
@@ -403,6 +416,7 @@
     "mana": 7000,
     "color": 16606344,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "minecraft:regeneration",
@@ -429,6 +443,7 @@
     "mana": 4000,
     "color": 11816471,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "minecraft:resistance",
@@ -461,6 +476,7 @@
     "mana": 10000,
     "color": 4670781,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "botania:soul_cross",
@@ -487,6 +503,7 @@
     "mana": 4000,
     "color": 5879807,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "minecraft:speed",
@@ -513,6 +530,7 @@
     "mana": 4000,
     "color": 15613759,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "minecraft:strength",
@@ -539,6 +557,7 @@
     "mana": 4000,
     "color": 8693711,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "minecraft:water_breathing",
@@ -565,6 +584,7 @@
     "mana": 9000,
     "color": 16606344,
     "pendant": true,
+    "incense": true,
     "effects": [
       {
         "type": "minecraft:regeneration",
