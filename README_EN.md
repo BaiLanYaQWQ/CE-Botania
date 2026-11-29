@@ -1,10 +1,10 @@
 # CeBotania — Recreating Botania on CraftEngine
 
-> **1.0.4 · Official release · November 29, 2026**
+> **1.0.5 · Official release · November 29, 2026**
 >
 > Download the plugin JAR and matching CraftEngine pack together. The Gaia Guardian and some tools, trinkets and decorative interactions are still in development.
 
-[Download 1.0.4](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.4) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
+[Download 1.0.5](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.5) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
 
 [中文](README.md) | English
 
@@ -100,9 +100,9 @@ From the repository root, run the Gradle wrapper and package the CraftEngine res
 (cd plugin && ./gradlew releaseZip)
 ```
 
-Distribute `plugin/build/libs/CE-植物魔法-1.0.4.jar` with the matching
+Distribute `plugin/build/libs/CE-植物魔法-1.0.5.jar` with the matching
 `plugin/build/libs/CE-Botania-pack.zip`. The local distribution archive at
-`dist/ce-botania-latest/CE-Botania-1.0.4.zip` contains deployment instructions, the plugin JAR
+`dist/ce-botania-latest/CE-Botania-1.0.5.zip` contains deployment instructions, the plugin JAR
 and the pack ZIP. The alpha packs under `dist/` are historical releases.
 
 ## Installation
@@ -140,7 +140,17 @@ The distribution built from `89df10b` also passed player interaction checks. A L
 
 With an empty cursor, right-click the chestplate slot in your survival inventory to open the nine-slot menu. This also works with a chestplate equipped. Players can use `/baubles` or `/饰品` instead. The menu has two ring slots, one belt slot and one necklace slot. Click an accessory in your inventory to equip it in a matching empty slot. Click it again to take it back. If your inventory is full, it stays equipped. Existing rings retain their positions when upgrading.
 
-With mana available, the Sojourner’s Sash boosts forward movement and jumps and increases step height while standing. Moving forward on the ground or in flight costs 1 mana every 10 ticks. Water and bubble columns disable the acceleration. The sash adds 2 blocks of safe fall distance even with no mana. The Tectonic Girdle grants resistance to ordinary and explosion knockback and requires no mana.
+All three travel sashes use the belt slot. Forward boost is the speed added in the direction the player faces on each qualifying tick.
+
+| Sash | Forward boost per tick | Jump velocity bonus | Extra safe fall distance |
+|---|---|---|---|
+| Sojourner’s Sash | 0.035 | +0.2 | 2 blocks |
+| Globetrotter’s Sash | 0.085 | +0.3 | 4 blocks |
+| Planestrider’s Sash | Starts at 0 and gains 0.00035 per tick, up to 0.25 | +0.2 | 2 blocks |
+
+Moving forward on the ground or in flight accelerates the wearer and costs 1 mana every 10 ticks of sustained movement. Water and bubble columns disable acceleration. A powered sash adds 0.65 blocks of step height while the wearer is standing. Running out of mana disables acceleration, jump and step bonuses. The fall buffer lasts until the sash is removed.
+
+The Planestrider’s Sash applies its current boost before increasing it for the next tick. Coasting preserves the accumulated boost. Coming to rest while powered clears it, and changing belts keeps it with the original item. The Tectonic Girdle grants ordinary and explosion knockback resistance without consuming mana.
 
 Both pendants extinguish the wearer each tick and require no mana. Fire and lava still deal contact damage through the Pyroclast Pendant. The Crimson Pendant also grants immunity to damage tagged as fire, including lava.
 

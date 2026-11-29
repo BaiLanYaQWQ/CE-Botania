@@ -27,37 +27,39 @@ public final class BeltAndPendantEffects implements Listener, Runnable {
         this.equipment = equipment;
     }
 
-    private static void modifier(Player player, Attribute attribute, NamespacedKey key, double amount, boolean enable) {
+    private static void modifier(Player player, Attribute attribute, NamespacedKey key, double amount) {
         var instance = player.getAttribute(attribute);
         if (instance == null) return;
         var existing = instance.getModifier(key);
-        if (enable && existing == null) {
-            instance.addTransientModifier(new AttributeModifier(key, amount, AttributeModifier.Operation.ADD_NUMBER));
-        } else if (!enable && existing != null) {
+        if (existing != null) {
+            if (existing.getAmount() == amount) return;
             instance.removeModifier(key);
+        }
+        if (amount != 0) {
+            instance.addTransientModifier(new AttributeModifier(key, amount, AttributeModifier.Operation.ADD_NUMBER));
         }
     }
 
     static void refreshBelt(Player player, String belt, BaubleEquipment equipment) {
-        boolean travel = BaubleEquipment.TRAVEL_BELT.equals(belt);
-        applyBelt(player, BaubleEquipment.KNOCKBACK_BELT.equals(belt), travel,
-                travel && BaubleMana.request(player, equipment, 1, false));
+        var sash = TravelSash.fromId(belt);
+        applyBelt(player, BaubleEquipment.KNOCKBACK_BELT.equals(belt), sash,
+                sash != null && BaubleMana.request(player, equipment, 1, false));
     }
 
-    private static void applyBelt(Player player, boolean girdle, boolean travel, boolean powered) {
-        modifier(player, Attribute.KNOCKBACK_RESISTANCE, GIRDLE, 1, girdle);
-        modifier(player, Attribute.EXPLOSION_KNOCKBACK_RESISTANCE, GIRDLE, 1, girdle);
-        modifier(player, Attribute.SAFE_FALL_DISTANCE, TRAVEL, 2, travel);
-        mobility(player, powered);
+    private static void applyBelt(Player player, boolean girdle, TravelSash sash, boolean powered) {
+        modifier(player, Attribute.KNOCKBACK_RESISTANCE, GIRDLE, girdle ? 1 : 0);
+        modifier(player, Attribute.EXPLOSION_KNOCKBACK_RESISTANCE, GIRDLE, girdle ? 1 : 0);
+        modifier(player, Attribute.SAFE_FALL_DISTANCE, TRAVEL, sash == null ? 0 : sash.fallBuffer);
+        mobility(player, powered ? sash : null);
     }
 
-    private static void mobility(Player player, boolean powered) {
-        modifier(player, Attribute.STEP_HEIGHT, TRAVEL, .65, powered && !player.isSneaking());
-        modifier(player, Attribute.JUMP_STRENGTH, TRAVEL, .2, powered);
+    private static void mobility(Player player, TravelSash powered) {
+        modifier(player, Attribute.STEP_HEIGHT, TRAVEL, powered != null && !player.isSneaking() ? .65 : 0);
+        modifier(player, Attribute.JUMP_STRENGTH, TRAVEL, powered == null ? 0 : powered.jump);
     }
 
     public static void clear(Player player) {
-        applyBelt(player, false, false, false);
+        applyBelt(player, false, null, false);
     }
 
     public void refresh(Player player) {
@@ -77,16 +79,21 @@ public final class BeltAndPendantEffects implements Listener, Runnable {
                 player.setFireTicks(0);
             }
         }
-        if (!BaubleEquipment.TRAVEL_BELT.equals(equipment.equippedId(player, BaubleSlot.BELT.ordinal()))) return;
+        var sash = TravelSash.fromId(equipment.equippedId(player, BaubleSlot.BELT.ordinal()));
+        if (sash == null) return;
         var mana = BaubleMana.find(player, equipment, 1);
         boolean powered = mana.available() >= 1;
-        mobility(player, powered);
-        if (!powered || !(player.isOnGround() || player.isFlying()) || player.isInWaterOrBubbleColumn()) return;
+        mobility(player, powered ? sash : null);
+        if (!powered) return;
         var input = player.getCurrentInput();
-        if (!input.isForward() || input.isBackward()) return;
-        // The upstream client adds this horizontal vector in the player's local forward direction.
-        double yaw = Math.toRadians(player.getYaw());
-        player.setVelocity(player.getVelocity().add(new Vector(-Math.sin(yaw) * .035, 0, Math.cos(yaw) * .035)));
+        boolean moving = (player.isOnGround() || player.isFlying()) && !player.isInWaterOrBubbleColumn()
+                && input.isForward() && !input.isBackward();
+        double speed = sash == TravelSash.PLANESTRIDER ? PlanestriderStride.tick(player, moving) : sash.speed;
+        if (!moving) return;
+        if (speed > 0) {
+            double yaw = Math.toRadians(player.getYaw());
+            player.setVelocity(player.getVelocity().add(new Vector(-Math.sin(yaw) * speed, 0, Math.cos(yaw) * speed)));
+        }
         if (player.getTicksLived() % 10 == 0) mana.spend(1);
     }
 

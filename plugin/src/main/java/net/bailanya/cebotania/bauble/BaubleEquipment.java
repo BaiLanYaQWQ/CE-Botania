@@ -29,12 +29,14 @@ public final class BaubleEquipment implements Listener {
     public static final String GREATER_AURA_RING = "botania:aura_ring_greater";
 
     public static final String TRAVEL_BELT = "botania:travel_belt";
+    public static final String GLOBETROTTER_BELT = "botania:super_travel_belt";
+    public static final String PLANESTRIDER_BELT = "botania:speed_up_belt";
     public static final String KNOCKBACK_BELT = "botania:knockback_belt";
     public static final String FIRE_PENDANT = "botania:lava_pendant";
     public static final String CRIMSON_PENDANT = "botania:super_lava_pendant";
 
     // Keep the existing container; new equipment adds siblings alongside the saved rings.
-    private static final NamespacedKey EQUIPMENT = new NamespacedKey("cebotania", "bauble_rings");
+    static final NamespacedKey EQUIPMENT = new NamespacedKey("cebotania", "bauble_rings");
 
     public static boolean isRing(ItemStack stack) {
         return stack != null && !stack.isEmpty() && isRingId(BotaniaItems.idOf(stack));
@@ -42,7 +44,7 @@ public final class BaubleEquipment implements Listener {
 
     public ItemStack get(Player player, int slot) {
         var position = BaubleSlot.ALL[slot];
-        return read(player.getPersistentDataContainer().get(EQUIPMENT, PersistentDataType.TAG_CONTAINER), position.itemKey);
+        return read(player.getPersistentDataContainer().get(EQUIPMENT, PersistentDataType.TAG_CONTAINER), position);
     }
 
     public void set(Player player, int slot, ItemStack stack) {
@@ -72,6 +74,9 @@ public final class BaubleEquipment implements Listener {
         } else {
             rings.set(position.itemKey, PersistentDataType.BYTE_ARRAY, encoded);
             rings.set(position.idKey, PersistentDataType.STRING, id);
+        }
+        if (position == BaubleSlot.BELT) {
+            PlanestriderStride.onEquip(rings, PLANESTRIDER_BELT.equals(id) ? stack : null);
         }
         if (rings.isEmpty()) {
             data.remove(EQUIPMENT);
@@ -117,13 +122,14 @@ public final class BaubleEquipment implements Listener {
         };
     }
 
-    private static ItemStack read(PersistentDataContainer rings, NamespacedKey key) {
+    private static ItemStack read(PersistentDataContainer rings, BaubleSlot slot) {
         if (rings == null) {
             return null;
         }
-        byte[] bytes = rings.get(key, PersistentDataType.BYTE_ARRAY);
+        byte[] bytes = rings.get(slot.itemKey, PersistentDataType.BYTE_ARRAY);
         if (bytes == null) return null;
         var item = ItemStack.deserializeBytes(bytes);
+        if (slot == BaubleSlot.BELT) PlanestriderStride.copyToItem(rings, item);
         net.bailanya.cebotania.platform.PortableMana.refreshDisplay(item);
         return item;
     }
@@ -140,7 +146,7 @@ public final class BaubleEquipment implements Listener {
         }
         var equipped = new ArrayList<ItemStack>(BaubleSlot.ALL.length);
         for (var position : BaubleSlot.ALL) {
-            var item = read(rings, position.itemKey);
+            var item = read(rings, position);
             if (item != null) {
                 equipped.add(item);
             }

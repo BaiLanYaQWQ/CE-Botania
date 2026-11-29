@@ -304,7 +304,7 @@ final class UtilityRingChecks {
         return field.get(handle);
     }
 
-    private static void move(Player player, double x, double y, double z, boolean wet)
+    static void move(Player player, double x, double y, double z, boolean wet)
             throws ReflectiveOperationException {
         var handle = handle(player);
         handle.getClass().getMethod("setPos", double.class, double.class, double.class)

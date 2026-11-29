@@ -2,6 +2,14 @@
 
 [中文](CHANGELOG.md)
 
+## 1.0.5 · November 29, 2026
+
+[Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.5)
+
+- The Globetrotter’s and Planestrider’s Sashes now fit the belt slot. The Globetrotter’s Sash adds 0.085 forward speed per qualifying tick, 0.3 jump velocity and 4 blocks of safe fall distance.
+- The Planestrider’s Sash starts at zero and builds its next forward boost by 0.00035 per qualifying tick, up to 0.25. Coasting and moving through the air preserve the boost. Coming to rest while powered clears it. The boost stays with the sash when swapping belts.
+- All three travel sashes consume 1 mana every 10 ticks of sustained forward movement. Running out of mana disables acceleration and the jump and step bonuses, while preserving the equipped sash’s fall buffer.
+
 ## 1.0.4 · November 29, 2026
 
 [Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.4)

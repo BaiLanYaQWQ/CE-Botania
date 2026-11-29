@@ -140,11 +140,7 @@ final class BeltPendantChecks {
     }
 
     private static void fire(Player player, BeltAndPendantEffects effects, Object handle) throws Exception {
-        var connection = handle.getClass().getField("connection").get(handle);
-        var loaded = Class.forName("net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket");
-        connection.getClass()
-                .getMethod("handleAcceptPlayerLoad", loaded)
-                .invoke(connection, loaded.getConstructor().newInstance());
+        clientLoaded(handle);
         var block = player.getWorld().getBlockAt(183, 84, 188);
         block.getChunk().load();
         var before = block.getBlockData();
@@ -168,6 +164,14 @@ final class BeltPendantChecks {
         } finally {
             block.setBlockData(before, false);
         }
+    }
+
+    static void clientLoaded(Object handle) throws ReflectiveOperationException {
+        var connection = handle.getClass().getField("connection").get(handle);
+        var loaded = Class.forName("net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket");
+        connection.getClass()
+                .getMethod("handleAcceptPlayerLoad", loaded)
+                .invoke(connection, loaded.getConstructor().newInstance());
     }
 
     private static void checkFireDamage(Player player, BeltAndPendantEffects effects, Object handle,
@@ -198,7 +202,7 @@ final class BeltPendantChecks {
                 pdc.get(new NamespacedKey("cebotania", "ring_1"), PersistentDataType.BYTE_ARRAY)};
     }
 
-    private static void forward(Object handle, boolean pressed) throws ReflectiveOperationException {
+    static void forward(Object handle, boolean pressed) throws ReflectiveOperationException {
         var input = Class.forName("net.minecraft.world.entity.player.Input");
         var keys = input.getConstructor(boolean.class, boolean.class, boolean.class, boolean.class, boolean.class,
                                 boolean.class, boolean.class)
@@ -206,7 +210,7 @@ final class BeltPendantChecks {
         handle.getClass().getMethod("setLastClientInput", input).invoke(handle, keys);
     }
 
-    private static void menu(Player p, int... slots) {
+    static void menu(Player p, int... slots) {
         check(Bukkit.dispatchCommand(p, "baubles"), "open menu");
         for (int slot : slots) {
             var click = new InventoryClickEvent(p.getOpenInventory(), InventoryType.SlotType.CONTAINER, slot,

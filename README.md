@@ -1,10 +1,10 @@
 # CeBotania —— 用 CraftEngine 还原植物魔法
 
-> **1.0.4 正式版 · 2026 年 11 月 29 日**
+> **1.0.5 正式版 · 2026 年 11 月 29 日**
 >
 > 插件 JAR 和配套 CraftEngine 包已合并提供下载。盖亚守护者及部分工具、饰品和装饰交互仍在开发中。
 
-[下载 1.0.4 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.4) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
+[下载 1.0.5 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.5) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
 
 中文 | [English](README_EN.md)
 
@@ -91,7 +91,7 @@
 (cd plugin && ./gradlew releaseZip)
 ```
 
-分发同一次构建的 `plugin/build/libs/CE-植物魔法-1.0.4.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.4.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
+分发同一次构建的 `plugin/build/libs/CE-植物魔法-1.0.5.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.5.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
 
 ## 部署
 
@@ -122,7 +122,17 @@ python3 tools/acceptance/run.py --server-template /path/to/Server
 
 打开自己的生存背包，鼠标没有拿物品时右键胸甲槽，即可打开 9 格饰品菜单。穿着胸甲也可以打开。普通玩家还可使用 `/饰品` 或 `/baubles`。菜单有两个戒指槽、一个腰带槽和一个项链槽。点击背包中的饰品即可戴入对应空槽，再点槽内饰品可取回。背包已满时，饰品留在原槽。升级前佩戴的两枚戒指保留在原位。
 
-旅居者腰带在有魔力时增强前进和跳跃，非潜行时还能迈上更高的方块。在地面或飞行中持续向前时每 10 刻消耗 1 魔力，水中和气泡柱中不触发加速。佩戴期间，安全跌落距离增加 2 格，即使魔力耗尽也有效。抗击腰带无需魔力，可抵抗普通击退和爆炸击退。
+三条移动腰带共用一个腰带槽。下表的前进加成是每个符合条件的游戏刻沿面朝方向额外增加的速度。
+
+| 腰带 | 每刻前进加成 | 起跳速度加成 | 额外安全跌落距离 |
+|---|---|---|---|
+| 旅居者腰带 | 0.035 | +0.2 | 2 格 |
+| 环游者腰带 | 0.085 | +0.3 | 4 格 |
+| 平原旅带（平原行者腰带） | 从 0 起，每刻累加 0.00035，上限 0.25 | +0.2 | 2 格 |
+
+三条腰带在地面或飞行中向前时加速，持续前进每 10 刻消耗 1 魔力。水和气泡柱会阻止加速。有魔力且未潜行时，跨步高度增加 0.65 格。魔力耗尽后，加速、跳跃和跨步加成停止，跌落缓冲持续到摘下。
+
+平原旅带先使用当前速度，再累加下一刻的加成。松开前进键后仍有位移时保留蓄速，有魔力且停稳时归零。换戴时蓄速随原腰带保存。抗击腰带无需魔力，可抵抗普通击退和爆炸击退。
 
 两种项链均无需魔力。火石项链每刻熄灭身上的火，站在火中或岩浆里仍会受到接触伤害。绯红项链还免疫带有原版火焰标签的伤害，包括岩浆伤害。
 
