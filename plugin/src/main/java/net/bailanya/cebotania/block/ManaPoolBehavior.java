@@ -120,15 +120,9 @@ public final class ManaPoolBehavior extends BukkitBlockBehavior implements Entit
         if (heldId.isEmpty()) {
             return InteractionResult.PASS;
         }
-        RecipeBook.Infusion recipe = this.plugin.recipes().matchInfusion(heldId);
+        RecipeBook.Infusion recipe = this.plugin.recipes().matchInfusion(heldId, pool.catalyst());
         if (recipe == null) {
             return InteractionResult.PASS;
-        }
-        // 有些灌注（比如"煤炭翻倍"）需要池子下面垫一块催化剂方块
-        if (recipe.catalystBlock() != null && !hasCatalyst(pool, recipe.catalystBlock())) {
-            String name = BotaniaItems.displayName(recipe.catalystBlock());
-            Platform.send(bukkit, "<red>这个配方需要池子下面垫一块 <white>" + name);
-            return InteractionResult.SUCCESS_AND_CANCEL;
         }
         if (pool.mana() < recipe.mana()) {
             Platform.send(bukkit, "<red>魔力不足：需要 <white>" + Platform.mana(recipe.mana())
@@ -157,26 +151,6 @@ public final class ManaPoolBehavior extends BukkitBlockBehavior implements Entit
                 + " <gray>/ <white>" + Platform.mana(pool.capacity())
                 + " <dark_gray>(" + Math.round(pool.fillRatio() * 100) + "%)"
                 + " <gray>· <aqua>" + mode);
-    }
-
-    /** 池子正下方是不是指定的催化剂方块。 */
-    private boolean hasCatalyst(ManaPoolController pool, String expected) {
-        var world = pool.world();
-        var pos = pool.position();
-        if (world == null || pos == null) {
-            return false;
-        }
-        var below = Platform.blockAt(world,
-                new net.momirealms.craftengine.core.world.BlockPos(
-                        pos.x(), pos.y() - 1, pos.z()));
-        if (below == null) {
-            return false;
-        }
-        var state = CraftEngineBlocks.getCustomBlockState(below);
-        if (state != null && !state.isEmpty()) {
-            return expected.equals(state.owner().value().id().asString());
-        }
-        return expected.equals(below.getType().getKey().toString());
     }
 
     private ManaPoolController controllerAt(World world, BlockPos pos) {

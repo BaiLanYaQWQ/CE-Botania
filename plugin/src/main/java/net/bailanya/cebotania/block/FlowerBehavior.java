@@ -47,6 +47,17 @@ public final class FlowerBehavior extends GroundPlantBehavior implements EntityB
 
     /** 手持燃料右键：直接喂给产魔花（掉落物拾取那条路在某些核心上不稳）。 */
     @Override
+    public boolean hasAnalogOutputSignal(Object block, Object[] args) { return flowerId.equals("thermalily"); }
+
+    @Override
+    public int getAnalogOutputSignal(Object block, Object[] args) {
+        var level = net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy.INSTANCE.getWorld(args[1]);
+        var controller = controllerAt(net.momirealms.craftengine.bukkit.api.BukkitAdaptor.adapt(level),
+                net.momirealms.craftengine.bukkit.util.LocationUtils.fromBlockPos(args[2]));
+        return controller == null ? 0 : controller.comparatorSignal();
+    }
+
+    @Override
     public InteractionResult useOnBlock(UseOnContext context, ImmutableBlockState state) {
         Player player = context.getPlayer();
         FlowerController controller = controllerAt(context.getLevel(), context.getClickedPos());

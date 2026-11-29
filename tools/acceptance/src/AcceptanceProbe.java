@@ -102,6 +102,7 @@ public final class AcceptanceProbe extends JavaPlugin {
             getLogger().info("CE_ACCEPT VITREOUS_PICK uses=125 speed=4.8 tier=wood silk=glass,panes stone=cobblestone final_use=true cancelled_drop=true mana_per_wear=160");
             BowChecks.run(world);
             BreweryChecks.run(world);
+            getLogger().info("CE_ACCEPT PRODUCTION " + ProductionChecks.run(world));
             getLogger().info("CE_ACCEPT BREWERY recipes=20 infusable=15 spreader=true vial=4000,4 flask=8000,6 pendant=40000 speed_II=3/tick insufficient=held,expired unequipped=expired saved=true night_vision=385,305,304 feather_feet=2.5 absolution=cleared bloodthirst=daylight emptiness=priority");
             getLogger().info("CE_ACCEPT BOWS charge=20,10 durability=500 crystal=200,infinity=100 normal_arrow=retained special_ammo=preferred,consumed empty,insufficient,cancelled,legacy,twig_repair=ok");
             getLogger().info("CE_ACCEPT PICKAXES durability=720 speed=6.2,1 harvest=diamond migration=true torches=order,cooldown,offhand,wall,creative,cancel drops=normal,sneaking,silk,ore,last_use");
@@ -233,8 +234,28 @@ public final class AcceptanceProbe extends JavaPlugin {
                     direction + " portal traded an item outside its plane");
             require(output == 1, direction + " portal produced " + output + " dreamwood, expected one");
 
+            for (String material : List.of("ingot", "block")) {
+                var stack = BotaniaItems.create("botania:manasteel_" + material);
+                var where = center(world, portalCell(core, alongX, -1, 1));
+                Item first = world.dropItem(where, stack);
+                drops.add(first);
+                controller.serverTick();
+                require(first.isValid() && first.getItemStack().getAmount() == 1, "partial portal payment consumed");
+                Item second = world.dropItem(center(world, portalCell(core, alongX, 1, 3)), stack);
+                drops.add(second);
+                controller.serverTick();
+                require(!first.isValid() && !second.isValid(), "split payment not consumed");
+                Item three = world.dropItem(where, stack.asQuantity(3));
+                drops.add(three);
+                controller.serverTick();
+                require(three.isValid() && three.getItemStack().getAmount() == 1, "stacked portal payment");
+                var products = world.getNearbyEntitiesByType(Item.class, where, 4).stream()
+                        .filter(e -> BotaniaItems.isAny(e.getItemStack(), "botania:elementium_" + material)).toList();
+                require(products.stream().mapToInt(e -> e.getItemStack().getAmount()).sum() == 2, "wrong elementium output");
+                drops.addAll(products);
+            }
             getLogger().info("CE_ACCEPT PORTAL_" + direction
-                    + " gates=9 trade=1 outside_preserved=true core_collision=closed,open gate_collision=none");
+                    + " gates=9 trade=1 elementium_ingot,block=2:1 split,stacked,remainder outside_preserved=true core_collision=closed,open gate_collision=none");
         } finally {
             for (var item : drops) {
                 item.remove();

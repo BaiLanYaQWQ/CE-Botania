@@ -4,6 +4,9 @@
 
 ## 1.0.6 · Unreleased
 
+- Mana Pools select infusion recipes using the catalyst underneath, for both held and dropped items. Alfheim trades require two Manasteel Ingots or Blocks per Elementium Ingot or Block and accept split stacks.
+- The Runic Altar accepts exactly the mana its recipe needs and returns input runes after Survival crafting. Player heads need 22,500 mana and a named name tag or a signed book containing skin data. The Rune of Earth requires a red or brown mushroom.
+- The Thermalily consumes a nearby lava source, burns for 600 ticks, then cools down. Early lava resets the cooldown. The Rafflowsia can consume one special flower every 40 ticks, with mana determined by its feeding history.
 - Craft Floral Fertilizer from bone meal and any four dyes. Use it on the ground to grow Mystical Flowers or Shimmering Mushrooms. Only mushrooms grow in ultrawarm dimensions.
 - The Flower Pouch collects all 16 colors of regular and tall Mystical Flowers, with one stack per color and height. Use the pouch to open it or sneak-use a chest to unload it. The Vitreous Pickaxe can now be crafted from two glass blocks, a Manasteel Ingot and two Livingwood Twigs.
 

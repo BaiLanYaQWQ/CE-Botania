@@ -21,6 +21,15 @@ import org.bukkit.inventory.EquipmentSlot;
 /** 森林法杖切换池子的传输方向，魔力手镜绑定池子。 */
 public final class ManaPoolInteractions implements Listener {
 
+    @EventHandler(ignoreCancelled = true)
+    public void onItemMerge(org.bukkit.event.entity.ItemMergeEvent event) {
+        // Machine outputs carry an entity flag until picked up. A vanilla merge loses one entity's flags.
+        var source = event.getEntity().getScoreboardTags();
+        var target = event.getTarget().getScoreboardTags();
+        if (source.contains(ManaPoolController.INFUSED) != target.contains(ManaPoolController.INFUSED)
+                || source.contains(AlfheimTrade.OUTPUT) != target.contains(AlfheimTrade.OUTPUT)) event.setCancelled(true);
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onSneakClick(PlayerInteractEvent event) {
         var player = event.getPlayer();

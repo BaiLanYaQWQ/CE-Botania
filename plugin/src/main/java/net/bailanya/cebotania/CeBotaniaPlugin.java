@@ -62,7 +62,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         BlockBehaviors.register(FlowerBehavior.KEY, FlowerBehavior.flowerFactory());
         BlockBehaviors.register(PureDaisyBehavior.KEY, PureDaisyBehavior.pureDaisyFactory());
         BlockBehaviors.register(net.bailanya.cebotania.block.BreweryBehavior.KEY, net.bailanya.cebotania.block.BreweryBehavior.factory());
-        BlockBehaviors.register(RunicAltarBehavior.KEY, RunicAltarBehavior.runicFactory(this));
+        BlockBehaviors.register(RunicAltarBehavior.KEY, RunicAltarBehavior.runicFactory());
         BlockBehaviors.register(TerrasteelBehavior.KEY, TerrasteelBehavior.factory(this));
         var alfheimTrade = new AlfheimTrade(this.recipes);
         BlockBehaviors.register(AlfheimPortalBehavior.KEY, AlfheimPortalBehavior.factory(alfheimTrade));

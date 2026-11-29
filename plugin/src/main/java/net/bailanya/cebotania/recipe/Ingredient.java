@@ -17,21 +17,29 @@ public final class Ingredient {
     public final String item;
     public final String tag;
 
-    private Ingredient(String item, String tag) {
+    private final List<Ingredient> alternatives;
+
+    private Ingredient(String item, String tag, List<Ingredient> alternatives) {
+        this.alternatives = alternatives;
         this.item = item;
         this.tag = tag;
     }
 
     public static Ingredient ofItem(String id) {
-        return new Ingredient(id, null);
+        return new Ingredient(id, null, List.of());
     }
 
     public static Ingredient ofTag(String tag) {
-        return new Ingredient(null, tag);
+        return new Ingredient(null, tag, List.of());
     }
 
     /** 从 {@code {"item":"..."}|{"tag":"..."}} 解析。 */
     public static Ingredient parse(JsonElement node) {
+        if (node != null && node.isJsonArray()) {
+            var options = new java.util.ArrayList<Ingredient>();
+            for (var option : node.getAsJsonArray()) options.add(java.util.Objects.requireNonNull(parse(option)));
+            return new Ingredient(null, null, List.copyOf(options));
+        }
         if (node == null || !node.isJsonObject()) {
             return null;
         }
@@ -54,7 +62,8 @@ public final class Ingredient {
         if (this.item != null) {
             return this.item.equals(itemId);
         }
-        return tags != null && tags.contains(this.tag, itemId);
+        if (this.tag != null) return tags != null && tags.contains(this.tag, itemId);
+        return alternatives.stream().anyMatch(option -> option.matches(itemId, tags));
     }
 
     public boolean matchesAny(List<String> itemIds, Tags tags) {

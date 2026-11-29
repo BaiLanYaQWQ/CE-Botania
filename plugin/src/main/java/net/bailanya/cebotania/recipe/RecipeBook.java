@@ -23,7 +23,7 @@ public final class RecipeBook {
     }
 
     /** 精灵交易条目。 */
-    public record Elven(String input, String tag, String output, int count) {
+    public record Elven(List<Ingredient> ingredients, String output, int count) {
     }
 
     /** 符文祭坛配方。 */
@@ -145,19 +145,25 @@ public final class RecipeBook {
         return null;
     }
 
-    /** 精灵交易：单件物品匹配。 */
-    public Elven matchElven(List<String> items) {
-        if (items.size() != 1) {
-            return null;
+    /** Matching catalysts outrank the first ordinary recipe, even if the pool cannot afford them. */
+    public Infusion matchInfusion(String inputId, String catalyst) {
+        Infusion ordinary = null;
+        for (var recipe : infusions) {
+            if (recipe.catalystBlock() != null && !recipe.catalystBlock().equals(catalyst)) continue;
+            if (!recipe.input().matches(inputId, tags)) continue;
+            if (recipe.catalystBlock() != null) return recipe;
+            if (ordinary == null) ordinary = recipe;
         }
-        String target = items.get(0);
-        for (Elven elven : this.elvens) {
-            if (elven.input() != null && elven.input().equals(target)) {
-                return elven;
-            }
-            if (elven.tag() != null && this.tags.contains(elven.tag(), target)) {
-                return elven;
-            }
+        return ordinary;
+    }
+
+    public List<Elven> elvens() {
+        return List.copyOf(elvens);
+    }
+
+    public Elven matchElven(List<String> items) {
+        for (var recipe : elvens) {
+            if (matchMultiset(recipe.ingredients(), items)) return recipe;
         }
         return null;
     }

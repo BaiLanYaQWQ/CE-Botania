@@ -39,14 +39,14 @@ Forge (mod) to Paper (plugin) and claims no rights over the original assets.
 | Mana pool | ✅ | In development builds, normal and fabulous pools store 1,000,000 mana and diluted pools store 10,000. Creative pools stay at 1,000,000 while supplying mana. |
 | Mana Tablet (development build) | ✅ | Craft with eight livingrock around a mana pearl or mana diamond. Drop the tablet into a pool to empty it. Sneak-use the Wand of the Forest on the pool to reverse the flow. Each tablet stores 500,000 mana and transfers up to 1,000 per tick without bellows. A charged tablet in the inventory or offhand can absorb durability damage once compatible equipment runs out of its own mana. |
 | Mana Mirror (development build) | ✅ | Sneak-use the mirror on a pool to bind it. Gear can draw from the bound pool through a mirror in the inventory or offhand, including across dimensions. A withdrawal can load the pool’s saved chunk. Dropped mirrors do not exchange mana with pools. |
-| Mana infusion | ✅ | **158 recipes** |
-| Runic altar | ✅ | **17 recipes**, insert ingredients, supply mana, add livingrock and finish with the Wand of the Forest |
+| Mana infusion | ✅ | **158 recipes**. Use an item on the pool or drop it in. Recipes matching the catalyst underneath take priority. |
+| Runic altar | ✅ | **17 recipes**, insert ingredients, supply mana, add livingrock and finish with the Wand of the Forest. Mana intake is capped at the recipe cost. Survival crafting returns input runes. |
 | Pure daisy | ✅ | 3×3×1 area, 40-tick delay per conversion |
 | Manasteel tools & armour | ✅ | Values match upstream, mana repairs durability |
 | Wand of the Forest | ✅ | Inspect mana, show flower info, bind flowers, rotate spreaders |
 | **Lexicon** | ✅ | 11 chapters and 246 Chinese entries, illustrated indexes, crafting and machine diagrams, and a server recipe index |
 | **Terrasteel line** | ✅ | Agglomeration plate + three tools (3×3 mine / tree felling / beam) |
-| **Alfheim portal** | ✅ | 11-block livingwood frame (both orientations) + states + 14 trades |
+| **Alfheim portal** | ✅ | 11-block livingwood frame (both orientations) + states + 14 trades. Two Manasteel Ingots or Blocks yield one Elementium Ingot or Block. |
 | **Spark system** | ✅ | Installs on pools/altars/plates, 16-block radius, particles only on transfer |
 | Decorative block collision | ⚠️ | Slabs, stairs, panes, fences, gates and walls have placement-dependent shapes. |
 

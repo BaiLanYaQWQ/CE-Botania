@@ -5,6 +5,8 @@ import net.bailanya.cebotania.flower.FlowerLogic;
 import net.bailanya.cebotania.flower.FlowerType;
 import net.bailanya.cebotania.flower.FunctionalFlowers;
 import net.bailanya.cebotania.flower.SolegnoliaIndex;
+import net.bailanya.cebotania.flower.ThermalilyCycle;
+import net.bailanya.cebotania.flower.RafflowsiaHistory;
 import net.bailanya.cebotania.platform.Platform;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
@@ -32,6 +34,8 @@ public final class FlowerController extends ManaBlockController {
     private final FlowerType type;
     private final int magnetSuppressionRange;
     private int tickCounter;
+    private final ThermalilyCycle thermalily;
+    private final RafflowsiaHistory rafflowsia;
 
     /** 萤火之焰：当前这份燃料还能烧多少刻（0 = 没在烧）。 */
     private int burnTicks;
@@ -45,6 +49,8 @@ public final class FlowerController extends ManaBlockController {
         super(blockEntity, FlowerType.byId(flowerId) == null
                 ? 1000L : FlowerType.byId(flowerId).bufferCapacity);
         this.flowerId = flowerId;
+        thermalily = flowerId.equals("thermalily") ? new ThermalilyCycle() : null;
+        rafflowsia = flowerId.equals("rafflowsia") ? new RafflowsiaHistory() : null;
         this.type = FlowerType.byId(flowerId);
         this.magnetSuppressionRange = switch (flowerId) {
             case "solegnolia", "floating_solegnolia" -> SolegnoliaIndex.RANGE;
@@ -61,6 +67,8 @@ public final class FlowerController extends ManaBlockController {
         return this.type;
     }
 
+    public int comparatorSignal() { return thermalily == null ? 0 : thermalily.signal(); }
+
     public int ticks() {
         return this.tickCounter;
     }
@@ -72,6 +80,8 @@ public final class FlowerController extends ManaBlockController {
 
     @Override
     protected void saveExtra(CompoundTag tag) {
+        if (thermalily != null) thermalily.save(tag);
+        if (rafflowsia != null) rafflowsia.save(tag);
         tag.putInt(TICK_KEY, this.tickCounter);
         tag.putInt("burn", this.burnTicks);
         if (this.burningFuel != null) {
@@ -81,6 +91,8 @@ public final class FlowerController extends ManaBlockController {
 
     @Override
     protected void loadExtra(CompoundTag tag) {
+        if (thermalily != null) thermalily.load(tag);
+        if (rafflowsia != null) rafflowsia.load(tag);
         this.tickCounter = tag.getInt(TICK_KEY, 0);
         this.burnTicks = tag.getInt("burn", 0);
         String fuel = tag.getString("fuel", "");
@@ -108,9 +120,8 @@ public final class FlowerController extends ManaBlockController {
         }
         Block block = world.getBlockAt(pos.x(), pos.y(), pos.z());
         var state = block.isEmpty() ? null : CraftEngineBlocks.getCustomBlockState(block);
-        boolean missing = state == null;
+        boolean missing = state == null || state.isEmpty() || !state.owner().value().id().value().equals(this.flowerId);
         if (this.magnetSuppressionRange > 0) {
-            missing = missing || !state.owner().value().id().value().equals(this.flowerId);
             var bus = BotaniaRuntime.tickBus();
             if (bus != null) {
                 int range = missing || block.getBlockPower() > 0 ? 0 : this.magnetSuppressionRange;
@@ -137,6 +148,20 @@ public final class FlowerController extends ManaBlockController {
         }
 
         this.tickCounter++;
+        if (thermalily != null) {
+            int before = thermalily.signal();
+            boolean active = thermalily.active();
+            insert(thermalily.tick(block, room() > 0));
+            if (before != thermalily.signal()) {
+                var level = net.momirealms.craftengine.proxy.bukkit.craftbukkit.CraftWorldProxy.INSTANCE.getWorld(world);
+                var nativeState = state.customBlockState().minecraftState();
+                net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy.INSTANCE.updateNeighbourForOutputSignal(level,
+                        net.momirealms.craftengine.bukkit.util.LocationUtils.toBlockPos(pos),
+                        net.momirealms.craftengine.bukkit.util.BlockStateUtils.getBlockOwner(nativeState));
+            }
+            if (active || thermalily.active()) markChanged();
+            return;
+        }
         if (this.tickCounter % Math.max(1, this.type.intervalTicks) != 0) {
             return;
         }
@@ -162,6 +187,14 @@ public final class FlowerController extends ManaBlockController {
 
         // —— 产魔花：判定环境，往缓冲里灌 ——
         if (room() <= 0) {
+            return;
+        }
+        if (rafflowsia != null) {
+            if (room() >= 2100) {
+                int generated = rafflowsia.consume(block, BotaniaRuntime.recipes().tags());
+                if (generated == 0) markChanged(); // Repeating one flower can reduce the reward to zero.
+                else if (generated > 0) insert(generated);
+            }
             return;
         }
         FlowerLogic.Consumed consumed = new FlowerLogic.Consumed();

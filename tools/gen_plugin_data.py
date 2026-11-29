@@ -41,8 +41,10 @@ WANTED = {
 }
 
 
-def norm_ingredient(raw) -> dict | None:
+def norm_ingredient(raw) -> dict | list | None:
     """上游 {item:..} / {tag:..} / "#tag" / {id:"#tag"} 统一成 {item|tag}."""
+    if isinstance(raw, list):
+        return [norm_ingredient(option) for option in raw]
     if isinstance(raw, str):
         if raw.startswith("#"):
             return {"tag": raw[1:]}

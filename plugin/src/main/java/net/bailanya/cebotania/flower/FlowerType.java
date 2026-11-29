@@ -56,7 +56,7 @@ public final class FlowerType {
         // 水绣球 Hydroangeas：贴着水源时 1 mana/3 tick（慢，但开局不要钱）。
         gen("hydroangeas", 6, 20, 1000, "water");
         // 热百合 Thermalily：吸岩浆，45 mana/tick，爆发 600 tick。
-        gen("thermalily", 900, 20, 9000, "lava");
+        gen("thermalily", 45, 1, 750, "lava");
         // 爆爆花 Entropinnyum：吃掉一次 TNT 爆炸，一次 6500。
         gen("entropinnyum", 6500, 20, 6500, "tnt");
         // 蛋糕花 Kekimurus：吃蛋糕，1800/80 tick。
@@ -70,7 +70,7 @@ public final class FlowerType {
         // 奥秘玫瑰 Rosa Arcana：吸收经验球，600/20 tick。
         gen("rosa_arcana", 600, 20, 4000, "xp");
         // 噬花者 Rafflowsia：吃掉附近的花，一次 2000 起。
-        gen("rafflowsia", 2000, 20, 4000, "flower");
+        gen("rafflowsia", 2000, 40, 638554, "flower");
 
         // —— 功能花：manaPerAction 是每跳消耗的魔力（上游的 COST）——
         func("agricarnation", 5, 200, "grow");
@@ -152,7 +152,7 @@ public final class FlowerType {
             case "teleport" -> "把附近的掉落物传送进最近的容器";
             case "dungeon" -> "在附近刷出怪物";
             case "water" -> "贴着水就能产魔";
-            case "lava" -> "贴着岩浆就能产魔";
+            case "lava" -> "消耗同层岩浆源，燃烧 600 刻后冷却";
             case "fuel" -> "吃掉可燃物后持续燃烧产魔";
             case "food" -> "吃掉附近掉落的食物产魔";
             case "tnt" -> "引爆附近的 TNT 产魔";
@@ -163,6 +163,7 @@ public final class FlowerType {
             case "flower" -> "吃掉附近的其他花产魔";
             default -> "未知效果";
         };
+        if (this.logic.equals("flower")) return "每 40 刻吞食半径 5 格内的一朵特殊花，按最近吃过的花种产魔";
         String how;
         if (this.kind == Kind.FUNCTIONAL) {
             how = this.manaPerAction <= 0

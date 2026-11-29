@@ -42,6 +42,17 @@ final class RecipeBookTest {
     }
 
     @Test
+    void earthRuneRequiresEitherMushroom() {
+        var inputs = new java.util.ArrayList<>(List.of("botania:mana_powder", "botania:manasteel_ingot",
+                "minecraft:stone", "minecraft:coal_block"));
+        assertNull(BOOK.matchRunic(inputs));
+        inputs.add("minecraft:red_mushroom");
+        assertEquals("botania:rune_earth", BOOK.matchRunic(inputs).output());
+        inputs.set(4, "minecraft:brown_mushroom");
+        assertEquals("botania:rune_earth", BOOK.matchRunic(inputs).output());
+    }
+
+    @Test
     void infusionReturnsFirstMatchingRecipeInResourceOrder() {
         var recipe = BOOK.matchInfusion("minecraft:dead_bush");
 
@@ -53,14 +64,11 @@ final class RecipeBookTest {
     }
 
     @Test
-    void elvenTradeKeepsExactItemTagAndSingleInputBehavior() {
-        assertEquals(new RecipeBook.Elven("minecraft:diamond", null, "minecraft:diamond", 1),
-                BOOK.matchElven(List.of("minecraft:diamond")));
-        assertEquals(new RecipeBook.Elven(null, "botania:mana_diamond_gems", "botania:dragonstone", 1),
-                BOOK.matchElven(List.of("botania:mana_diamond")));
-        assertEquals(new RecipeBook.Elven(null, "botania:manasteel_ingots", "botania:elementium_ingot", 1),
-                BOOK.matchElven(List.of("botania:manasteel_ingot")));
-        assertNull(BOOK.matchElven(List.of("botania:manasteel_ingot", "botania:manasteel_ingot")));
+    void elvenTradeConsumesEveryIngredientSlot() {
+        assertEquals("minecraft:diamond", BOOK.matchElven(List.of("minecraft:diamond")).output());
+        assertEquals("botania:dragonstone", BOOK.matchElven(List.of("botania:mana_diamond")).output());
+        assertNull(BOOK.matchElven(List.of("botania:manasteel_ingot")));
+        assertEquals("botania:elementium_ingot", BOOK.matchElven(List.of("botania:manasteel_ingot", "botania:manasteel_ingot")).output());
         assertNull(BOOK.matchElven(List.of("minecraft:coal")));
     }
 

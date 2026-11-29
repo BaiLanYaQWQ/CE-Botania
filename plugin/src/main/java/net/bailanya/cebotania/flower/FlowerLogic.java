@@ -82,7 +82,6 @@ public final class FlowerLogic {
         }
         return switch (logic) {
             case "water" -> nearBlock(self, Material.WATER) ? type.manaPerAction : 0;
-            case "lava" -> nearBlock(self, Material.LAVA) ? type.manaPerAction : 0;
             // 燃料不在这一层结算：FlowerController 会接管"持续燃烧"，
             // 这里只负责告诉它"附近有可燃物可以吃"。
             case "fuel" -> 0;

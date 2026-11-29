@@ -3,24 +3,23 @@ package net.bailanya.cebotania.block;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 
+import net.bailanya.cebotania.core.BotaniaRuntime;
+import net.bailanya.cebotania.platform.BotaniaItems;
+import net.bailanya.cebotania.recipe.RecipeBook;
+import org.bukkit.inventory.ItemStack;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 符文祭坛：攒材料 → 注入魔力 → 出符文。
- *
- * <p>上游是把材料丢在祭坛上、然后用发射器往祭坛里灌魔力。这里简化成
- * "手持材料右键投入，手持森林法杖右键点火（从附近魔力池抽魔力）"。</p>
- */
+/** 配方决定可收魔力，材料物品保留组件直到放入活石并用法杖完成。 */
 public final class RunicAltarController extends ManaBlockController {
 
     private static final String ROOT = "cebotania:runic_altar";
     private static final String ITEMS_KEY = "items";
 
-    /** 祭坛自己的魔力缓冲，一次最多吃这么多。 */
-    public static final long CAPACITY = 20_000L;
-
-    private final List<String> items = new ArrayList<>();
+    private final List<ItemStack> slots = new ArrayList<>();
+    private RecipeBook.Runic recipe;
+    private ItemStack result;
 
     /** 祭坛上有没有装火花。 */
     private boolean hasSpark;
@@ -29,13 +28,9 @@ public final class RunicAltarController extends ManaBlockController {
 
     /** 环绕在祭坛上方的物品展示实体（每个投料一个）。 */
     private final List<org.bukkit.entity.ItemDisplay> displays = new ArrayList<>();
-    /** 旋转角度。 */
-    private double spin;
-    /** 实体刷新节流。 */
-    private int displayTick;
 
     public RunicAltarController(BlockEntity blockEntity) {
-        super(blockEntity, CAPACITY);
+        super(blockEntity, Integer.MAX_VALUE);
     }
 
     @Override
@@ -44,36 +39,28 @@ public final class RunicAltarController extends ManaBlockController {
     }
 
     public List<String> items() {
-        return this.items;
+        return slots.stream().map(BotaniaItems::idOf).toList();
     }
 
-    /** 现在这套材料对应的配方（没凑齐就是 null）。 */
-    public net.bailanya.cebotania.recipe.RecipeBook.Runic currentRecipe() {
-        var book = net.bailanya.cebotania.core.BotaniaRuntime.recipes();
-        return book == null ? null : book.matchRunic(this.items);
-    }
+    public RecipeBook.Runic currentRecipe() { return recipe; }
 
-    /** 发射器该不该往这里灌：有配方、而且还没灌够。 */
-    public boolean wantsMana() {
-        var recipe = currentRecipe();
-        return recipe != null && this.mana < recipe.mana();
-    }
+    @Override public long capacity() { return recipe == null ? 0 : recipe.mana(); }
+    @Override public long room() { return Math.max(0, capacity() - mana); }
+    public boolean wantsMana() { return room() > 0; }
 
-    /**
-     * 收到魔力：攒够配方需求就自动出符文（原版就是发射器灌满后自己成型）。
-     */
-    @Override
-    public long insert(long amount) {
-        long accepted = super.insert(amount);
-        if (accepted <= 0) {
-            return 0;
+    private void match() {
+        recipe = BotaniaRuntime.recipes().matchRunic(items());
+        result = recipe == null ? null : BotaniaItems.create(recipe.output(), recipe.count());
+        if (recipe != null && "botania:runic_altar/head".equals(recipe.id())) {
+            var profile = RunicHead.profile(slots);
+            if (profile == null) {
+                result = null;
+                recipe = null;
+            } else result.setData(io.papermc.paper.datacomponent.DataComponentTypes.PROFILE, profile);
         }
-        // 上游：魔力注满后不自动成型，要再放入一块活石、然后用森林法杖点
-        var recipe = currentRecipe();
-        if (recipe != null && this.mana >= recipe.mana() && !this.hasLivingrock) {
-            // 满魔力提示（只提示一次，靠调用方节流）
-        }
-        return accepted;
+        // Older altars could be charged before the last ingredient (e.g. the head identity) existed.
+        // Keep that balance until the player completes or cancels the recipe.
+        if (recipe != null) mana = Math.min(mana, capacity());
     }
 
     public boolean hasLivingrock() {
@@ -85,56 +72,57 @@ public final class RunicAltarController extends ManaBlockController {
         markChanged();
     }
 
-    /** 成型：清空材料、弹出产物。 */
-    private void craft(net.bailanya.cebotania.recipe.RecipeBook.Runic recipe) {
-        var entity = blockEntity();
-        var world = world();
-        var pos = position();
-        if (entity == null || world == null || pos == null) {
-            return;
+    boolean finish(boolean creative) {
+        if (recipe == null || result == null || mana < recipe.mana() || !hasLivingrock) return false;
+        var location = net.bailanya.cebotania.platform.Platform.blockAt(world(), position()).getLocation().add(.5, 1.5, .5);
+        var outputs = new ArrayList<ItemStack>();
+        outputs.add(result);
+        if (!creative) {
+            for (var stack : slots) {
+                if (BotaniaRuntime.recipes().tags().contains("botania:runes", BotaniaItems.idOf(stack))) outputs.add(stack);
+            }
         }
-        var block = net.bailanya.cebotania.platform.Platform.blockAt(world, pos);
-        if (block == null) {
-            return;
+        var spawned = new ArrayList<org.bukkit.entity.Item>();
+        for (var stack : outputs) {
+            var drop = location.getWorld().dropItem(location, stack.clone());
+            if (!drop.isValid()) {
+                spawned.forEach(org.bukkit.entity.Item::remove);
+                return false;
+            }
+            spawned.add(drop);
         }
-        var item = net.bailanya.cebotania.platform.BotaniaItems.create(
-                recipe.output(), recipe.count());
-        if (item == null) {
-            return;
-        }
-        var location = block.getLocation().add(0.5, 1.0, 0.5);
-        var drop = block.getWorld().dropItem(location, item);
-        drop.setPickupDelay(10);
-        try {
-            block.getWorld().spawnParticle(org.bukkit.Particle.ENCHANT, location, 30,
-                    0.4, 0.4, 0.4, 0.4);
-            block.getWorld().playSound(location,
-                    org.bukkit.Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.8f, 1.2f);
-        } catch (Throwable ignored) {
-            // 粒子/音效缺失不影响功能
-        }
-        clear();   // 连带清掉悬浮的物品实体
+        clear();
+        return true;
     }
 
-    public void addItem(String id) {
-        this.items.add(id);
+    public boolean addItem(ItemStack stack) {
+        if (stack == null || stack.isEmpty() || recipe != null || slots.size() >= 16) return false;
+        slots.add(stack.asOne());
+        match();
         refreshDisplays();
         markChanged();
+        return true;
     }
 
-    /** 取回最后投入的一件。 */
-    public String popItem() {
-        if (this.items.isEmpty()) {
-            return null;
+    public ItemStack popItem() {
+        if (hasLivingrock) {
+            hasLivingrock = false;
+            markChanged();
+            return BotaniaItems.create("botania:livingrock");
         }
-        String removed = this.items.remove(this.items.size() - 1);
+        if (slots.isEmpty()) return null;
+        var removed = slots.removeLast();
+        mana = 0;
+        match();
         refreshDisplays();
         markChanged();
         return removed;
     }
 
     public void clear() {
-        this.items.clear();
+        slots.clear();
+        recipe = null;
+        result = null;
         this.mana = 0;
         this.hasLivingrock = false;
         refreshDisplays();
@@ -184,17 +172,12 @@ public final class RunicAltarController extends ManaBlockController {
 
         var world = net.bailanya.cebotania.platform.Platform.bukkit(world());
         var pos = position();
-        if (world == null || pos == null || this.items.isEmpty()) {
+        if (world == null || pos == null || slots.isEmpty()) {
             return;
         }
         var center = new org.bukkit.Location(world,
                 pos.x() + 0.5, pos.y() + 1.15, pos.z() + 0.5);
-        for (String id : this.items) {
-            org.bukkit.inventory.ItemStack stack =
-                    net.bailanya.cebotania.platform.BotaniaItems.create(id, 1);
-            if (stack == null) {
-                continue;
-            }
+        for (var stack : slots) {
             try {
                 var raw = world.spawnEntity(center, org.bukkit.entity.EntityType.ITEM_DISPLAY);
                 if (raw instanceof org.bukkit.entity.ItemDisplay display) {
@@ -276,21 +259,23 @@ public final class RunicAltarController extends ManaBlockController {
     protected void saveExtra(CompoundTag tag) {
         tag.putBoolean("hasSpark", this.hasSpark);
         tag.putBoolean("hasLivingrock", this.hasLivingrock);
-        tag.putString(ITEMS_KEY, String.join(",", this.items));
+        tag.putByteArray("slots", ItemStack.serializeItemsAsBytes(slots));
     }
 
     @Override
     protected void loadExtra(CompoundTag tag) {
         this.hasSpark = tag.getBoolean("hasSpark", false);
         this.hasLivingrock = tag.getBoolean("hasLivingrock", false);
-        this.items.clear();
-        String joined = tag.getString(ITEMS_KEY, "");
-        if (!joined.isEmpty()) {
-            for (String part : joined.split(",")) {
-                if (!part.isBlank()) {
-                    this.items.add(part.trim());
-                }
+        slots.clear();
+        var bytes = tag.getByteArray("slots");
+        if (bytes != null && bytes.length > 0) {
+            slots.addAll(Arrays.asList(ItemStack.deserializeItemsFromBytes(bytes)));
+        } else {
+            for (var id : tag.getString(ITEMS_KEY, "").split(",")) {
+                var stack = BotaniaItems.create(id.trim());
+                if (stack != null) slots.add(stack);
             }
         }
+        match();
     }
 }

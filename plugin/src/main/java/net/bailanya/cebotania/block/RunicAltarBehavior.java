@@ -1,10 +1,7 @@
 package net.bailanya.cebotania.block;
 
-import net.bailanya.cebotania.CeBotaniaPlugin;
 import net.bailanya.cebotania.platform.BotaniaItems;
 import net.bailanya.cebotania.platform.Platform;
-import net.bailanya.cebotania.recipe.RecipeBook;
-import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.core.block.BlockDefinition;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
@@ -27,16 +24,14 @@ public final class RunicAltarBehavior extends BukkitBlockBehavior implements Ent
 
     public static final Key KEY = Key.of("botania", "runic_altar");
 
-    public static BlockBehaviorFactory<RunicAltarBehavior> runicFactory(CeBotaniaPlugin plugin) {
-        return (block, section) -> new RunicAltarBehavior(plugin, block);
+    public static BlockBehaviorFactory<RunicAltarBehavior> runicFactory() {
+        return (block, section) -> new RunicAltarBehavior(block);
     }
 
-    private final CeBotaniaPlugin plugin;
     private int controllerId;
 
-    private RunicAltarBehavior(CeBotaniaPlugin plugin, BlockDefinition block) {
+    private RunicAltarBehavior(BlockDefinition block) {
         super(block);
-        this.plugin = plugin;
     }
 
     @Override
@@ -59,7 +54,10 @@ public final class RunicAltarBehavior extends BukkitBlockBehavior implements Ent
         if (!(player.platformPlayer() instanceof org.bukkit.entity.Player bukkit)) {
             return InteractionResult.PASS;
         }
-        ItemStack held = bukkit.getInventory().getItemInMainHand();
+        var hand = context.getHand() == net.momirealms.craftengine.core.entity.player.InteractionHand.MAIN_HAND
+                ? org.bukkit.inventory.EquipmentSlot.HAND : org.bukkit.inventory.EquipmentSlot.OFF_HAND;
+        ItemStack held = bukkit.getInventory().getItem(hand);
+        boolean creative = bukkit.getGameMode() == org.bukkit.GameMode.CREATIVE;
 
         // 手持活石 → 魔力注满后放上去
         if (BotaniaItems.idOf(held).equals("botania:livingrock")) {
@@ -73,8 +71,8 @@ public final class RunicAltarBehavior extends BukkitBlockBehavior implements Ent
                             + "（等发射器/火花灌满再放活石）");
                 } else {
                     altar.installLivingrock();
-                    held.setAmount(held.getAmount() - 1);
-                    bukkit.getInventory().setItemInMainHand(held.getAmount() <= 0 ? null : held);
+                    if (!creative) held.setAmount(held.getAmount() - 1);
+                    bukkit.getInventory().setItem(hand, held.getAmount() <= 0 ? null : held);
                     Platform.send(bukkit, "<green>活石已放入祭坛 <gray>· 再用森林法杖右键点火");
                 }
             } else {
@@ -95,15 +93,15 @@ public final class RunicAltarBehavior extends BukkitBlockBehavior implements Ent
                 SparkNetwork.spawn(sparkWorld, sparkPos.x(), sparkPos.y(), sparkPos.z(),
                         "符文祭坛 " + sparkPos.x() + "," + sparkPos.y() + "," + sparkPos.z());
                 altar.installSpark();
-                held.setAmount(held.getAmount() - 1);
-                bukkit.getInventory().setItemInMainHand(held.getAmount() <= 0 ? null : held);
+                if (!creative) held.setAmount(held.getAmount() - 1);
+                bukkit.getInventory().setItem(hand, held.getAmount() <= 0 ? null : held);
                 Platform.send(bukkit, "<light_purple>火花已装在符文祭坛上");
             }
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
 
         // 森林法杖：潜行拆火花 / 普通点火
-        if (BotaniaItems.holdingWand(bukkit)) {
+        if (BotaniaItems.isAny(held, BotaniaItems.WAND)) {
             ignite(bukkit, altar);
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
@@ -115,35 +113,19 @@ public final class RunicAltarBehavior extends BukkitBlockBehavior implements Ent
                 report(bukkit, altar);
                 return InteractionResult.SUCCESS_AND_CANCEL;
             }
-            String popped = altar.popItem();
-            if (popped == null) {
+            ItemStack back = altar.popItem();
+            if (back == null) {
                 Platform.send(bukkit, "<gray>祭坛是空的");
                 return InteractionResult.SUCCESS_AND_CANCEL;
             }
-            ItemStack back = BotaniaItems.create(popped, 1);
-            if (back != null) {
-                var leftovers = bukkit.getInventory().addItem(back);
-                leftovers.values().forEach(left ->
-                        bukkit.getWorld().dropItemNaturally(bukkit.getLocation(), left));
-            }
-            Platform.send(bukkit, "<green>取回 " + BotaniaItems.displayNameForMessage(popped)
+            var leftovers = bukkit.getInventory().addItem(back);
+            leftovers.values().forEach(left -> bukkit.getWorld().dropItemNaturally(bukkit.getLocation(), left));
+            Platform.send(bukkit, "<green>取回 " + BotaniaItems.displayNameForMessage(BotaniaItems.idOf(back))
                     + " <gray>· 祭坛还剩 <white>" + altar.items().size() + " <gray>样");
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
-        // 投料
-        // 投料：只消耗 1 个。用 clone 操作，避免 CE 自定义物品栈被整体替换掉
-        ItemStack after = held.clone();
-        int before = after.getAmount();
-        if (before <= 0) {
-            return InteractionResult.PASS;
-        }
-        altar.addItem(heldId);
-        if (before <= 1) {
-            bukkit.getInventory().setItemInMainHand(null);
-        } else {
-            after.setAmount(before - 1);
-            bukkit.getInventory().setItemInMainHand(after);
-        }
+        if (!altar.addItem(held)) return InteractionResult.SUCCESS_AND_CANCEL;
+        if (!creative) bukkit.getInventory().setItem(hand, held.asQuantity(held.getAmount() - 1));
         Platform.send(bukkit, "<green>投入 " + BotaniaItems.displayNameForMessage(heldId)
                 + " <gray>· 祭坛现有 <white>" + altar.items().size() + " <gray>样");
         return InteractionResult.SUCCESS_AND_CANCEL;
@@ -170,24 +152,9 @@ public final class RunicAltarBehavior extends BukkitBlockBehavior implements Ent
             Platform.send(player, "<red>还没放活石 <gray>（魔力已满，手持活石右键祭坛放上去）");
             return;
         }
-        var item = BotaniaItems.create(recipe.output(), recipe.count());
-        if (item == null) {
-            Platform.send(player, "<red>产物物品不存在：" + recipe.output());
-            return;
-        }
-        var entity = altar.blockEntity();
-        var world = altar.world();
-        var pos = altar.position();
-        if (entity == null || world == null || pos == null) {
-            return;
-        }
-        var block = Platform.blockAt(world, pos);
-        if (block == null) {
-            return;
-        }
-        var location = block.getLocation().add(0.5, 1.0, 0.5);
-        var drop = block.getWorld().dropItem(location, item);
-        drop.setPickupDelay(10);
+        if (!altar.finish(player.getGameMode() == org.bukkit.GameMode.CREATIVE)) return;
+        var block = Platform.blockAt(altar.world(), altar.position());
+        var location = block.getLocation().add(.5, 1, .5);
         try {
             block.getWorld().spawnParticle(org.bukkit.Particle.ENCHANT, location, 40,
                     0.5, 0.5, 0.5, 0.4);
@@ -196,41 +163,14 @@ public final class RunicAltarBehavior extends BukkitBlockBehavior implements Ent
         } catch (Throwable ignored) {
             // 粒子/音效缺失不影响功能
         }
-        altar.clear();
         Platform.send(player, "<green>符文完成！ <gray>（"
                 + BotaniaItems.displayNameForMessage(recipe.output())
                 + " ×" + recipe.count() + "）");
     }
 
-    private ManaPoolController nearestPool(RunicAltarController altar, int radius) {
-        var world = altar.world();
-        var pos = altar.position();
-        if (world == null || pos == null) {
-            return null;
-        }
-        ManaPoolController best = null;
-        double bestDistance = Double.MAX_VALUE;
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dy = -3; dy <= 3; dy++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    var target = new BlockPos(pos.x() + dx, pos.y() + dy, pos.z() + dz);
-                    var entity = world.getBlockEntityAtIfLoaded(target);
-                    if (entity == null) {
-                        continue;
-                    }
-                    var pool = entity.controller.get(ManaPoolController.class, 0);
-                    if (pool == null || pool.mana() <= 0) {
-                        continue;
-                    }
-                    double distance = dx * dx + dy * dy + dz * dz;
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        best = pool;
-                    }
-                }
-            }
-        }
-        return best;
+    @Override
+    public InteractionResult useWithoutItem(UseOnContext context, ImmutableBlockState state) {
+        return useOnBlock(context, state);
     }
 
     private void report(org.bukkit.entity.Player player, RunicAltarController altar) {

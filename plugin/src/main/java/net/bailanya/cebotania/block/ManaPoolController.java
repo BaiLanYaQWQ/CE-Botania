@@ -1,6 +1,8 @@
 package net.bailanya.cebotania.block;
 
 import net.bailanya.cebotania.platform.PortableMana;
+import net.bailanya.cebotania.platform.BotaniaItems;
+import net.bailanya.cebotania.core.BotaniaRuntime;
 import net.bailanya.cebotania.platform.Platform;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import org.bukkit.Location;
@@ -19,6 +21,7 @@ public final class ManaPoolController extends ManaBlockController {
     public static final long CAPACITY = 1_000_000L;
 
     private static final String ROOT = "cebotania:mana_pool";
+    static final String INFUSED = "cebotania.infused";
     private static final long ITEM_TRANSFER_RATE = 1000L;
 
     private boolean outputting;
@@ -220,10 +223,13 @@ public final class ManaPoolController extends ManaBlockController {
         markChanged();
     }
 
+    String catalyst() {
+        var block = Platform.blockAt(world(), position()).getRelative(org.bukkit.block.BlockFace.DOWN);
+        var state = net.momirealms.craftengine.bukkit.api.CraftEngineBlocks.getCustomBlockState(block);
+        return state != null && !state.isEmpty() ? state.owner().value().id().asString() : block.getType().getKey().toString();
+    }
+
     private void tickManaItems() {
-        if (this.outputting ? mana() <= 0 : room() <= 0) {
-            return;
-        }
         var world = world();
         var bukkit = Platform.bukkit(world);
         var pos = position();
@@ -238,6 +244,7 @@ public final class ManaPoolController extends ManaBlockController {
         if (items.isEmpty()) {
             return;
         }
+        String catalyst = null;
         long rate = this.outputting ? ITEM_TRANSFER_RATE * (1 + ManaPoolModifiers.linkedBellows(world, pos))
                 : ITEM_TRANSFER_RATE;
         for (var entity : items) {
@@ -248,7 +255,14 @@ public final class ManaPoolController extends ManaBlockController {
             }
             var stack = item.getItemStack();
             long capacity = PortableMana.capacity(stack);
-            if (stack.getAmount() != 1 || capacity == 0) {
+            if (capacity == 0) {
+                if (mana() > 0 && !item.getScoreboardTags().contains(INFUSED)) {
+                    if (catalyst == null) catalyst = catalyst();
+                    infuseDrop(item, catalyst, bounds);
+                }
+                continue;
+            }
+            if (stack.getAmount() != 1) {
                 continue;
             }
             long stored = PortableMana.stored(stack);
@@ -265,6 +279,25 @@ public final class ManaPoolController extends ManaBlockController {
                 insert(moved);
             }
         }
+    }
+
+    private void infuseDrop(Item input, String catalyst, BoundingBox bounds) {
+        var original = input.getItemStack().clone();
+        var recipe = BotaniaRuntime.recipes().matchInfusion(BotaniaItems.idOf(original), catalyst);
+        if (recipe == null || mana() < recipe.mana()) return;
+        var result = BotaniaItems.create(recipe.output(), recipe.count());
+        if (result == null) return;
+        var world = input.getWorld();
+        var location = new Location(world, bounds.getCenterX(), bounds.getMinY() + 1.5, bounds.getCenterZ());
+        var output = world.dropItem(location, result, item -> item.addScoreboardTag(INFUSED));
+        if (!output.isValid()) return;
+        if (!input.isValid() || !input.getItemStack().equals(original) || mana() < recipe.mana()) {
+            output.remove();
+            return;
+        }
+        extract(recipe.mana());
+        if (original.getAmount() == 1) input.remove();
+        else input.setItemStack(original.asQuantity(original.getAmount() - 1));
     }
 
     // —— 火花（Spark）——

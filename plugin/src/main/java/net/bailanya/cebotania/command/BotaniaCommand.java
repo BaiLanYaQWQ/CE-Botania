@@ -133,13 +133,17 @@ public final class BotaniaCommand implements CommandExecutor, TabCompleter {
             return;
         }
         String id = args[1].contains(":") ? args[1] : "botania:" + args[1];
-        RecipeBook.Infusion infusion = this.plugin.recipes().matchInfusion(id);
-        if (infusion == null) {
-            sender.sendMessage("§7没有直接匹配的灌注配方（可以直接丢进魔力池试试）");
+        var recipes = this.plugin.recipes();
+        var options = recipes.infusions().stream().filter(r -> r.input().matches(id, recipes.tags())).toList();
+        if (options.isEmpty()) {
+            sender.sendMessage("§7该物品没有灌注配方");
             return;
         }
-        sender.sendMessage("§a" + id + " §7需要 §f" + infusion.mana() + " §7mana（输入 "
-                + infusion.input() + "）");
+        for (var recipe : options) {
+            String base = recipe.catalystBlock() == null ? "普通池底" : BotaniaItems.displayName(recipe.catalystBlock());
+            sender.sendMessage("§a" + base + " §7· " + id + " → " + recipe.output() + " ×" + recipe.count()
+                    + " §7· " + recipe.mana() + " 魔力");
+        }
     }
 
     static int parseInt(String raw, int fallback) {

@@ -122,8 +122,8 @@ final class MachineCommands {
         var altar = entity.controller.get(
                 RunicAltarController.class, 0);
         if (altar != null) {
-            altar.insert(amount);
-            sender.sendMessage("§a灌入 " + amount + "，祭坛现在 " + altar.mana());
+            long accepted = altar.insert(amount);
+            sender.sendMessage("§a灌入 " + accepted + "，祭坛现在 " + altar.mana());
             return;
         }
         sender.sendMessage("§7这里既不是池子也不是发射器/祭坛");
@@ -153,7 +153,10 @@ final class MachineCommands {
             sender.sendMessage("§7这里不是符文祭坛");
             return;
         }
-        altar.addItem(id);
+        if (!altar.addItem(net.bailanya.cebotania.platform.BotaniaItems.create(id))) {
+            sender.sendMessage("§7祭坛未接受该材料");
+            return;
+        }
         sender.sendMessage("§a已投入 " + id + "，现在 " + altar.items().size() + " 样");
     }
 

@@ -111,7 +111,7 @@ final class BreweryChecks {
         return new BlockPos(spot.getBlockX(), spot.getBlockY(), spot.getBlockZ());
     }
 
-    private static boolean click(BukkitServerPlayer player, Location site, ItemStack held) {
+    static boolean click(BukkitServerPlayer player, Location site, ItemStack held) {
         player.platformPlayer().getInventory().setItemInMainHand(held.clone());
         var hit = new BlockHitResult(new Vec3d(site.x()+.5, site.y()+.5, site.z()+.5), Direction.UP, pos(site), false);
         var ctx = new UseOnContext(BukkitAdaptor.adapt(site.getWorld()), player, InteractionHand.MAIN_HAND,

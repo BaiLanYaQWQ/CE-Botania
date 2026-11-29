@@ -163,34 +163,17 @@ final class RecipeBookLoader {
     }
 
     private void loadElven() {
-        try (var in = this.loader.getResourceAsStream("data/recipes/elven_trade.json")) {
-            if (in == null) {
-                return;
+        JsonElement root = read("recipes/elven_trade.json");
+        if (root == null) return;
+        for (var entry : root.getAsJsonArray()) {
+            var object = entry.getAsJsonObject();
+            var ingredients = new ArrayList<Ingredient>();
+            for (var slot : object.getAsJsonArray("ingredients")) {
+                ingredients.add(java.util.Objects.requireNonNull(Ingredient.parse(slot)));
             }
-            var reader = new InputStreamReader(in, StandardCharsets.UTF_8);
-            var array = JsonParser.parseReader(reader).getAsJsonArray();
-            for (var element : array) {
-                var object = element.getAsJsonObject();
-                var ingredients = object.getAsJsonArray("ingredients");
-                var output = object.getAsJsonObject("output");
-                if (ingredients == null || ingredients.isEmpty() || output == null) {
-                    continue;
-                }
-                var first = ingredients.get(0).getAsJsonObject();
-                String inputId = first.has("item") ? first.get("item").getAsString() : null;
-                String inputTag = first.has("tag") ? first.get("tag").getAsString() : null;
-                if (inputId == null && inputTag == null) {
-                    continue;
-                }
-                if (!output.has("item")) {
-                    continue;
-                }
-                String outId = output.get("item").getAsString();
-                int count = output.has("count") ? output.get("count").getAsInt() : 1;
-                this.elvens.add(new Elven(inputId, inputTag, outId, count));
-            }
-        } catch (Throwable ignored) {
-            // 数据缺失就跳过
+            var output = object.getAsJsonObject("output");
+            if (!ingredients.isEmpty()) elvens.add(new Elven(List.copyOf(ingredients), outputId(output),
+                    output.has("count") ? output.get("count").getAsInt() : 1));
         }
     }
 }

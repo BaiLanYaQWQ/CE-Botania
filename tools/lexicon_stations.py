@@ -96,9 +96,6 @@ def load_station_recipes(root: Path) -> dict[str, dict]:
             index[recipe_id] = dict(upstream, **recipe)
             index[recipe_id].setdefault("type", f"botania:{station}")
             index[recipe_id]["_server"] = True
-            if station == "elven_trade":
-                # RecipeBookLoader.loadElven reads only the first ingredient.
-                index[recipe_id]["ingredients"] = recipe["ingredients"][:1]
             if "catalyst_block" not in recipe:
                 index[recipe_id].pop("catalyst", None)
         for recipe_id, variants in alternatives.items():
