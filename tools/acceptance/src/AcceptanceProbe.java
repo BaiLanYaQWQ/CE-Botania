@@ -98,6 +98,8 @@ public final class AcceptanceProbe extends JavaPlugin {
             getLogger().info("CE_ACCEPT SPREADERS states=" + spreaders + " collision=upstream");
             StepChecks.run(world);
             PickaxeChecks.run(world);
+            ElementiumToolChecks.run(world);
+            getLogger().info("CE_ACCEPT ELEMENTIUM_TOOLS craft=axe,shovel,shears heads=enchanting_table,victim_profile,loot,offhand shovel=2x25x2,protection,drops shears=5ticks,12blocks,cancel,wool mana_per_wear=60,60,30 repair=120,120,60");
             getLogger().info("CE_ACCEPT FLOWER_SUPPLIES " + FlowerSupplyChecks.run(world));
             getLogger().info("CE_ACCEPT VITREOUS_PICK uses=125 speed=4.8 tier=wood silk=glass,panes stone=cobblestone final_use=true cancelled_drop=true mana_per_wear=160");
             BowChecks.run(world);

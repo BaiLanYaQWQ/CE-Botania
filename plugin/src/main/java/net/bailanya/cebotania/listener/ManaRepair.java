@@ -44,7 +44,7 @@ public final class ManaRepair implements Listener {
     /** 这件物品是不是能存魔力的魔钢装备。 */
     public static boolean isManasteel(ItemStack stack) {
         String id = BotaniaItems.idOf(stack);
-        if (BotaniaArmor.of(id) != null) return false;
+        if (BotaniaArmor.of(id) != null || ElementiumTools.wearCost(id) > 0) return false;
         return id.startsWith("botania:manasteel_") || id.startsWith("botania:elementium_")
                 || id.startsWith("botania:terrasteel_");
     }
@@ -62,8 +62,9 @@ public final class ManaRepair implements Listener {
     }
 
     public void setStored(ItemStack stack, long amount) {
-        boolean legacyArmor = BotaniaArmor.of(BotaniaItems.idOf(stack)) != null && stored(stack) > 0;
-        if (!isManasteel(stack) && !legacyArmor) {
+        String id = BotaniaItems.idOf(stack);
+        boolean legacyBalance = (BotaniaArmor.of(id) != null || ElementiumTools.wearCost(id) > 0) && stored(stack) > 0;
+        if (!isManasteel(stack) && !legacyBalance) {
             return;
         }
         ItemMeta meta = stack.getItemMeta();
@@ -71,10 +72,10 @@ public final class ManaRepair implements Listener {
             return;
         }
         long clamped = Math.max(0, Math.min(CAPACITY, amount));
-        if (legacyArmor) clamped = Math.min(clamped, stored(stack));
-        if (legacyArmor && clamped == 0) meta.getPersistentDataContainer().remove(this.key);
+        if (legacyBalance) clamped = Math.min(clamped, stored(stack));
+        if (legacyBalance && clamped == 0) meta.getPersistentDataContainer().remove(this.key);
         else meta.getPersistentDataContainer().set(this.key, PersistentDataType.LONG, clamped);
-        applyLore(meta, clamped, !legacyArmor || clamped > 0);
+        applyLore(meta, clamped, !legacyBalance || clamped > 0);
         stack.setItemMeta(meta);
     }
 
@@ -138,16 +139,22 @@ public final class ManaRepair implements Listener {
             case VitreousPickaxe.ID -> 160;
             case "botania:livingwood_bow" -> 40;
             case "botania:crystal_bow" -> CrystalBow.manaCost(stack);
-            default -> 0;
+            default -> ElementiumTools.wearCost(id);
         };
         if (event.getDamage() <= 0) return;
         // Paper applies Unbreaking before this event. Charge the surviving wear once.
         if (special != 0) {
             int cost = BotaniaArmor.toolCost(event.getPlayer(), special);
             int points = event.getDamage();
-            var funds = BaubleMana.find(event.getPlayer(), equipment, (long) cost * points);
-            int covered = (int) Math.min(points, funds.available() / cost);
-            if (covered > 0 && funds.spend((long) cost * covered)) event.setDamage(points - covered);
+            long prepaid = ElementiumTools.wearCost(id) > 0 ? stored(stack) : 0;
+            var funds = BaubleMana.find(event.getPlayer(), equipment, Math.max(0, (long) cost * points - prepaid));
+            int covered = (int) Math.min(points, (prepaid + funds.available()) / cost);
+            long total = (long) covered * cost;
+            long fromTool = Math.min(prepaid, total);
+            if (covered > 0 && funds.spend(total - fromTool)) {
+                if (fromTool > 0) setStored(stack, prepaid - fromTool);
+                event.setDamage(points - covered);
+            }
             return;
         }
         if (!armor && !isManasteel(stack)) return;

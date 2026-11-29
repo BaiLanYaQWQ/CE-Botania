@@ -145,6 +145,8 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         vialMerge.register();
         events.registerEvents(vialMerge, this);
         events.registerEvents(new net.bailanya.cebotania.listener.VitreousPickaxe(this), this);
+        events.registerEvents(new net.bailanya.cebotania.listener.ElementiumTools(), this);
+        events.registerEvents(new net.bailanya.cebotania.listener.ElementiumAxeEnchanting(), this);
         events.registerEvents(new net.bailanya.cebotania.listener.ElementiumMining(this, recipes.tags()), this);
         events.registerEvents(new net.bailanya.cebotania.armor.SkiesRod(equipment), this);
         events.registerEvents(new net.bailanya.cebotania.armor.AncientWills(), this);

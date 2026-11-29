@@ -383,6 +383,13 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
         lines.append(
             f"      item_name: '<!i><white><lang:{NAMESPACE}.item.{name}>'"
         )
+        if name == "elementium_axe":
+            lines.extend(["      components:", "        minecraft:weapon:",
+                          "          item_damage_per_attack: 1", "          disable_blocking_for_seconds: 5.0"])
+        if name == "elementium_shears":
+            lines.extend(["      components:", "        minecraft:consumable:",
+                          "          consume_seconds: 3600", "          animation: bow",
+                          "          sound: minecraft:intentionally_empty", "          has_consume_particles: false"])
         if name in ("blood_pendant", "incense_stick"):
             lines.extend(["      lore:", "        - '<!i><light_purple><lang:botaniamisc.notInfused>'"])
         if name in ("manasteel_pick", "elementium_pickaxe", "glass_pickaxe"):
@@ -453,11 +460,12 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
                 # 挖掘速度 6.2（铁 6.0）+ 钻石级挖掘等级，跟上游 ManasteelTier 一致
                 blocks, speed = digging
                 lines.append("      tool:")
-                default_speed = 1.0 if name in ("elementium_pickaxe", "glass_pickaxe") else speed
+                tiered = name in ("elementium_pickaxe", "glass_pickaxe", "elementium_axe", "elementium_shovel")
+                default_speed = 1.0 if tiered else speed
                 lines.append(f"        default_mining_speed: {default_speed}")
                 lines.append("        damage_per_block_break: 1")
                 lines.append("        rules:")
-                if name in ("elementium_pickaxe", "glass_pickaxe"):
+                if tiered:
                     tier = "wooden" if name == "glass_pickaxe" else "diamond"
                     lines.extend([f"          - blocks: '#minecraft:incorrect_for_{tier}_tool'",
                                   "            correct_for_drops: false"])
@@ -1050,6 +1058,8 @@ def armor_material(name: str):
 
 def tool_stats(name: str):
     """返回 (底层材质, 耐久上限, 附魔能力)。"""
+    if name == "elementium_shears":
+        return "shears", 238, 20
     if name == "glass_pickaxe":
         return "iron_pickaxe", 125, 10
     material = armor_material(name)

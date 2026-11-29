@@ -147,7 +147,8 @@ public final class PylonEnchant implements Listener {
         var random = ThreadLocalRandom.current();
         for (int attempt = 0; attempt < 8; attempt++) {
             Enchantment pick = pool[random.nextInt(pool.length)];
-            if (!pick.canEnchantItem(item)) {
+            if (!pick.canEnchantItem(item) && !(pick == Enchantment.LOOTING
+                    && net.bailanya.cebotania.platform.BotaniaItems.isAny(item, ElementiumTools.AXE))) {
                 continue;
             }
             int current = item.getEnchantmentLevel(pick);

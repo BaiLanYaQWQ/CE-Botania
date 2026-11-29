@@ -859,13 +859,19 @@ items:
       path: botania:item/elementium_axe
     data:
       item_name: '<!i><white><lang:botania.item.elementium_axe>'
+      components:
+        minecraft:weapon:
+          item_damage_per_attack: 1
+          disable_blocking_for_seconds: 5.0
       max_damage: 720
       enchantable:
         value: 20
       tool:
-        default_mining_speed: 6.2
+        default_mining_speed: 1.0
         damage_per_block_break: 1
         rules:
+          - blocks: '#minecraft:incorrect_for_diamond_tool'
+            correct_for_drops: false
           - blocks: '#minecraft:mineable/axe'
             speed: 6.2
             correct_for_drops: true
@@ -1060,7 +1066,13 @@ items:
       path: botania:item/elementium_shears
     data:
       item_name: '<!i><white><lang:botania.item.elementium_shears>'
-      max_damage: 720
+      components:
+        minecraft:consumable:
+          consume_seconds: 3600
+          animation: bow
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+      max_damage: 238
       enchantable:
         value: 20
     settings:
@@ -1077,9 +1089,11 @@ items:
       enchantable:
         value: 20
       tool:
-        default_mining_speed: 6.2
+        default_mining_speed: 1.0
         damage_per_block_break: 1
         rules:
+          - blocks: '#minecraft:incorrect_for_diamond_tool'
+            correct_for_drops: false
           - blocks: '#minecraft:mineable/shovel'
             speed: 6.2
             correct_for_drops: true

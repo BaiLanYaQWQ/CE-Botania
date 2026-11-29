@@ -4,6 +4,7 @@
 
 ## 1.0.7 · Unreleased
 
+- The Elementium Axe can roll Looting and collect heads according to the victim and Looting level. The Elementium Shovel excavates matching falling blocks up to 12 blocks above and below the target. Holding the Elementium Shears shears one nearby entity every five ticks. All three tools can use mana to prevent wear and repair inventory damage.
 - The Botanical Brewery can infuse Incense Sticks with 16 brews at ten times the base mana cost. Light a loaded Incense Plate with flint and steel, a fire charge or a burning projectile. It refreshes effects within 32 blocks on each axis. Waterlogging extinguishes a burning stick.
 - Combine vials and flasks of the same brew in a crafting grid. The first bottle fills in slot order. Donor bottles retain any excess doses or return their original empty vessel.
 

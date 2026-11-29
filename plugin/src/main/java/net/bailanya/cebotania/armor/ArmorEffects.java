@@ -5,6 +5,7 @@ import net.bailanya.cebotania.bauble.AuraRings;
 import net.bailanya.cebotania.bauble.BaubleEquipment;
 import net.bailanya.cebotania.bauble.BaubleMana;
 import net.bailanya.cebotania.platform.BotaniaItems;
+import net.bailanya.cebotania.listener.ElementiumTools;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -42,6 +43,7 @@ public final class ArmorEffects implements Listener, Runnable {
 
     public void tick(Player player) {
         if (player.isDead()) return;
+        ElementiumTools.tickShears(player);
         var inv = player.getInventory();
         int age = player.getTicksLived();
         for (int slot = 0; slot < inv.getSize(); slot++) {
@@ -59,6 +61,7 @@ public final class ArmorEffects implements Listener, Runnable {
             if (stack.getType().getMaxDurability() == 0) continue;
             if (age % 20 == 0 && stack.getType() == org.bukkit.Material.IRON_PICKAXE
                     && net.bailanya.cebotania.listener.TorchPickaxe.refresh(stack)) inv.setItem(slot, stack);
+            if (age % 20 == 0 && ElementiumTools.refresh(stack)) inv.setItem(slot, stack);
             if (age % 20 == 0 && stack.getType().getEquipmentSlot().isArmor()) {
                 var updated = ArmorUpgrade.refresh(stack);
                 if (updated != stack) {
@@ -72,6 +75,8 @@ public final class ArmorEffects implements Listener, Runnable {
             int repair = switch (id) {
                 case "botania:livingwood_bow", "botania:crystal_bow" -> BotaniaArmor.toolCost(player, 80);
                 case "botania:glass_pickaxe" -> BotaniaArmor.toolCost(player, 120);
+                case ElementiumTools.AXE, ElementiumTools.SHOVEL, ElementiumTools.SHEARS ->
+                        BotaniaArmor.toolCost(player, 2 * ElementiumTools.wearCost(id));
                 default -> BotaniaArmor.of(id) == null ? 0 : 2 * BotaniaArmor.manaPerDamage(id);
             };
             if (repair > 0 && BaubleMana.request(player, equipment, repair, true)) {
