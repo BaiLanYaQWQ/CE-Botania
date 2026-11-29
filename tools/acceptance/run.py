@@ -102,7 +102,7 @@ def main():
     subprocess.run([str(project / "gradlew"), *(["--offline"] if args.offline else []),
                     "build", "acceptanceProbe"], cwd=project, check=True)
     version, = re.findall(r'^version = "([^"]+)"$', (project / "build.gradle.kts").read_text(), re.M)
-    plugin = project / "build/libs" / f"CE-植物魔法-{version}.jar"
+    plugin = project / "build/libs" / f"CE-Botania-{version}.jar"
     output = project / "build/acceptance"
     run = Path(tempfile.mkdtemp(prefix="run-", dir=output))
     log = run / "server.log"

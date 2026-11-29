@@ -52,7 +52,7 @@ tasks.processResources {
 }
 
 tasks.jar {
-    archiveFileName.set("CE-植物魔法-${version}.jar")
+    archiveFileName.set("CE-Botania-${version}.jar")
 }
 
 // 测试服探针独立打包，使用与生产插件相同的编译依赖。

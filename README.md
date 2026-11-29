@@ -103,7 +103,7 @@
 (cd plugin && ./gradlew releaseZip)
 ```
 
-分发同一次构建的 `plugin/build/libs/CE-植物魔法-1.0.6.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.6.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
+分发同一次构建的 `plugin/build/libs/CE-Botania-1.0.6.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.6.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
 
 ## 部署
 

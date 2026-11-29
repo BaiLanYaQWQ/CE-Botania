@@ -112,7 +112,7 @@ From the repository root, run the Gradle wrapper and package the CraftEngine res
 (cd plugin && ./gradlew releaseZip)
 ```
 
-Distribute `plugin/build/libs/CE-植物魔法-1.0.6.jar` with the matching
+Distribute `plugin/build/libs/CE-Botania-1.0.6.jar` with the matching
 `plugin/build/libs/CE-Botania-pack.zip`. The local distribution archive at
 `dist/ce-botania-latest/CE-Botania-1.0.6.zip` contains deployment instructions, the plugin JAR
 and the pack ZIP. The alpha packs under `dist/` are historical releases.
