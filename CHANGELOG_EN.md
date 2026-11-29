@@ -8,6 +8,8 @@
 - Landing restores the jump allowance. Changing amulets in midair preserves the number used. After an air jump, wearing Cirrus or Nimbus on landing multiplies the fall buffer of any of the three travel sashes by 2 or 3 respectively.
 - Added the Snowflake Pendant to the necklace slot. It freezes exposed water sources, leaves snow on suitable ground and lets the wearer walk across powder snow. Sneaking pauses ice and snow formation. Frosted ice melts naturally.
 - Empty bauble slots now use the Lexica’s belt, ring and necklace silhouettes. Occupied slots show the equipped items.
+- The Vitreous Pickaxe has 125 durability, 4.8 mining speed, wood-tier harvesting and glass-specific Silk Touch drops. It supports torch placement and mana repair.
+- The Livingwood and Crystal Bows now draw, shoot and display their pull stages. The Crystal Bow reaches full draw in 10 ticks, materializes ordinary arrows and supports spectral and tipped ammunition. Players’ old paper bows upgrade in their inventory.
 
 ## 1.0.5 · November 29, 2026
 

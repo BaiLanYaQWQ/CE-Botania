@@ -120,6 +120,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(
                 new net.bailanya.cebotania.lexicon.LexiconListener(this.lexicon), this);
         var equipment = new BaubleEquipment();
+        var crystalBow = new net.bailanya.cebotania.listener.CrystalBow(equipment);
         this.manaRepair = new net.bailanya.cebotania.listener.ManaRepair(this, equipment);
         Bukkit.getPluginManager().registerEvents(this.manaRepair, this);
 
@@ -132,6 +133,8 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         var events = Bukkit.getPluginManager();
         this.armorEffects = new net.bailanya.cebotania.armor.ArmorEffects(this, equipment, aura);
         events.registerEvents(armorEffects, this);
+        events.registerEvents(crystalBow, this);
+        events.registerEvents(new net.bailanya.cebotania.listener.VitreousPickaxe(this), this);
         events.registerEvents(new net.bailanya.cebotania.listener.ElementiumMining(this, recipes.tags()), this);
         events.registerEvents(new net.bailanya.cebotania.armor.SkiesRod(equipment), this);
         events.registerEvents(new net.bailanya.cebotania.armor.AncientWills(), this);

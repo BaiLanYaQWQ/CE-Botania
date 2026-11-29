@@ -134,9 +134,23 @@ public final class ManaRepair implements Listener {
         ItemStack stack = event.getItem();
         String id = BotaniaItems.idOf(stack);
         boolean armor = BotaniaArmor.of(id) != null;
-        if ((!armor && !isManasteel(stack)) || event.getDamage() <= 0) {
+        int special = switch (id) {
+            case VitreousPickaxe.ID -> 160;
+            case "botania:livingwood_bow" -> 40;
+            case "botania:crystal_bow" -> CrystalBow.manaCost(stack);
+            default -> 0;
+        };
+        if (event.getDamage() <= 0) return;
+        // Paper applies Unbreaking before this event. Charge the surviving wear once.
+        if (special != 0) {
+            int cost = BotaniaArmor.toolCost(event.getPlayer(), special);
+            int points = event.getDamage();
+            var funds = BaubleMana.find(event.getPlayer(), equipment, (long) cost * points);
+            int covered = (int) Math.min(points, funds.available() / cost);
+            if (covered > 0 && funds.spend((long) cost * covered)) event.setDamage(points - covered);
             return;
         }
+        if (!armor && !isManasteel(stack)) return;
         int cost = BotaniaArmor.toolCost(event.getPlayer(), armor ? BotaniaArmor.manaPerDamage(id) : (int) MANA_PER_DAMAGE);
         long stored = stored(stack);
         var funds = BaubleMana.find(event.getPlayer(), equipment, (long) cost * event.getDamage() - stored);

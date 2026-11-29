@@ -98,6 +98,9 @@ public final class AcceptanceProbe extends JavaPlugin {
             getLogger().info("CE_ACCEPT SPREADERS states=" + spreaders + " collision=upstream");
             StepChecks.run(world);
             PickaxeChecks.run(world);
+            getLogger().info("CE_ACCEPT VITREOUS_PICK uses=125 speed=4.8 tier=wood silk=glass,panes stone=cobblestone final_use=true cancelled_drop=true mana_per_wear=160");
+            BowChecks.run(world);
+            getLogger().info("CE_ACCEPT BOWS charge=20,10 durability=500 crystal=200,infinity=100 normal_arrow=retained special_ammo=preferred,consumed empty,insufficient,cancelled,legacy,twig_repair=ok");
             getLogger().info("CE_ACCEPT PICKAXES durability=720 speed=6.2,1 harvest=diamond migration=true torches=order,cooldown,offhand,wall,creative,cancel drops=normal,sneaking,silk,ore,last_use");
             getLogger().info("CE_ACCEPT STEPS variants=51+51 states=4386 slabs=bottom,top,double,drops=2"
                     + " stairs=4directions,2halves,4corners waterlogged=true");
@@ -122,6 +125,7 @@ public final class AcceptanceProbe extends JavaPlugin {
         Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
             try {
                 PotChecks.checkGeneratedModels(pots);
+                getLogger().info("CE_ACCEPT BOW_MODELS livingwood=3 crystal=5 conditions,thresholds,textures=verified");
                 getLogger().info("CE_ACCEPT POTTED_PLANTS count=" + pots.size()
                         + " collision=vanilla visual_models=verified vanilla_interactions=2");
                 Bukkit.getScheduler().runTask(this, () -> MovementRingChecks.run(this, world, failure -> {

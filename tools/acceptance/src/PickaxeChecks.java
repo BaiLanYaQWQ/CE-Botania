@@ -62,6 +62,45 @@ final class PickaxeChecks {
             check(TorchPickaxe.refresh(old) && !TorchPickaxe.refresh(old) && old.getData(DataComponentTypes.MAX_DAMAGE) == 720
                     && old.getData(DataComponentTypes.DAMAGE) == 97 && old.containsEnchantment(Enchantment.SILK_TOUCH)
                     && old.getData(DataComponentTypes.TOOL).equals(elementium.getData(DataComponentTypes.TOOL)), "legacy pick migration");
+            var glass = pick("glass_pickaxe");
+            check(glass.getData(DataComponentTypes.MAX_DAMAGE) == 125 && glass.getData(DataComponentTypes.ENCHANTABLE).value() == 10
+                    && support.getDestroySpeed(glass, false) == 1f && glass.isRepairableBy(new ItemStack(Material.GLASS))
+                    && !glass.isRepairableBy(new ItemStack(Material.IRON_INGOT)), "vitreous attributes/repair");
+            support.setType(Material.IRON_ORE);
+            check(support.getDestroySpeed(glass, false) == 4.8f && !support.isPreferredTool(glass), "wooden harvest tier");
+            inv.setItemInMainHand(glass);
+            for (Material type : List.of(Material.GLASS, Material.RED_STAINED_GLASS, Material.BLUE_STAINED_GLASS_PANE, Material.TINTED_GLASS))
+                check(drops(p, support, type).equals(List.of(type)), "glass-specific silk touch " + type);
+            check(drops(p, support, Material.STONE).equals(List.of(Material.COBBLESTONE))
+                    && !inv.getItemInMainHand().containsEnchantment(Enchantment.SILK_TOUCH), "silk leaked to stone");
+            var cancelDrop = new Listener() {};
+            Bukkit.getPluginManager().registerEvent(org.bukkit.event.block.BlockDropItemEvent.class, cancelDrop, EventPriority.HIGH,
+                    (l, e) -> ((org.bukkit.event.block.BlockDropItemEvent)e).setCancelled(true),
+                    Bukkit.getPluginManager().getPlugin("CeBotaniaAcceptance"));
+            try {
+                check(drops(p, support, Material.GLASS).isEmpty(), "cancelled glass drops");
+            } finally {
+                HandlerList.unregisterAll(cancelDrop);
+            }
+            var lastGlass = glass.clone();
+            lastGlass.setData(DataComponentTypes.DAMAGE, 124);
+            inv.setItemInMainHand(lastGlass);
+            check(drops(p, support, Material.GLASS_PANE).equals(List.of(Material.GLASS_PANE)) && inv.getItemInMainHand().isEmpty(),
+                    "glass on last use");
+            var worn = glass.clone();
+            worn.resetData(DataComponentTypes.MAX_DAMAGE);
+            worn.resetData(DataComponentTypes.ENCHANTABLE);
+            worn.resetData(DataComponentTypes.TOOL);
+            worn.setData(DataComponentTypes.DAMAGE, 179);
+            check(TorchPickaxe.refresh(worn) && worn.getData(DataComponentTypes.DAMAGE) == 124, "old worn glass pick");
+            var tablet = BotaniaItems.create("botania:mana_tablet");
+            net.bailanya.cebotania.platform.ManaTablet.setStored(tablet, 160);
+            inv.setItem(10, tablet);
+            inv.setItemInMainHand(glass);
+            check(drops(p, support, Material.GLASS).equals(List.of(Material.GLASS))
+                    && net.bailanya.cebotania.platform.ManaTablet.stored(inv.getItem(10)) == 0
+                    && inv.getItemInMainHand().getDataOrDefault(DataComponentTypes.DAMAGE, 0) == 0, "160 mana per use");
+            inv.clear();
             support.setType(Material.STONE);
             var mana = pick("manasteel_pick");
             inv.setItemInMainHand(mana);

@@ -548,13 +548,40 @@ items:
       item_name: '<!i><white><lang:botania.item.crafting_halo>'
       max_stack_size: 1
   botania:crystal_bow:
-    material: paper
+    material: bow
     model:
-      type: minecraft:model
-      path: botania:item/crystal_bow
+      type: minecraft:condition
+      property: minecraft:using_item
+      on_false:
+        type: minecraft:model
+        path: botania:item/crystal_bow
+      on_true:
+        type: minecraft:range_dispatch
+        property: minecraft:use_duration
+        fallback:
+          type: minecraft:model
+          path: botania:item/crystal_bow_pulling_1
+        entries:
+          - threshold: 3.5
+            model:
+              type: minecraft:model
+              path: botania:item/crystal_bow_pulling_2
+          - threshold: 6.5
+            model:
+              type: minecraft:model
+              path: botania:item/crystal_bow_pulling_3
+          - threshold: 8
+            model:
+              type: minecraft:model
+              path: botania:item/crystal_bow_pulling_4
+          - threshold: 9
+            model:
+              type: minecraft:model
+              path: botania:item/crystal_bow_pulling_5
     data:
       item_name: '<!i><white><lang:botania.item.crystal_bow>'
       max_stack_size: 1
+      max_damage: 500
     settings:
       tags:
         - botania:mana_using_items
@@ -1088,6 +1115,36 @@ items:
       path: botania:item/glass_pickaxe
     data:
       item_name: '<!i><white><lang:botania.item.glass_pickaxe>'
+      use_cooldown:
+        seconds: 0.25
+        cooldown_group: botania:glass_pickaxe
+      repairable:
+        items: minecraft:glass
+      attribute_modifiers:
+        - type: minecraft:attack_damage
+          id: minecraft:base_attack_damage
+          amount: 1
+          operation: add_value
+          slot: mainhand
+        - type: minecraft:attack_speed
+          id: minecraft:base_attack_speed
+          amount: -1
+          operation: add_value
+          slot: mainhand
+      max_damage: 125
+      enchantable:
+        value: 10
+      tool:
+        default_mining_speed: 1.0
+        damage_per_block_break: 1
+        rules:
+          - blocks: '#minecraft:incorrect_for_wooden_tool'
+            correct_for_drops: false
+          - blocks: '#minecraft:mineable/pickaxe'
+            speed: 4.8
+            correct_for_drops: true
+    behavior:
+      type: botania:torch_pickaxe
     settings:
       tags:
         - botania:mana_using_items
@@ -1606,13 +1663,32 @@ items:
     data:
       item_name: '<!i><white><lang:botania.item.living_root>'
   botania:livingwood_bow:
-    material: paper
+    material: bow
     model:
-      type: minecraft:model
-      path: botania:item/livingwood_bow
+      type: minecraft:condition
+      property: minecraft:using_item
+      on_false:
+        type: minecraft:model
+        path: botania:item/livingwood_bow
+      on_true:
+        type: minecraft:range_dispatch
+        property: minecraft:use_duration
+        fallback:
+          type: minecraft:model
+          path: botania:item/livingwood_bow_pulling_1
+        entries:
+          - threshold: 13
+            model:
+              type: minecraft:model
+              path: botania:item/livingwood_bow_pulling_2
+          - threshold: 18
+            model:
+              type: minecraft:model
+              path: botania:item/livingwood_bow_pulling_3
     data:
       item_name: '<!i><white><lang:botania.item.livingwood_bow>'
       max_stack_size: 1
+      max_damage: 500
     settings:
       tags:
         - botania:mana_using_items
@@ -1647,6 +1723,12 @@ items:
       path: botania:item/livingwood_twig
     data:
       item_name: '<!i><white><lang:botania.item.livingwood_twig>'
+    settings:
+      anvil_repair_item:
+        - target:
+            - botania:livingwood_bow
+            - botania:crystal_bow
+          percent: 0.25
   botania:loki_ring:
     material: paper
     model:

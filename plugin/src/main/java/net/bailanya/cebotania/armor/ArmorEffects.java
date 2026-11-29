@@ -47,7 +47,15 @@ public final class ArmorEffects implements Listener, Runnable {
         for (int slot = 0; slot < inv.getSize(); slot++) {
             var stack = inv.getItem(slot);
             if (stack == null) continue;
-            if (stack.getType() == org.bukkit.Material.PAPER) SkiesRod.tick(player, stack, slot);
+            if (stack.getType() == org.bukkit.Material.PAPER) {
+                SkiesRod.tick(player, stack, slot);
+                if (age % 20 == 0 && BotaniaItems.isAny(stack, "botania:livingwood_bow", "botania:crystal_bow")) {
+                    var updated = stack.withType(org.bukkit.Material.BOW);
+                    updated.copyDataFrom(BotaniaItems.create(BotaniaItems.idOf(stack)), type -> type == DataComponentTypes.MAX_DAMAGE);
+                    inv.setItem(slot, updated);
+                    stack = updated;
+                }
+            }
             if (stack.getType().getMaxDurability() == 0) continue;
             if (age % 20 == 0 && stack.getType() == org.bukkit.Material.IRON_PICKAXE
                     && net.bailanya.cebotania.listener.TorchPickaxe.refresh(stack)) inv.setItem(slot, stack);
@@ -61,8 +69,12 @@ public final class ArmorEffects implements Listener, Runnable {
             int damage = stack.getDataOrDefault(DataComponentTypes.DAMAGE, 0);
             if (damage == 0) continue;
             String id = BotaniaItems.idOf(stack);
-            if (BotaniaArmor.of(id) != null && BaubleMana.request(player, equipment,
-                    2 * BotaniaArmor.manaPerDamage(id), true)) {
+            int repair = switch (id) {
+                case "botania:livingwood_bow", "botania:crystal_bow" -> BotaniaArmor.toolCost(player, 80);
+                case "botania:glass_pickaxe" -> BotaniaArmor.toolCost(player, 120);
+                default -> BotaniaArmor.of(id) == null ? 0 : 2 * BotaniaArmor.manaPerDamage(id);
+            };
+            if (repair > 0 && BaubleMana.request(player, equipment, repair, true)) {
                 stack.setData(DataComponentTypes.DAMAGE, damage - 1);
                 inv.setItem(slot, stack);
             }

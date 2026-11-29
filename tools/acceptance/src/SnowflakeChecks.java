@@ -199,7 +199,7 @@ final class SnowflakeChecks {
     }
 
     // Collect the same block updates that a vanilla client would receive.
-    private static Object connect(Player player) throws ReflectiveOperationException {
+    static Object connect(Player player) throws ReflectiveOperationException {
         var handle = player.getClass().getMethod("getHandle").invoke(player);
         var listener = handle.getClass().getField("connection").get(handle);
         var connection = listener.getClass().getField("connection").get(listener);
@@ -210,7 +210,7 @@ final class SnowflakeChecks {
         return channel;
     }
 
-    private static void disconnect(Player player) throws ReflectiveOperationException {
+    static void disconnect(Player player) throws ReflectiveOperationException {
         var handle = player.getClass().getMethod("getHandle").invoke(player);
         var level = player.getWorld().getClass().getMethod("getHandle").invoke(player.getWorld());
         var reason = Class.forName("net.minecraft.world.entity.Entity$RemovalReason");

@@ -87,6 +87,12 @@ Mystical flower --break--> petal --+--> petal apothecary (fill with water)
 
 The Elementium Pickaxe now has 720 durability, 20 enchantability and diamond-tier harvesting. Its base mining speed is 6.2 on pickaxe blocks and 1 on other blocks. Existing picks keep their wear, enchantments and custom names. Right-clicking a block with a Manasteel or Elementium Pickaxe tries torches in inventory order. A block held in the offhand takes precedence over a main-hand pickaxe. Successful placement has a five-tick cooldown. The Elementium Pickaxe filters the resulting drops. Cobblestone, gravel and sand are always discarded. Sneaking keeps semi-disposable drops such as granite, tuff and Silk Touch stone. Ores and their valuable drops are retained.
 
+**1.0.6 development build.** The Vitreous Pickaxe has 125 durability, 4.8 mining speed on pickaxe blocks and wood-tier harvesting. It collects glass blocks and panes intact and can place torches on right-click. It can spend 160 mana per point of wear or repair one point per inventory tick for 120 mana.
+
+### Livingwood and Crystal Bows (1.0.6 development build)
+
+Both bows have 500 durability. The Livingwood Bow uses regular ammunition, draws fully in 20 ticks and can spend 40 mana to prevent a point of wear. The Crystal Bow draws fully in 10 ticks. Starting a draw in survival requires 200 mana, or 100 with Infinity. An empty quiver produces an ordinary arrow. Equipped ordinary arrows are retained. Neither kind can be picked up in survival. Selected spectral and tipped arrows are consumed and retain their effects. Both bows repair one point of wear per inventory tick for 80 mana.
+
 ## Build and distribution
 
 Use JDK 25, Leaves 26.3 or a compatible Paper 26.3 server, and CraftEngine 26.9.2.

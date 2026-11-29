@@ -297,6 +297,22 @@ def mana_ring_model(name: str) -> list[str]:
     return lines + ["      fallback:", "        type: minecraft:model", f"        path: {base}"]
 
 
+BOW_DRAW = {"livingwood_bow": (13, 18), "crystal_bow": (3.5, 6.5, 8, 9)}
+
+
+def bow_model(name: str) -> list[str]:
+    base = f"botania:item/{name}"
+    lines = ["      type: minecraft:condition", "      property: minecraft:using_item",
+             "      on_false:", "        type: minecraft:model", f"        path: {base}",
+             "      on_true:", "        type: minecraft:range_dispatch", "        property: minecraft:use_duration",
+             "        fallback:", "          type: minecraft:model", f"          path: {base}_pulling_1",
+             "        entries:"]
+    for stage, threshold in enumerate(BOW_DRAW[name], 2):
+        lines.extend([f"          - threshold: {threshold}", "            model:",
+                      "              type: minecraft:model", f"              path: {base}_pulling_{stage}"])
+    return lines
+
+
 def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]) -> tuple[str, dict, dict]:
     lines: list[str] = [
         "# 纯物品（tools/gen_content.py 生成，勿手改）。",
@@ -330,6 +346,8 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
                           "      cases:", f"        - when: {context}", "          model:",
                           "            type: minecraft:model", f"            path: botania:item/extracted/{material}_{model}",
                           "      fallback:", "        type: minecraft:model", f"        path: botania:item/{name}"])
+        elif name in BOW_DRAW:
+            lines.extend(bow_model(name))
         elif name in ("mana_ring", "mana_ring_greater"):
             lines.extend(mana_ring_model(name))
         elif name in ("lexicon", "lexicon_elven"):
@@ -349,7 +367,7 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
         lines.append(
             f"      item_name: '<!i><white><lang:{NAMESPACE}.item.{name}>'"
         )
-        if name in ("manasteel_pick", "elementium_pickaxe"):
+        if name in ("manasteel_pick", "elementium_pickaxe", "glass_pickaxe"):
             lines.extend(["      use_cooldown:", "        seconds: 0.25", f"        cooldown_group: botania:{name}"])
         if unstackable(name):
             lines.append("      max_stack_size: 1")
@@ -374,6 +392,13 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
                 lines.append("          - blocks: '#minecraft:mineable/axe'")
                 lines.append("            speed: 9.0")
                 lines.append("            correct_for_drops: true")
+        if name in BOW_DRAW:
+            lines.append("      max_damage: 500")
+        if name == "glass_pickaxe":
+            lines.extend(["      repairable:", "        items: minecraft:glass", "      attribute_modifiers:"])
+            for attr, value in (("attack_damage", 1), ("attack_speed", -1)):
+                lines.extend([f"        - type: minecraft:{attr}", f"          id: minecraft:base_{attr}",
+                              f"          amount: {value}", "          operation: add_value", "          slot: mainhand"])
         stats = tool_stats(name)
         if stats is not None:
             # 耐久与附魔能力按上游表
@@ -410,25 +435,30 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
                 # 挖掘速度 6.2（铁 6.0）+ 钻石级挖掘等级，跟上游 ManasteelTier 一致
                 blocks, speed = digging
                 lines.append("      tool:")
-                default_speed = 1.0 if name == "elementium_pickaxe" else speed
+                default_speed = 1.0 if name in ("elementium_pickaxe", "glass_pickaxe") else speed
                 lines.append(f"        default_mining_speed: {default_speed}")
                 lines.append("        damage_per_block_break: 1")
                 lines.append("        rules:")
-                if name == "elementium_pickaxe":
-                    lines.extend(["          - blocks: '#minecraft:incorrect_for_diamond_tool'",
+                if name in ("elementium_pickaxe", "glass_pickaxe"):
+                    tier = "wooden" if name == "glass_pickaxe" else "diamond"
+                    lines.extend([f"          - blocks: '#minecraft:incorrect_for_{tier}_tool'",
                                   "            correct_for_drops: false"])
                 lines.append("          - blocks: '" + blocks + "'")
                 lines.append(f"            speed: {speed}")
                 lines.append("            correct_for_drops: true")
-        if name in ("manasteel_pick", "elementium_pickaxe"):
+        if name in ("manasteel_pick", "elementium_pickaxe", "glass_pickaxe"):
             lines.extend(["    behavior:", "      type: botania:torch_pickaxe"])
         owned = tags.get(f"{NAMESPACE}:{name}")
         repair_set = ARMOR_REPAIR.get(name)
-        if owned or repair_set:
+        if owned or repair_set or name == "livingwood_twig":
             lines.append("    settings:")
             if repair_set:
                 lines.extend(["      anvil_repair_item:", "        - target:"])
                 lines.extend(f"            - botania:{repair_set}_{part}" for part in ARMOR_DURA_BASE)
+                lines.append("          percent: 0.25")
+            if name == "livingwood_twig":
+                lines.extend(["      anvil_repair_item:", "        - target:"])
+                lines.extend(f"            - botania:{bow}" for bow in BOW_DRAW)
                 lines.append("          percent: 0.25")
             if owned:
                 lines.append("      tags:")
@@ -979,6 +1009,8 @@ def armor_material(name: str):
 
 def tool_stats(name: str):
     """返回 (底层材质, 耐久上限, 附魔能力)。"""
+    if name == "glass_pickaxe":
+        return "iron_pickaxe", 125, 10
     material = armor_material(name)
     if material is None:
         return None
@@ -1011,6 +1043,8 @@ ARMOR_SLOT = {
 
 
 def tool_digging(name: str):
+    if name == "glass_pickaxe":
+        return "#minecraft:mineable/pickaxe", 4.8
     for suffix, value in DIGGING.items():
         if name.endswith(suffix):
             return value
@@ -1018,6 +1052,8 @@ def tool_digging(name: str):
 
 
 def base_material(name: str) -> str:
+    if name in BOW_DRAW:
+        return "bow"
     # These vanilla item tags control piglin neutrality and powder-snow collision.
     if name == "manaweave_boots":
         return "leather_boots"

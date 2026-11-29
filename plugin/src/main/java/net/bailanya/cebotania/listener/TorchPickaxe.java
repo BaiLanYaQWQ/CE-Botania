@@ -107,14 +107,20 @@ public final class TorchPickaxe extends ItemBehavior {
     public static boolean refresh(ItemStack stack) {
         boolean cooldown = !stack.isDataOverridden(DataComponentTypes.USE_COOLDOWN);
         String id = BotaniaItems.idOf(stack);
+        boolean glass = VitreousPickaxe.ID.equals(id);
         boolean elementium = ELEMENTIUM.equals(id);
-        if (!elementium && !("botania:manasteel_pick".equals(id) && cooldown)) return false;
+        if (!glass && !elementium && !("botania:manasteel_pick".equals(id) && cooldown)) return false;
         if (!cooldown && stack.isDataOverridden(DataComponentTypes.MAX_DAMAGE)
                 && stack.isDataOverridden(DataComponentTypes.TOOL) && stack.isDataOverridden(DataComponentTypes.ENCHANTABLE)) return false;
         var canonical = BotaniaItems.create(id);
         stack.copyDataFrom(canonical, type -> !stack.isDataOverridden(type) && (type == DataComponentTypes.USE_COOLDOWN
-                || elementium && (type == DataComponentTypes.MAX_DAMAGE || type == DataComponentTypes.TOOL
-                || type == DataComponentTypes.ENCHANTABLE)));
+                || (elementium || glass) && (type == DataComponentTypes.MAX_DAMAGE || type == DataComponentTypes.TOOL
+                || type == DataComponentTypes.ENCHANTABLE)
+                || glass && (type == DataComponentTypes.ATTRIBUTE_MODIFIERS || type == DataComponentTypes.REPAIRABLE)));
+        if (glass) {
+            int max = stack.getData(DataComponentTypes.MAX_DAMAGE);
+            if (stack.getDataOrDefault(DataComponentTypes.DAMAGE, 0) >= max) stack.setData(DataComponentTypes.DAMAGE, max - 1);
+        }
         return true;
     }
 }
