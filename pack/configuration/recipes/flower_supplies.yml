@@ -1,0 +1,28 @@
+# Fabric/Forge recipes which are absent from Botania's common datagen.
+recipes:
+  botania:fertilizer_dye:
+    type: shapeless
+    category: misc
+    ingredients:
+      A: minecraft:bone_meal
+      B: '#minecraft:dyes'
+      C: '#minecraft:dyes'
+      D: '#minecraft:dyes'
+      E: '#minecraft:dyes'
+    result:
+      id: botania:fertilizer
+      count: 1
+  botania:glass_pickaxe:
+    type: shaped
+    category: equipment
+    pattern:
+      - 'GIG'
+      - ' T '
+      - ' T '
+    ingredients:
+      G: minecraft:glass
+      I: '#botania:manasteel_ingots'
+      T: botania:livingwood_twig
+    result:
+      id: botania:glass_pickaxe
+      count: 1

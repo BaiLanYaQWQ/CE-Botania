@@ -4,6 +4,9 @@
 
 ## 1.0.6 · Unreleased
 
+- Craft Floral Fertilizer from bone meal and any four dyes. Use it on the ground to grow Mystical Flowers or Shimmering Mushrooms. Only mushrooms grow in ultrawarm dimensions.
+- The Flower Pouch collects all 16 colors of regular and tall Mystical Flowers, with one stack per color and height. Use the pouch to open it or sneak-use a chest to unload it. The Vitreous Pickaxe can now be crafted from two glass blocks, a Manasteel Ingot and two Livingwood Twigs.
+
 - The Botanical Brewery makes 20 brews in multi-use vials and flasks. The necklace slot accepts the Tainted Blood Pendant with 15 infusions and brew-specific mana upkeep.
 - The Cirrus and Nimbus Amulets grant one and two extra jumps respectively in the necklace slot. Each air jump resets fall distance and adds 0.3 exhaustion, even with no mana available.
 - Landing restores the jump allowance. Changing amulets in midair preserves the number used. After an air jump, wearing Cirrus or Nimbus on landing multiplies the fall buffer of any of the three travel sashes by 2 or 3 respectively.

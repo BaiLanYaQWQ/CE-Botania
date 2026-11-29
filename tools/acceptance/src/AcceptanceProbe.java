@@ -98,6 +98,7 @@ public final class AcceptanceProbe extends JavaPlugin {
             getLogger().info("CE_ACCEPT SPREADERS states=" + spreaders + " collision=upstream");
             StepChecks.run(world);
             PickaxeChecks.run(world);
+            getLogger().info("CE_ACCEPT FLOWER_SUPPLIES " + FlowerSupplyChecks.run(world));
             getLogger().info("CE_ACCEPT VITREOUS_PICK uses=125 speed=4.8 tier=wood silk=glass,panes stone=cobblestone final_use=true cancelled_drop=true mana_per_wear=160");
             BowChecks.run(world);
             BreweryChecks.run(world);

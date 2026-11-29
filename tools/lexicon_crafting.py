@@ -33,6 +33,7 @@ TAG_EXAMPLES = {
     "#c:wooden_chests": "minecraft:chest",
     "#c:quartz_blocks": "minecraft:quartz_block",
     "#c:dyes": "minecraft:red_dye",
+    "#minecraft:dyes": "minecraft:red_dye",
     "#c:glass_blocks": "minecraft:glass",
 }
 TAG_NAMES = {
@@ -54,6 +55,7 @@ TAG_NAMES = {
     "#c:wooden_chests": "任意木箱",
     "#c:quartz_blocks": "任意石英块",
     "#c:dyes": "任意染料",
+    "#minecraft:dyes": "任意染料",
     "#c:glass_blocks": "任意玻璃方块",
 }
 

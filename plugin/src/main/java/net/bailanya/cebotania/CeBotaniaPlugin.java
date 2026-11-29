@@ -136,6 +136,8 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         this.armorEffects = new net.bailanya.cebotania.armor.ArmorEffects(this, equipment, aura);
         events.registerEvents(armorEffects, this);
         events.registerEvents(crystalBow, this);
+        events.registerEvents(new net.bailanya.cebotania.flower.FloralFertilizer(), this);
+        events.registerEvents(new net.bailanya.cebotania.flower.FlowerPouch(), this);
         events.registerEvents(new net.bailanya.cebotania.brew.BrewEffects(), this);
         events.registerEvents(new net.bailanya.cebotania.listener.VitreousPickaxe(this), this);
         events.registerEvents(new net.bailanya.cebotania.listener.ElementiumMining(this, recipes.tags()), this);

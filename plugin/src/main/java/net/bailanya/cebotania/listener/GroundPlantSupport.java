@@ -1,9 +1,9 @@
 package net.bailanya.cebotania.listener;
 
+import net.bailanya.cebotania.block.GroundPlantBehavior;
 import net.bailanya.cebotania.platform.BotaniaItems;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.event.EventHandler;
@@ -15,8 +15,6 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.EnumSet;
-import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -28,15 +26,6 @@ import java.util.concurrent.ThreadLocalRandom;
  * 站不住就抹掉方块并按规则掉东西。</p>
  */
 public final class GroundPlantSupport implements Listener {
-
-    /** 能当花床的方块（和 GroundPlantBehavior 保持一致）。 */
-    private static final Set<Material> SOIL = EnumSet.of(
-            Material.GRASS_BLOCK, Material.DIRT, Material.COARSE_DIRT,
-            Material.ROOTED_DIRT, Material.PODZOL, Material.MYCELIUM,
-            Material.MOSS_BLOCK, Material.MUD, Material.FARMLAND,
-            Material.DIRT_PATH, Material.MUDDY_MANGROVE_ROOTS,
-            Material.SOUL_SOIL, Material.CLAY
-    );
 
     private final JavaPlugin plugin;
 
@@ -77,15 +66,12 @@ public final class GroundPlantSupport implements Listener {
             return;
         }
         Block below = flower.getRelative(BlockFace.DOWN);
-        if (SOIL.contains(below.getType())) {
-            return;
-        }
         ImmutableBlockState state = CraftEngineBlocks.getCustomBlockState(flower);
         if (state == null || state.isEmpty()) {
             return;
         }
         String id = state.owner().value().id().asString();
-        if (!id.contains(":")) {
+        if (GroundPlantBehavior.supports(below.getType(), id.endsWith("_mushroom")) || !id.contains(":")) {
             return;
         }
         var location = flower.getLocation().add(0.5, 0.2, 0.5);

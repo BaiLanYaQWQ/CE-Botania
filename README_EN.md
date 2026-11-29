@@ -83,11 +83,17 @@ Mystical flower --break--> petal --+--> petal apothecary (fill with water)
 > **Note**: only **mystical flowers / shiny flowers / double flowers / mushrooms** drop petals.
 > Vanilla flowers do **not** drop Botania petals.
 
+## Floral Fertilizer and the Flower Pouch (1.0.6 development build)
+
+Craft one Floral Fertilizer from one bone meal and four dyes of any colors. Use it on grass to grow Mystical Flowers or on either type of nylium to grow Shimmering Mushrooms. Mycelium and podzol can grow either. In ultrawarm dimensions only mushrooms grow.
+
+Craft a Flower Pouch from five wool blocks and one Mystical Petal. Carry the pouch in your inventory or offhand to collect one stack of each of the 16 colors of both regular and tall Mystical Flowers. Selecting the pouch in your main hand pauses automatic collection into that pouch. Use it to open the color slots, shift-click to move flowers, or sneak-use a chest to transfer as many flowers as it can hold.
+
 ## Using the pickaxes
 
 The Elementium Pickaxe now has 720 durability, 20 enchantability and diamond-tier harvesting. Its base mining speed is 6.2 on pickaxe blocks and 1 on other blocks. Existing picks keep their wear, enchantments and custom names. Right-clicking a block with a Manasteel or Elementium Pickaxe tries torches in inventory order. A block held in the offhand takes precedence over a main-hand pickaxe. Successful placement has a five-tick cooldown. The Elementium Pickaxe filters the resulting drops. Cobblestone, gravel and sand are always discarded. Sneaking keeps semi-disposable drops such as granite, tuff and Silk Touch stone. Ores and their valuable drops are retained.
 
-**1.0.6 development build.** The Vitreous Pickaxe has 125 durability, 4.8 mining speed on pickaxe blocks and wood-tier harvesting. It collects glass blocks and panes intact and can place torches on right-click. It can spend 160 mana per point of wear or repair one point per inventory tick for 120 mana.
+**1.0.6 development build.** Craft the Vitreous Pickaxe from two glass blocks, a Manasteel Ingot and two Livingwood Twigs. It has 125 durability, 4.8 mining speed on pickaxe blocks and wood-tier harvesting. It collects glass blocks and panes intact and can place torches on right-click. It can spend 160 mana per point of wear or repair one point per inventory tick for 120 mana.
 
 ### Livingwood and Crystal Bows (1.0.6 development build)
 

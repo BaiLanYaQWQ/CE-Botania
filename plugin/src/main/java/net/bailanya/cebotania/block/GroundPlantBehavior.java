@@ -39,8 +39,15 @@ public class GroundPlantBehavior extends BukkitBlockBehavior {
             Material.SOUL_SOIL, Material.CLAY
     );
 
+    private final boolean mushroom;
+
     public GroundPlantBehavior(BlockDefinition block) {
         super(block);
+        mushroom = block.id().value().endsWith("_mushroom");
+    }
+
+    public static boolean supports(Material material, boolean mushroom) {
+        return SOIL.contains(material) || mushroom && org.bukkit.Tag.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT.isTagged(material);
     }
 
     @Override
@@ -48,6 +55,6 @@ public class GroundPlantBehavior extends BukkitBlockBehavior {
         // 区块生成时这里是 WorldGenRegion；直接通过当前视图读取土壤。
         Object below = BlockPosProxy.INSTANCE.offset(args[2], 0, -1, 0);
         Object soil = BlockGetterProxy.INSTANCE.getBlockState(args[1], below);
-        return SOIL.contains(BlockStateUtils.fromBlockData(soil).getMaterial());
+        return supports(BlockStateUtils.fromBlockData(soil).getMaterial(), mushroom);
     }
 }
