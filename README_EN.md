@@ -1,10 +1,10 @@
 # <img src="assets/readme/icon.png" width="32" height="32" alt=""> CeBotania — Recreating Botania on CraftEngine
 
-> **1.0.8 · Official release · November 30, 2026**
+> **1.0.7 · Official release · November 30, 2026**
 >
-> This release adds in-game screenshots and the Elven Lexica icon to both READMEs. The download includes the plugin JAR and matching CraftEngine pack.
+> This release adds the Gaia Guardian, three relic rings, flight with a HUD, seed planting and incense. It also fixes model refresh when placing or breaking the three pylons. The download includes the plugin JAR and matching CraftEngine pack.
 
-[Download 1.0.8](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.8) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
+[Download 1.0.7](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.7) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
 
 [中文](README.md) | English
 
@@ -45,6 +45,12 @@ From left to right, Mana, Redstone, Elven and Gaia Spreaders.
 ![Mana Pool, Runic Altar and Petal Apothecary](assets/readme/mana-devices.png)
 
 From left to right, Mana Pool, Runic Altar and Petal Apothecary.
+
+## Pylons
+
+![Model preview of the Mana, Natura and Gaia Pylons](assets/readme/pylon-models.png)
+
+From left to right, Mana, Natura and Gaia Pylons.
 
 ## A note on AI involvement
 
@@ -146,9 +152,9 @@ From the repository root, run the Gradle wrapper and package the CraftEngine res
 (cd plugin && ./gradlew releaseZip)
 ```
 
-Distribute `plugin/build/libs/CE-Botania-1.0.8.jar` with the matching
+Distribute `plugin/build/libs/CE-Botania-1.0.7.jar` with the matching
 `plugin/build/libs/CE-Botania-pack.zip`. The local distribution archive at
-`dist/ce-botania-latest/CE-Botania-1.0.8.zip` contains deployment instructions, the plugin JAR
+`dist/ce-botania-latest/CE-Botania-1.0.7.zip` contains deployment instructions, the plugin JAR
 and the pack ZIP. The alpha packs under `dist/` are historical releases.
 
 ## Installation

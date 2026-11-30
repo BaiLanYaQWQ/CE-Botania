@@ -1,10 +1,10 @@
 # <img src="assets/readme/icon.png" width="32" height="32" alt=""> CeBotania —— 用 CraftEngine 还原植物魔法
 
-> **1.0.8 正式版 · 2026 年 11 月 30 日**
+> **1.0.7 正式版 · 2026 年 11 月 30 日**
 >
-> 本版更新中英文 README 的游戏截图和精灵版辞典图标。下载包内含插件 JAR 和配套 CraftEngine 包。
+> 本版加入盖亚守护者、三枚遗物戒指、带 HUD 的飞行饰品、草种播种和熏香，修复三种水晶放置与挖除时的模型刷新。下载包内含插件 JAR 和配套 CraftEngine 包。
 
-[下载 1.0.8 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.8) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
+[下载 1.0.7 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.7) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
 
 中文 | [English](README_EN.md)
 
@@ -45,6 +45,12 @@
 ![魔力池、符文祭坛和花药台](assets/readme/mana-devices.png)
 
 从左到右依次为魔力池、符文祭坛和花药台。
+
+## 三种水晶
+
+![魔法水晶、自然水晶和盖亚水晶的模型预览](assets/readme/pylon-models.png)
+
+从左到右依次为魔法水晶、自然水晶和盖亚水晶。
 
 ## 关于 AI 参与制作
 
@@ -137,7 +143,7 @@
 (cd plugin && ./gradlew releaseZip)
 ```
 
-分发同一次构建的 `plugin/build/libs/CE-Botania-1.0.8.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.8.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
+分发同一次构建的 `plugin/build/libs/CE-Botania-1.0.7.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.7.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
 
 ## 部署
 

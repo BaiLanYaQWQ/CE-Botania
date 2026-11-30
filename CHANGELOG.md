@@ -2,12 +2,6 @@
 
 [English](CHANGELOG_EN.md)
 
-## 1.0.8 正式版 · 2026-11-30
-
-[下载发行包](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.8)
-
-- 中英文 README 加入辞典、四套盔甲、八槽饰品栏、精灵门、四种魔力发射器及基础装置的实拍截图，标题改用精灵版植物魔法辞典贴图。
-
 ## 1.0.7 正式版 · 2026-11-30
 
 [下载发行包](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.7) · [11 月 30 日更新](docs/更新日志-2026-11-30.md)
