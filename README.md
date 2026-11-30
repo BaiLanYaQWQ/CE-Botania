@@ -1,16 +1,50 @@
-# CeBotania —— 用 CraftEngine 还原植物魔法
+# <img src="assets/readme/icon.png" width="32" height="32" alt=""> CeBotania —— 用 CraftEngine 还原植物魔法
 
-> **1.0.7 正式版 · 2026 年 11 月 30 日**
+> **1.0.8 正式版 · 2026 年 11 月 30 日**
 >
-> 本版加入盖亚守护者、三枚遗物戒指、带 HUD 的飞行饰品、草种播种和熏香，修复三种水晶放置与挖除时的模型刷新。下载包内含插件 JAR 和配套 CraftEngine 包。
+> 本版更新中英文 README 的游戏截图和精灵版辞典图标。下载包内含插件 JAR 和配套 CraftEngine 包。
 
-[下载 1.0.7 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.7) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
+[下载 1.0.8 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.8) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
 
 中文 | [English](README_EN.md)
 
 往期日志 · [2026-11-30](docs/更新日志-2026-11-30.md) · [2026-11-29](docs/更新日志-2026-11-29.md) · [2026-11-28](docs/更新日志-2026-11-28.md) · [2026-11-11](docs/更新日志-2026-11-11.md) · [2026-11-10](docs/更新日志-2026-11-10.md) · [2026-11-09](docs/更新日志-2026-11-09.md)
 
 ---
+
+## 植物魔法辞典
+
+| 总目录 · 第 1 页 | 总目录 · 第 2 页 |
+| --- | --- |
+| <img src="assets/readme/lexica-contents.png" width="280" alt="辞典目录第一页，包含基础知识、魔力和各类植物"> | <img src="assets/readme/lexica-contents-2.png" width="280" alt="辞典目录第二页，包含饰品、精灵学和配方索引"> |
+
+| 花药台图鉴 | 花药台合成配方 |
+| --- | --- |
+| <img src="assets/readme/lexica-apothecary.png" width="280" alt="辞典中的花药台三维图示"> | <img src="assets/readme/lexica-recipe.png" width="280" alt="辞典中的花药台合成配方，由六块圆石和一片神秘花瓣合成"> |
+
+## 四套盔甲
+
+![四套盔甲的游戏内穿戴外观](assets/readme/armor-sets.png)
+
+从左到右依次为魔钢、源质钢、魔源和泰拉钢。
+
+## 饰品栏截图
+
+<img src="assets/readme/bauble-slots.png" width="460" alt="饰品栏显示八个空槽及各自的槽位图标">
+
+## 精灵门
+
+![开启的精灵门，两侧各有一座自然水晶和一个魔力池](assets/readme/alfheim-portal.png)
+
+## 魔力发射器与装置
+
+![普通、红石、精灵和盖亚魔力发射器](assets/readme/mana-spreaders.png)
+
+四种发射器从左到右依次为普通、红石、精灵和盖亚。
+
+![魔力池、符文祭坛和花药台](assets/readme/mana-devices.png)
+
+从左到右依次为魔力池、符文祭坛和花药台。
 
 ## 关于 AI 参与制作
 
@@ -103,7 +137,7 @@
 (cd plugin && ./gradlew releaseZip)
 ```
 
-分发同一次构建的 `plugin/build/libs/CE-Botania-1.0.7.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.7.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
+分发同一次构建的 `plugin/build/libs/CE-Botania-1.0.8.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.8.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
 
 ## 部署
 

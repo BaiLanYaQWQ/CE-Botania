@@ -2,6 +2,12 @@
 
 [中文](CHANGELOG.md)
 
+## 1.0.8 · November 30, 2026
+
+[Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.8)
+
+- Added in-game screenshots of the Lexica, four armor sets, eight bauble slots, the Alfheim Portal, four Mana Spreaders and other devices to both READMEs. The headings use the Elven Lexica item sprite.
+
 ## 1.0.7 · November 30, 2026
 
 [Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.7) · [November 30 updates](docs/CHANGELOG-2026-11-30-EN.md)

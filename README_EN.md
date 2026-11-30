@@ -1,16 +1,50 @@
-# CeBotania — Recreating Botania on CraftEngine
+# <img src="assets/readme/icon.png" width="32" height="32" alt=""> CeBotania — Recreating Botania on CraftEngine
 
-> **1.0.7 · Official release · November 30, 2026**
+> **1.0.8 · Official release · November 30, 2026**
 >
-> This release adds the Gaia Guardian, three relic rings, flight with a HUD, seed planting and incense. It also fixes model refresh when placing or breaking the three pylons. The download includes the plugin JAR and matching CraftEngine pack.
+> This release adds in-game screenshots and the Elven Lexica icon to both READMEs. The download includes the plugin JAR and matching CraftEngine pack.
 
-[Download 1.0.7](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.7) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
+[Download 1.0.8](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.8) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
 
 [中文](README.md) | English
 
 Previous updates · [2026-11-30](docs/CHANGELOG-2026-11-30-EN.md) · [2026-11-29](docs/CHANGELOG-2026-11-29-EN.md) · [2026-11-28](docs/CHANGELOG-2026-11-28-EN.md) · [2026-11-11](docs/CHANGELOG-2026-11-11-EN.md) · [2026-11-10](docs/CHANGELOG-2026-11-10-EN.md) · [2026-11-09](docs/CHANGELOG-2026-11-09-EN.md)
 
 ---
+
+## Lexica Botania
+
+| Contents · Page 1 | Contents · Page 2 |
+| --- | --- |
+| <img src="assets/readme/lexica-contents.png" width="280" alt="Chinese Lexica contents showing basics, mana and flowers"> | <img src="assets/readme/lexica-contents-2.png" width="280" alt="Chinese Lexica contents showing baubles, Alfheim and the recipe index"> |
+
+| Petal Apothecary illustration | Petal Apothecary crafting recipe |
+| --- | --- |
+| <img src="assets/readme/lexica-apothecary.png" width="280" alt="Petal Apothecary model in the Chinese Lexica"> | <img src="assets/readme/lexica-recipe.png" width="280" alt="Petal Apothecary recipe using six cobblestone and one Mystical Petal"> |
+
+## Armor Sets
+
+![Four equipped armor sets in-game](assets/readme/armor-sets.png)
+
+From left to right, Manasteel, Elementium, Manaweave and Terrasteel.
+
+## Bauble Slots
+
+<img src="assets/readme/bauble-slots.png" width="460" alt="The bauble menu showing all eight empty slots and their icons">
+
+## Alfheim Portal
+
+![An active Alfheim Portal flanked by two Natura Pylons and two Mana Pools](assets/readme/alfheim-portal.png)
+
+## Mana Spreaders and Devices
+
+![Mana, Redstone, Elven and Gaia Spreaders](assets/readme/mana-spreaders.png)
+
+From left to right, Mana, Redstone, Elven and Gaia Spreaders.
+
+![Mana Pool, Runic Altar and Petal Apothecary](assets/readme/mana-devices.png)
+
+From left to right, Mana Pool, Runic Altar and Petal Apothecary.
 
 ## A note on AI involvement
 
@@ -112,9 +146,9 @@ From the repository root, run the Gradle wrapper and package the CraftEngine res
 (cd plugin && ./gradlew releaseZip)
 ```
 
-Distribute `plugin/build/libs/CE-Botania-1.0.7.jar` with the matching
+Distribute `plugin/build/libs/CE-Botania-1.0.8.jar` with the matching
 `plugin/build/libs/CE-Botania-pack.zip`. The local distribution archive at
-`dist/ce-botania-latest/CE-Botania-1.0.7.zip` contains deployment instructions, the plugin JAR
+`dist/ce-botania-latest/CE-Botania-1.0.8.zip` contains deployment instructions, the plugin JAR
 and the pack ZIP. The alpha packs under `dist/` are historical releases.
 
 ## Installation
