@@ -71,7 +71,9 @@ public final class GroundPlantSupport implements Listener {
             return;
         }
         String id = state.owner().value().id().asString();
-        if (GroundPlantBehavior.supports(below.getType(), id.endsWith("_mushroom")) || !id.contains(":")) {
+        var behavior = state.behavior();
+        if (behavior == null || behavior.getFirst(GroundPlantBehavior.class) == null
+                || GroundPlantBehavior.supports(below.getBlockData(), id.endsWith("_mushroom"))) {
             return;
         }
         var location = flower.getLocation().add(0.5, 0.2, 0.5);

@@ -75,7 +75,15 @@ final class BreweryChecks {
             check(click(ce, site, new ItemStack(Material.NETHER_WART)), "last hand input");
             check(brewery.capacity() == 4000 && brewery.withdraw() == null, "lock recipe");
             spreader.insert(500);
+            var wall = site.clone().add(0, 0, 1).getBlock();
+            wall.setType(Material.STONE, false);
             spreader.serverTick();
+            check(brewery.mana() == 0 && spreader.mana() == 500, "obstructed burst used mana");
+            wall.setType(Material.AIR, false);
+            spreader.serverTick();
+            check(brewery.mana() == 0 && spreader.mana() == 340, "burst credited before hitting brewery");
+            var bursts = net.bailanya.cebotania.core.BotaniaRuntime.tickBus().bursts();
+            for (int i = 0; i < 20; i++) bursts.tick(List.of());
             check(brewery.mana() > 0 && brewery.mana() + spreader.mana() == 500, "spreader transfer");
             var vial = finish(site, brewery, 4000);
             drink(player, vial, "vial", 4, 32);

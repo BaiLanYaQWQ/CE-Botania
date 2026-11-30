@@ -139,6 +139,7 @@ public final class ManaRepair implements Listener {
             case VitreousPickaxe.ID -> 160;
             case "botania:livingwood_bow" -> 40;
             case "botania:crystal_bow" -> CrystalBow.manaCost(stack);
+            case TerraShatterer.ID, "botania:terra_axe" -> 100;
             default -> ElementiumTools.wearCost(id);
         };
         if (event.getDamage() <= 0) return;

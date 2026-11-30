@@ -1,0 +1,15 @@
+Bauble slot textures
+
+Curios Forge 5.4.2+1.20.1
+head.png, body.png, charm.png, belt.png, necklace.png and ring.png
+Originals: assets/curios/textures/slot/empty_*_slot.png
+Source: https://github.com/TheIllusiveC4/Curios/tree/1.20.x/src/main/resources/assets/curios/textures/slot
+Copyright (C) 2018-2020 C4
+Licensed under the GNU LGPL version 3 or later. See LGPL-3.0.txt and GPL-3.0.txt.
+
+Trinkets 3.7.0
+face.png
+Original: assets/trinkets/textures/gui/slots/face.png
+Adaptation: the solid #8b8b8b slot background is transparent.
+Source: https://github.com/emilyploszaj/trinkets
+See Trinkets-MIT.txt.

@@ -31,7 +31,7 @@ import static acceptance.BeltPendantChecks.menu;
 final class SnowflakeChecks {
     static void checkSlotModels(Path root) throws Exception {
         var assets = root.resolve("assets/botania");
-        for (String slot : List.of("ring", "belt", "necklace")) {
+        for (String slot : List.of("ring", "belt", "necklace", "head", "face", "body", "charm")) {
             String path = "gui/baubles/" + slot;
             var item = JsonParser.parseString(Files.readString(assets.resolve("items/" + path + ".json"))).getAsJsonObject();
             var model = JsonParser.parseString(Files.readString(assets.resolve("models/" + path + ".json"))).getAsJsonObject();
@@ -132,7 +132,7 @@ final class SnowflakeChecks {
             effects.tick(player);
             disconnect(player);
             check(ice.getType() == Material.FROSTED_ICE, "removal erased temporary ice");
-            plugin.getLogger().info("CE_ACCEPT snowflake source_radius=9/10 flowing/covered=water sneak=off cold_snow=1 warm/air=0 powder=wearer_only icons=4");
+            plugin.getLogger().info("CE_ACCEPT snowflake source_radius=9/10 flowing/covered=water sneak=off cold_snow=1 warm/air=0 powder=wearer_only icons=8");
             new BukkitRunnable() {
                 int ticks;
                 final LinkedHashSet<Integer> ages = new LinkedHashSet<>();
@@ -157,10 +157,12 @@ final class SnowflakeChecks {
     private static void emptySlots(Player p) {
         Bukkit.dispatchCommand(p, "baubles");
         var top = p.getOpenInventory().getTopInventory();
-        var icons = List.of("belt", "ring", "ring", "necklace");
-        for (int i = 0; i < icons.size(); i++)
-            check(("botania:gui/baubles/" + icons.get(i)).equals(String.valueOf(top.getItem(1 + i * 2)
+        var icons = List.of("head", "belt", "face", "ring", "body", "ring", "charm", "necklace");
+        for (int i = 0; i < icons.size(); i++) {
+            String icon = icons.get(i);
+            check(("botania:gui/baubles/" + icon).equals(String.valueOf(top.getItem(i)
                     .getItemMeta().getItemModel())), "menu slot " + i);
+        }
         p.closeInventory();
     }
 

@@ -2,6 +2,7 @@ package net.bailanya.cebotania.bauble;
 
 import net.bailanya.cebotania.platform.BotaniaItems;
 import net.bailanya.cebotania.platform.Platform;
+import net.bailanya.cebotania.relic.RelicDice;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -108,6 +109,18 @@ public final class BaubleMenu implements CommandExecutor, Listener {
                 }
             } else if (isEmptyCursorClick(event) && !isEmpty(event.getCurrentItem())) {
                 String id = BotaniaItems.idOf(event.getCurrentItem());
+                if (RelicDice.isRing(id)) {
+                    event.setCancelled(true);
+                    var item = event.getCurrentItem();
+                    if (RelicDice.owner(item) != null && !RelicDice.isOwnedBy(item, player)) {
+                        player.sendMessage(Platform.mm("<red>这枚遗物戒指已绑定给其他玩家。"));
+                        return;
+                    }
+                    if (equipment.ownedRingSlot(player, id) >= 0) {
+                        player.sendMessage(Platform.mm("<red>同种遗物戒指只能佩戴一枚。"));
+                        return;
+                    }
+                }
                 for (var slot : BaubleSlot.ALL) {
                     if (!slot.accepts(id)) continue;
                     event.setCancelled(true);

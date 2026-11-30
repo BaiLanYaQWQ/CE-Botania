@@ -61,8 +61,53 @@ def texture_size(texture: str) -> tuple[int, int]:
     return 64, 64
 
 
+def extract_pylon(source: str, texture: str) -> dict:
+    # PylonBlockEntityRenderer translates up 24 pixels and flips model Y and Z.
+    # Preserve the zero-time pose, including children using the default (0, 0) UV.
+    pattern = BOX_RE.pattern.replace(r'\.texOffs\((?P<u>\d+),\s*(?P<v>\d+)\)',
+                                     r'(?:\.texOffs\((?P<u>\d+),\s*(?P<v>\d+)\))?')
+    elements = []
+    sides = ("north", "east", "south", "west")
+    for m in re.finditer(pattern, source, re.S):
+        x, y, z, w, h, d, ox, oy, oz = (_num(m[k]) for k in ("x","y","z","w","h","d","ox","oy","oz"))
+        u, v = int(m["u"] or 0), int(m["v"] or 0)
+        turn = 0
+        if m["pose"] == "offsetAndRotation":
+            pitch, yaw, roll = (p.strip() for p in m["extra"].lstrip(",").split(","))
+            if _num(pitch) or _num(roll):
+                raise ValueError(f"Unexpected pylon rotation: {m['extra']}")
+            turn = {"Mth.PI": 2, "Mth.PI / 2": 1, "-Mth.PI / 2": -1,
+                    "Mth.HALF_PI": 1, "-Mth.HALF_PI": -1}[yaw]
+
+        def position(px, py, pz):
+            for _ in range(turn % 4):
+                px, pz = pz, -px
+            return [8 + ox + px, 24 - oy - py, 8 - oz - pz]
+
+        corners = list(zip(position(x, y, z), position(x+w, y+h, z+d)))
+        # After the renderer flips Z, entity NORTH faces block SOUTH.
+        rects = {"south": (u+d,v+d,u+d+w,v+d+h), "north": (u+2*d+w,v+d,u+2*d+2*w,v+d+h),
+                 "west": (u,v+d,u+d,v+d+h), "east": (u+d+w,v+d,u+2*d+w,v+d+h),
+                 "up": (u+d,v,u+d+w,v+d), "down": (u+d+w,v+d,u+d+2*w,v)}
+        faces = {}
+        for side, rect in rects.items():
+            face = {"texture": "#all", "uv": [n/4 for n in rect]}  # 64x64 layer
+            if side in sides:
+                side = sides[(sides.index(side) + turn) % 4]
+            elif turn:
+                face["rotation"] = (turn * (90 if side == "up" else -90)) % 360
+            faces[side] = face
+        elements.append({"name": m["child"], "from": list(map(min, corners)),
+                         "to": list(map(max, corners)), "faces": faces})
+    if not elements or len(elements) != source.count(".addBox("):
+        raise ValueError(f"Incomplete pylon geometry for {texture}")
+    return {"textures": {"particle": texture, "all": texture}, "elements": elements}
+
+
 def extract(java: Path, texture: str) -> dict | None:
     text = java.read_text(encoding="utf-8")
+    if java.name.endswith("PylonModel.java"):
+        return extract_pylon(text, texture)
     tex_w, tex_h = texture_size(texture)
     # 26.1+ 的模型 UV 是 0~16 的归一化空间，像素坐标要除以 (尺寸/16)
     uv_scale_x = 16.0 / tex_w
@@ -142,6 +187,11 @@ def main() -> int:
             continue
         (OUT / f"{name}.json").write_text(
             json.dumps(model, ensure_ascii=False, indent=2), encoding="utf-8")
+        if java.name.endswith("PylonModel.java"):
+            for part, prefix in (("ring", "plate"), ("crystal", "shard")):
+                pieces = [e for e in model["elements"] if e["name"].startswith(prefix)]
+                (OUT / f"{name}_{part}.json").write_text(
+                    json.dumps({**model, "elements": pieces}, indent=2), encoding="utf-8")
         print(f"  {name}: {len(model['elements'])} 个立方体")
     return 0
 

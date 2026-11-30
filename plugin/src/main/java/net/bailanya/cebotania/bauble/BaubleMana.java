@@ -1,6 +1,7 @@
 package net.bailanya.cebotania.bauble;
 
 import net.bailanya.cebotania.block.ManaPoolController;
+import net.bailanya.cebotania.listener.TerraShatterer;
 import net.bailanya.cebotania.platform.ManaMirror;
 import net.bailanya.cebotania.platform.PortableMana;
 import org.bukkit.entity.Player;
@@ -91,7 +92,7 @@ public final class BaubleMana {
                     pool.mana() >= taken ? () -> pool.extract(taken) : null));
             return balance;
         }
-        long mana = PortableMana.stored(item);
+        long mana = TerraShatterer.isShatterer(item) ? 0 : PortableMana.stored(item);
         if (mana > 0) {
             sources.add(new ManaSource(mana, taken -> {
                 ItemStack updated = item.clone();

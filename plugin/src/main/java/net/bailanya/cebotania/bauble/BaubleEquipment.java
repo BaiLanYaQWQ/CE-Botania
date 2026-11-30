@@ -4,6 +4,9 @@ import net.bailanya.cebotania.platform.BotaniaItems;
 import net.bailanya.cebotania.brew.BrewItems;
 import net.bailanya.cebotania.core.BotaniaRuntime;
 import net.bailanya.cebotania.recipe.Brew;
+import net.bailanya.cebotania.relic.LokiRing;
+import net.bailanya.cebotania.relic.OdinRing;
+import net.bailanya.cebotania.relic.RelicDice;
 import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -45,6 +48,11 @@ public final class BaubleEquipment implements Listener {
     public static final String NIMBUS_AMULET = "botania:super_cloud_pendant";
 
     private final SnowflakePendant snowflake = new SnowflakePendant(this);
+    private final LokiRing loki = new LokiRing(this);
+
+    public LokiRing loki() {
+        return loki;
+    }
 
     public SnowflakePendant snowflake() {
         return snowflake;
@@ -88,6 +96,15 @@ public final class BaubleEquipment implements Listener {
             if (stack.getAmount() != 1 || !position.accepts(id)) {
                 throw new IllegalArgumentException("饰品与目标槽位或数量不匹配");
             }
+            if (RelicDice.isRing(id)) {
+                if (RelicDice.owner(stack) == null) {
+                    stack = stack.clone();
+                    RelicDice.bindIfUnowned(stack, player);
+                }
+                if (!RelicDice.isOwnedBy(stack, player)) {
+                    throw new IllegalArgumentException("遗物绑定给其他玩家");
+                }
+            }
             encoded = stack.serializeAsBytes();
         }
 
@@ -100,6 +117,8 @@ public final class BaubleEquipment implements Listener {
             rings = data.getAdapterContext().newPersistentDataContainer();
         }
         String oldId = rings.get(position.idKey, PersistentDataType.STRING);
+        if (RelicDice.isRing(id)) rings.set(position.ownerKey, PersistentDataType.STRING, RelicDice.owner(stack));
+        else rings.remove(position.ownerKey);
         if (encoded == null) {
             rings.remove(position.itemKey);
             rings.remove(position.idKey);
@@ -111,6 +130,9 @@ public final class BaubleEquipment implements Listener {
             Brew brew = BrewItems.PENDANT.equals(id) ? BrewItems.brew(stack) : null;
             if (brew == null) rings.remove(NECKLACE_BREW);
             else rings.set(NECKLACE_BREW, PersistentDataType.STRING, brew.id());
+        }
+        if (position == BaubleSlot.HEAD) {
+            FlugelTiara.onEquip(rings, FlugelTiara.ID.equals(id) ? stack : null);
         }
         if (position == BaubleSlot.BELT) {
             PlanestriderStride.onEquip(rings, PLANESTRIDER_BELT.equals(id) ? stack : null);
@@ -126,7 +148,11 @@ public final class BaubleEquipment implements Listener {
             MiningWaterRings.equipmentChanged(player, this);
         }
         switch (position) {
-            case FIRST_RING, SECOND_RING -> ReachRing.apply(player, slot, REACH_RING.equals(id));
+            case FIRST_RING, SECOND_RING -> {
+                ReachRing.apply(player, slot, REACH_RING.equals(id));
+                if (RelicDice.ODIN.equals(id) || RelicDice.ODIN.equals(oldId)) OdinRing.refresh(player, this);
+                if (RelicDice.LOKI.equals(oldId) && !RelicDice.LOKI.equals(id)) loki.clearSelection(player);
+            }
             case BELT -> {
                 BeltAndPendantEffects.refreshBelt(player, id, this);
                 cloudAmulets.equipmentChanged(player);
@@ -157,6 +183,18 @@ public final class BaubleEquipment implements Listener {
         return rings == null ? null : rings.get(BaubleSlot.ALL[slot].idKey, PersistentDataType.STRING);
     }
 
+    public int ownedRingSlot(Player player, String id) {
+        var rings = player.getPersistentDataContainer().get(EQUIPMENT, PersistentDataType.TAG_CONTAINER);
+        if (rings == null) return -1;
+        String owner = player.getUniqueId().toString();
+        for (int slot = 0; slot < 2; slot++) {
+            var position = BaubleSlot.ALL[slot];
+            if (id.equals(rings.get(position.idKey, PersistentDataType.STRING))
+                    && owner.equals(rings.get(position.ownerKey, PersistentDataType.STRING))) return slot;
+        }
+        return -1;
+    }
+
     // Resolve the effect without decompressing an ItemStack on every worn tick.
     Brew necklaceBrew(Player player) {
         var slots = player.getPersistentDataContainer().get(EQUIPMENT, PersistentDataType.TAG_CONTAINER);
@@ -167,7 +205,7 @@ public final class BaubleEquipment implements Listener {
     static boolean isRingId(String id) {
         return switch (id) {
             case CORRECTION_RING, PIXIE_RING, MINING_RING, WATER_RING, DODGE_RING, REACH_RING, AURA_RING, GREATER_AURA_RING, MAGNET_RING, GREATER_MAGNET_RING,
-                    "botania:mana_ring", "botania:mana_ring_greater" -> true;
+                    "botania:mana_ring", "botania:mana_ring_greater", RelicDice.ODIN, RelicDice.THOR, RelicDice.LOKI -> true;
             case null, default -> false;
         };
     }
@@ -180,6 +218,7 @@ public final class BaubleEquipment implements Listener {
         if (bytes == null) return null;
         var item = ItemStack.deserializeBytes(bytes);
         if (slot == BaubleSlot.BELT) PlanestriderStride.copyToItem(rings, item);
+        if (slot == BaubleSlot.HEAD) FlugelTiara.copyToItem(rings, item);
         net.bailanya.cebotania.platform.PortableMana.refreshDisplay(item);
         return item;
     }
@@ -213,6 +252,7 @@ public final class BaubleEquipment implements Listener {
         }
         MiningWaterRings.equipmentChanged(event.getEntity(), this);
         ReachRing.clear(event.getEntity());
+        OdinRing.clear(event.getEntity());
         BeltAndPendantEffects.clear(event.getEntity());
     }
 }

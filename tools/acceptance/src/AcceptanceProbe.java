@@ -52,8 +52,59 @@ public final class AcceptanceProbe extends JavaPlugin {
             return true;
         }
         var world = Bukkit.getWorlds().getFirst();
-        validatePortalsOnTradeTick(world);
+        try {
+            RelicRingChecks.run(this, world, () -> runBlockChecks(world), this::finish);
+        } catch (Exception e) {
+            finish(e.toString());
+        }
         return true;
+    }
+
+    private void runBlockChecks(World world) {
+        try {
+            PylonChecks.run(this, world, () -> {
+                try {
+                    PastureSeedChecks.run(this, world, () -> {
+                        try {
+                            checkBrokenSupports(world);
+                        } catch (Exception failure) {
+                            finish(failure.toString());
+                        }
+                    }, this::finish);
+                } catch (Exception failure) {
+                    finish(failure.toString());
+                }
+            }, this::finish);
+        } catch (Exception failure) {
+            finish(failure.toString());
+        }
+    }
+
+    private void checkBrokenSupports(World world) throws ReflectiveOperationException {
+        var player = TabletChecks.createPlayer(world);
+        player.setGameMode(org.bukkit.GameMode.SURVIVAL);
+        var blocks = new ArrayList<Block>();
+        var ids = List.of("mana_pylon", "mana_pool", "livingwood", "potted_red_mystical_flower", "red_mystical_flower");
+        for (int i = 0; i < ids.size(); i++) {
+            var pos = new BlockPos(PORTAL_X + 48 + i * 2, 180, PORTAL_Z);
+            var soil = world.getBlockAt(pos.x(), pos.y()-1, pos.z());
+            soil.setType(Material.DIRT);
+            place(world, pos, ids.get(i), blocks);
+            require(player.breakBlock(soil), "support not broken for " + ids.get(i));
+        }
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            try {
+                for (int i = 0; i < blocks.size()-1; i++) {
+                    var state = CraftEngineBlocks.getCustomBlockState(blocks.get(i));
+                    require(state != null && state.owner().value().id().equals(Key.of("botania", ids.get(i))),
+                            "breaking support removed " + ids.get(i));
+                    CraftEngineBlocks.remove(blocks.get(i));
+                }
+                require(!CraftEngineBlocks.isCustomBlock(blocks.getLast()), "unsupported planted flower survived");
+                getLogger().info("CE_ACCEPT SUPPORT pylon,pool,livingwood,pot=retained ground_flower=removed");
+                validatePortalsOnTradeTick(world);
+            } catch (Exception e) { finish(e.toString()); }
+        }, 3L);
     }
 
     private void validatePortalsOnTradeTick(World world) {
@@ -63,6 +114,7 @@ public final class AcceptanceProbe extends JavaPlugin {
             return;
         }
         try {
+            GaiaGuardianChecks.run(this, world);
             checkSolidMachines(world);
             checkSwampBricks(world);
             PoolChecks.run(world);
@@ -76,8 +128,9 @@ public final class AcceptanceProbe extends JavaPlugin {
             CorrectionPixieChecks.run(world);
             BeltPendantChecks.run(world);
             getLogger().info("CE_ACCEPT CLOUD_AMULETS " + CloudAmuletChecks.run(world));
+            getLogger().info("CE_ACCEPT WORN_ACCESSORIES " + WornAccessoryChecks.run(world));
             getLogger().info("CE_ACCEPT TRAVEL_SASHES " + TravelSashChecks.run(world));
-            getLogger().info("CE_ACCEPT ACCESSORIES legacy=1.0.3 ring_bytes=identical slots=4 persistence=true death=true sash=forward,jump,step,fall,mana girdle=normal,explosion pendants=extinguish,direct_fire,lava,unequip,nonfire");
+            getLogger().info("CE_ACCEPT ACCESSORIES legacy=1.0.3 ring_bytes=identical slots=8 persistence=true death=true sash=forward,jump,step,fall,mana girdle=normal,explosion pendants=extinguish,direct_fire,lava,unequip,nonfire");
             getLogger().info("CE_ACCEPT CORRECTION_PIXIE full_inventory=exact_swap native_mining=start,abort glass=offhand both_slots=true pixie_chance=25,82,100,82,57,0 summoned=true unequipped=true");
             getLogger().info("CE_ACCEPT ARMOR pieces=16 discounts=10,10,20,40 repair=true migration=true terra_regen=true skies=true crafting=upgrade,ink,wills critical=true pixie=true");
             getLogger().info("CE_ACCEPT TABLET capacity=500000 rate=1000 directions=both tint=empty,half,full,legacy"
@@ -224,13 +277,13 @@ public final class AcceptanceProbe extends JavaPlugin {
             checkPortalCoreCollision(coreBlock, true);
             var preexistingOutput = findTradeOutput(world, core);
             require(preexistingOutput.isEmpty(), "Portal fixture has preexisting dreamwood drops");
-            Item inside = drop(world, portalCell(core, alongX, -1, 1), 2, drops);
+            Item inside = drop(world, portalCell(core, alongX, -1, 1), 1, drops);
             Item outside = drop(world, portalCell(core, !alongX, 1, 1), 1, drops);
             controller.serverTick();
             var outputItems = findTradeOutput(world, core);
             drops.addAll(outputItems);
             int output = outputItems.stream().mapToInt(item -> item.getItemStack().getAmount()).sum();
-            require(inside.isValid() && inside.getItemStack().getAmount() == 1,
+            require(!inside.isValid(),
                     direction + " portal should consume exactly one item from an off-center stack");
             require(outside.isValid() && outside.getItemStack().getAmount() == 1,
                     direction + " portal traded an item outside its plane");
@@ -242,7 +295,10 @@ public final class AcceptanceProbe extends JavaPlugin {
                 Item first = world.dropItem(where, stack);
                 drops.add(first);
                 controller.serverTick();
-                require(first.isValid() && first.getItemStack().getAmount() == 1, "partial portal payment consumed");
+                require(!first.isValid(), "first payment still on ground");
+                var saved = new net.momirealms.craftengine.libraries.nbt.CompoundTag();
+                controller.saveCustomData(saved);
+                controller.loadCustomData(saved);
                 Item second = world.dropItem(center(world, portalCell(core, alongX, 1, 3)), stack);
                 drops.add(second);
                 controller.serverTick();
@@ -250,11 +306,18 @@ public final class AcceptanceProbe extends JavaPlugin {
                 Item three = world.dropItem(where, stack.asQuantity(3));
                 drops.add(three);
                 controller.serverTick();
-                require(three.isValid() && three.getItemStack().getAmount() == 1, "stacked portal payment");
+                require(!three.isValid(), "stacked portal payment");
                 var products = world.getNearbyEntitiesByType(Item.class, where, 4).stream()
                         .filter(e -> BotaniaItems.isAny(e.getItemStack(), "botania:elementium_" + material)).toList();
                 require(products.stream().mapToInt(e -> e.getItemStack().getAmount()).sum() == 2, "wrong elementium output");
-                drops.addAll(products);
+                Item fourth = world.dropItem(where, stack);
+                drops.add(fourth);
+                controller.serverTick();
+                var withRemainder = world.getNearbyEntitiesByType(Item.class, where, 4).stream()
+                        .filter(e -> BotaniaItems.isAny(e.getItemStack(), "botania:elementium_" + material)).toList();
+                require(!fourth.isValid() && withRemainder.stream().mapToInt(e -> e.getItemStack().getAmount()).sum() == 3,
+                        "buffered odd remainder not credited");
+                drops.addAll(withRemainder);
             }
             getLogger().info("CE_ACCEPT PORTAL_" + direction
                     + " gates=9 trade=1 elementium_ingot,block=2:1 split,stacked,remainder outside_preserved=true core_collision=closed,open gate_collision=none");

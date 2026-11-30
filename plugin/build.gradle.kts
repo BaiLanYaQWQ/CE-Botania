@@ -88,7 +88,7 @@ tasks.register<Zip>("releaseZip") {
     dependsOn(tasks.build)
     from(tasks.jar.flatMap { it.archiveFile })
     from(craftEnginePack.flatMap { it.archiveFile })
-    from("../docs/部署说明.txt")
+    from("../部署说明.txt")
     archiveFileName.set("CE-Botania-${project.version}.zip")
     destinationDirectory.set(layout.projectDirectory.dir("../dist/ce-botania-latest"))
 }

@@ -1,8 +1,11 @@
 package net.bailanya.cebotania.listener;
 
 import net.bailanya.cebotania.platform.BotaniaItems;
-import net.bailanya.cebotania.platform.Platform;
-import org.bukkit.Material;
+import net.bailanya.cebotania.bauble.TemperanceStone;
+import net.bailanya.cebotania.relic.LokiRing;
+import net.bailanya.cebotania.relic.RelicBlockActions;
+import org.bukkit.GameMode;
+import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.LivingEntity;
@@ -15,18 +18,24 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayDeque;
 import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Stream;
 import java.util.Set;
 
 /**
  * 泰拉工具的特殊能力。
  *
  * <ul>
- *   <li><b>泰拉粉碎者</b>：潜行破坏时一次挖 3×3（水平面）</li>
+ *   <li><b>泰拉粉碎者</b>：按档位与命中面挖掘</li>
  *   <li><b>泰拉断裂者</b>：破坏原木时连锁砍倒整棵树</li>
  *   <li><b>泰拉之刃</b>：右键释放剑气，命中前方第一个生物</li>
  * </ul>
@@ -38,79 +47,109 @@ public final class TerraTools implements Listener {
     /** 剑气伤害。 */
     private static final double BEAM_DAMAGE = 9.0;
 
-    // —— 泰拉粉碎者：3×3 挖掘 ——
+    private final Plugin plugin;
+    private final TerraShatterer shatterer;
+    private final LokiRing loki;
+    private static final int MINING_CHECKS_PER_TICK = 256;
+    private final Set<UUID> expanding = new HashSet<>();
 
-    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public TerraTools(Plugin plugin, TerraShatterer shatterer, LokiRing loki) {
+        this.plugin = plugin;
+        this.shatterer = shatterer;
+        this.loki = loki;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
         ItemStack tool = player.getInventory().getItemInMainHand();
         String id = BotaniaItems.idOf(tool);
-        if (id.isEmpty()) {
-            return;
-        }
+        if (expanding.contains(player.getUniqueId()) || player.getGameMode() == GameMode.SPECTATOR) return;
         Block origin = event.getBlock();
+        boolean pick = TerraShatterer.ID.equals(id);
+        boolean axe = "botania:terra_axe".equals(id);
+        if ((!pick && !axe) || (pick && !TerraShatterer.canMine(origin, tool))
+                || (axe && !Tag.LOGS.isTagged(origin.getType()))) return;
+        var hit = player.rayTraceBlocks(10, org.bukkit.FluidCollisionMode.NEVER);
+        BlockFace face = hit != null && origin.equals(hit.getHitBlock()) ? hit.getHitBlockFace() : null;
+        var original = origin.getBlockData();
+        int slot = player.getInventory().getHeldItemSlot();
+        var cursors = loki.miningTargets(player, origin);
+        var initial = new ArrayList<Block>();
+        if (pick && face != null) shatterer.expand(player, tool, origin, face, initial::add);
+        if (axe && !player.isSneaking() && !TemperanceStone.active(player)) addTree(player, origin, initial);
+        if (initial.isEmpty() && cursors.isEmpty()) return;
 
-        if (id.equals("botania:terra_pick") && player.isSneaking()) {
-            // 3×3 水平面
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dy = -1; dy <= 1; dy++) {
-                    for (int dz = -1; dz <= 1; dz++) {
-                        if (dx == 0 && dy == 0 && dz == 0) {
-                            continue;
+        var targets = Stream.concat(initial.stream(), cursors.stream().flatMap(cursor -> {
+            if (!RelicBlockActions.mayInteract(player, cursor)) return Stream.empty();
+            var blocks = new ArrayList<Block>();
+            blocks.add(cursor);
+            if (pick && face != null && TerraShatterer.canMine(cursor, tool)) {
+                shatterer.expand(player, tool, cursor, face, blocks::add);
+            }
+            return blocks.stream();
+        })).iterator();
+
+        // Commit the original break first. Limit secondary work per tick, even with many Loki cursors.
+        UUID playerId = player.getUniqueId();
+        expanding.add(playerId);
+        new BukkitRunnable() {
+            private final Set<Block> attempted = new HashSet<>(Set.of(origin));
+
+            @Override
+            public void run() {
+                if (event.isCancelled() || !player.isConnected() || player.isDead()
+                        || !origin.getWorld().equals(player.getWorld())
+                        || slot != player.getInventory().getHeldItemSlot()
+                        || !id.equals(BotaniaItems.idOf(player.getInventory().getItemInMainHand()))
+                        || !RelicBlockActions.mayInteract(player, origin) || origin.getBlockData().equals(original)) {
+                    finish();
+                    return;
+                }
+                try {
+                    int checks = 0;
+                    while (checks++ < MINING_CHECKS_PER_TICK && targets.hasNext()) {
+                        var current = player.getInventory().getItemInMainHand();
+                        if (!id.equals(BotaniaItems.idOf(current))) {
+                            finish();
+                            return;
                         }
-                        Block other = origin.getRelative(dx, dy, dz);
-                        if (other.getType().isAir() || other.getType() == Material.BEDROCK) {
-                            continue;
+                        Block target = targets.next();
+                        if (!attempted.add(target) || !RelicBlockActions.mayInteract(player, target)) continue;
+                        if (pick ? TerraShatterer.canMine(target, current) : Tag.LOGS.isTagged(target.getType())) {
+                            player.breakBlock(target);
                         }
-                        // 只挖和主方块同类的（不误伤）
-                        if (other.getType() != origin.getType()
-                                && !other.getType().name().endsWith("_ORE")) {
-                            continue;
-                        }
-                        other.breakNaturally(tool);
                     }
+                    if (!targets.hasNext()) finish();
+                } catch (RuntimeException failure) {
+                    finish();
+                    throw failure;
                 }
             }
-            return;
-        }
 
-        if (id.equals("botania:terra_axe") && isLog(origin.getType())) {
-            // 连锁砍树
-            chopTree(origin, tool, player);
-        }
+            private void finish() {
+                expanding.remove(playerId);
+                cancel();
+            }
+        }.runTaskTimer(plugin, 1L, 1L);
     }
 
-    private static boolean isLog(Material type) {
-        String name = type.name();
-        return name.endsWith("_LOG") || name.endsWith("_WOOD")
-                || name.equals("CRIMSON_STEM") || name.equals("WARPED_STEM");
-    }
-
-    /** 从起点沿相邻原木泛洪破坏（上限 128 个，防卡服）。 */
-    private static void chopTree(Block origin, ItemStack tool, Player player) {
+    private static void addTree(Player player, Block origin, List<Block> targets) {
         Set<Block> visited = new HashSet<>();
         ArrayDeque<Block> queue = new ArrayDeque<>();
         queue.add(origin);
         visited.add(origin);
-        int broken = 0;
-        while (!queue.isEmpty() && broken < 128) {
+        int logs = 0;
+        while (!queue.isEmpty() && logs < 128) {
             Block current = queue.poll();
-            if (current != origin) {
-                current.breakNaturally(tool);
-                broken++;
-            }
-            for (BlockFace face : new BlockFace[]{BlockFace.UP, BlockFace.DOWN,
-                    BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST}) {
+            if (!RelicBlockActions.mayInteract(player, current) || !Tag.LOGS.isTagged(current.getType())) continue;
+            targets.add(current);
+            logs++;
+            for (BlockFace face : new BlockFace[]{BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH,
+                    BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST}) {
                 Block next = current.getRelative(face);
-                if (visited.contains(next) || !isLog(next.getType())) {
-                    continue;
-                }
-                visited.add(next);
-                queue.add(next);
+                if (visited.add(next)) queue.add(next);
             }
-        }
-        if (broken > 0) {
-            Platform.send(player, "<green>泰拉断裂者：砍倒 <white>" + (broken + 1) + " <green>个原木");
         }
     }
 

@@ -1,6 +1,7 @@
 package net.bailanya.cebotania.platform;
 
 import net.kyori.adventure.text.Component;
+import net.bailanya.cebotania.listener.TerraShatterer;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Color;
@@ -27,6 +28,7 @@ public final class PortableMana {
             case TABLET_ID -> ManaTablet.CAPACITY;
             case "botania:mana_ring" -> 500_000L;
             case "botania:mana_ring_greater" -> 2_000_000L;
+            case TerraShatterer.ID -> TerraShatterer.CAPACITY;
             default -> 0L;
         };
     }
@@ -74,6 +76,7 @@ public final class PortableMana {
 
     private static boolean applyDisplay(ItemStack stack, ItemMeta meta, long amount, long capacity) {
         if (ManaTablet.isTablet(stack)) return ManaTablet.applyTint(meta, amount);
+        if (TerraShatterer.isShatterer(stack)) return false;
         float fraction = amount / (float) capacity;
         float width = Math.round(13 * fraction);
         // Botania uses HSV(fraction / 3, 1, 1), traversing red, yellow and green.
@@ -98,8 +101,11 @@ public final class PortableMana {
     }
 
     private static Component manaLine(long amount, long capacity) {
-        return Component.text(amount, NamedTextColor.AQUA)
-                .append(Component.text(" / " + capacity, NamedTextColor.DARK_GRAY))
+        Component count = Component.text(amount, NamedTextColor.AQUA);
+        Component display = capacity == TerraShatterer.CAPACITY
+                ? Component.text(TerraShatterer.rankName(amount), NamedTextColor.GREEN).appendSpace().append(count)
+                : count.append(Component.text(" / " + capacity, NamedTextColor.DARK_GRAY));
+        return display
                 .decoration(TextDecoration.ITALIC, false);
     }
 }

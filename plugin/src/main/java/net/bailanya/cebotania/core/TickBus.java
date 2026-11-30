@@ -1,6 +1,7 @@
 package net.bailanya.cebotania.core;
 
 import net.bailanya.cebotania.block.ManaBlockController;
+import net.bailanya.cebotania.block.ManaBursts;
 import net.bailanya.cebotania.flower.SolegnoliaIndex;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -25,6 +26,7 @@ public final class TickBus {
 
     private final JavaPlugin plugin;
     private final Set<ManaBlockController> controllers = ConcurrentHashMap.newKeySet();
+    private final ManaBursts bursts = new ManaBursts();
     private final SolegnoliaIndex solegnolias = new SolegnoliaIndex();
     private int taskId = -1;
 
@@ -57,6 +59,10 @@ public final class TickBus {
         synchronized (this.solegnolias) {
             return this.solegnolias.suppresses(location);
         }
+    }
+
+    public ManaBursts bursts() {
+        return bursts;
     }
 
     public int size() {
@@ -102,6 +108,7 @@ public final class TickBus {
             this.taskId = -1;
         }
         synchronized (this.solegnolias) {
+            this.bursts.clear();
             this.controllers.clear();
             this.solegnolias.clear();
         }

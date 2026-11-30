@@ -41,6 +41,10 @@ WANTED = {
 }
 
 
+def modern_item_id(key: str) -> str:
+    return "minecraft:short_grass" if key == "minecraft:grass" else key
+
+
 def norm_ingredient(raw) -> dict | list | None:
     """上游 {item:..} / {tag:..} / "#tag" / {id:"#tag"} 统一成 {item|tag}."""
     if isinstance(raw, list):
@@ -48,18 +52,18 @@ def norm_ingredient(raw) -> dict | list | None:
     if isinstance(raw, str):
         if raw.startswith("#"):
             return {"tag": raw[1:]}
-        return {"item": raw}
+        return {"item": modern_item_id(raw)}
     if not isinstance(raw, dict):
         return None
     if "item" in raw:
-        return {"item": raw["item"]}
+        return {"item": modern_item_id(raw["item"])}
     if "tag" in raw:
         return {"tag": raw["tag"]}
     ident = raw.get("id")
     if isinstance(ident, str):
         if ident.startswith("#"):
             return {"tag": ident[1:]}
-        return {"item": ident}
+        return {"item": modern_item_id(ident)}
     if "block" in raw:  # orechid 之类，保留给后续阶段
         return {"block": raw["block"]}
     if "name" in raw:

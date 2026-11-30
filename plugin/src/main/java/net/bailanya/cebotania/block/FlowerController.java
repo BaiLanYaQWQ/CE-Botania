@@ -4,12 +4,14 @@ import net.bailanya.cebotania.core.BotaniaRuntime;
 import net.bailanya.cebotania.flower.FlowerLogic;
 import net.bailanya.cebotania.flower.FlowerType;
 import net.bailanya.cebotania.flower.FunctionalFlowers;
+import net.bailanya.cebotania.flower.PastureSeeds;
 import net.bailanya.cebotania.flower.SolegnoliaIndex;
 import net.bailanya.cebotania.flower.ThermalilyCycle;
 import net.bailanya.cebotania.flower.RafflowsiaHistory;
 import net.bailanya.cebotania.platform.Platform;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.core.world.CEWorld;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
@@ -141,6 +143,14 @@ public final class FlowerController extends ManaBlockController {
             return;
         }
 
+        if (!flowerId.equals("hydroangeas") && !flowerId.startsWith("floating_")
+                && PastureSeeds.isAboveEnchantedSoil(block)) {
+            tickFlower(world, block, pos, state);
+        }
+        tickFlower(world, block, pos, state);
+    }
+
+    private void tickFlower(World world, Block block, BlockPos pos, ImmutableBlockState state) {
         // —— 萤火之焰：一份燃料持续烧，1 mana/tick，烧完才吃下一份 ——
         if ("fuel".equals(this.type.logic)) {
             tickEndoflame(world, block);

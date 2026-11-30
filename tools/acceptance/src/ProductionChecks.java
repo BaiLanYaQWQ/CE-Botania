@@ -38,7 +38,7 @@ final class ProductionChecks {
         altar(site, ce);
         thermalily(site);
         rafflowsia(site);
-        return "pool=6_catalyst_results,hand,drop,insufficient altar=22500,head_tag,book,refund,legacy"
+        return "pool=6_catalyst_results,hand,drop,insufficient,grass_seeds altar=22500,head_tag,book,refund,legacy"
                 + " thermalily=600x45,750,weighted_cooldown,reload rafflowsia=40ticks,range5,2000,1000,2100,reload";
     }
 
@@ -85,6 +85,11 @@ final class ProductionChecks {
             }
             if (!ordinary) CraftEngineBlocks.remove(base.getBlock());
         }
+        player.platformPlayer().getInventory().clear();
+        pool.setMana(2500);
+        BreweryChecks.click(player, site, BotaniaItems.create("minecraft:short_grass"));
+        check(pool.mana() == 0 && player.platformPlayer().getInventory()
+                .containsAtLeast(BotaniaItems.create("botania:grass_seeds"), 1), "short grass infusion");
         CraftEngineBlocks.remove(site.getBlock());
     }
 

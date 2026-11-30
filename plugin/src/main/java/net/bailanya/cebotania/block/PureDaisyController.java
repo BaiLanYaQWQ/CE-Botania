@@ -1,5 +1,6 @@
 package net.bailanya.cebotania.block;
 
+import net.bailanya.cebotania.flower.PastureSeeds;
 import net.bailanya.cebotania.platform.Platform;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
@@ -8,7 +9,6 @@ import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.core.world.CEWorld;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -90,14 +90,24 @@ public final class PureDaisyController extends ManaBlockController {
 
     @Override
     public void serverTick() {
-        this.tickCounter++;
         CEWorld world = world();
         BlockPos pos = position();
         org.bukkit.World bukkit = Platform.bukkit(world);
         if (bukkit == null || pos == null) {
+            this.tickCounter++;
             return;
         }
         Block self = bukkit.getBlockAt(pos.x(), pos.y(), pos.z());
+        var state = CraftEngineBlocks.getCustomBlockState(self);
+        if (state != null && !state.isEmpty() && state.owner().value().id().value().equals("pure_daisy")
+                && PastureSeeds.isAboveEnchantedSoil(self)) {
+            tickFlower(self, bukkit);
+        }
+        tickFlower(self, bukkit);
+    }
+
+    private void tickFlower(Block self, org.bukkit.World bukkit) {
+        this.tickCounter++;
 
         // 1) 还没锁定目标：每隔一会儿扫一圈 3×3
         if (this.pending == null) {

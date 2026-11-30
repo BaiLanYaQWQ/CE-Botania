@@ -1,6 +1,7 @@
 package net.bailanya.cebotania.block;
 
 import net.bailanya.cebotania.platform.PortableMana;
+import net.bailanya.cebotania.listener.TerraShatterer;
 import net.bailanya.cebotania.platform.BotaniaItems;
 import net.bailanya.cebotania.core.BotaniaRuntime;
 import net.bailanya.cebotania.platform.Platform;
@@ -262,7 +263,7 @@ public final class ManaPoolController extends ManaBlockController {
                 }
                 continue;
             }
-            if (stack.getAmount() != 1) {
+            if (stack.getAmount() != 1 || (!this.outputting && TerraShatterer.isShatterer(stack))) {
                 continue;
             }
             long stored = PortableMana.stored(stack);

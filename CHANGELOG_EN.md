@@ -2,11 +2,22 @@
 
 [中文](CHANGELOG.md)
 
-## 1.0.7 · Unreleased
+## 1.0.7 · November 30, 2026
+
+[Download the release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.7) · [November 30 updates](docs/CHANGELOG-2026-11-30-EN.md)
+
+- Added both Gaia Guardian rituals, combat phases and multiplayer rewards. The hard-mode Dice of Fate grants a player-bound Ring of Odin, Thor or Loki.
+- The Ring of Odin adds 20 maximum health and grants immunity to specific damage types. The Ring of Thor expands the Terra Shatterer’s mining area. The Ring of Loki uses text prompts to select positions and repeat placement, interactions and mining with supported Terra tools.
+- Added head, face, body and charm slots, with upstream icons for all eight empty slots. The Flügel Tiara provides flight, a dash and a HUD. The Spectator and Third Eye help locate items and mobs. The Tiny Planet redirects moving mana bursts.
+- Nine grass seed variants can be planted by hand or by dispenser. The Seed of Overgrowth converts grass blocks into Enchanted Soil and speeds up supported flowers. Removed 31 cosmetic-only entries from the Other category.
+- Mana, Natura and Gaia Pylons now rotate and bob, with models refreshed on the tick after placement or breaking. Alfheim portals use green particles across the portal surface and around trade outputs.
+
+### Completed on November 29, 2026 and first released in 1.0.7
 
 - The Elementium Axe can roll Looting and collect heads according to the victim and Looting level. The Elementium Shovel excavates matching falling blocks up to 12 blocks above and below the target. Holding the Elementium Shears shears one nearby entity every five ticks. All three tools can use mana to prevent wear and repair inventory damage.
 - The Botanical Brewery can infuse Incense Sticks with 16 brews at ten times the base mana cost. Light a loaded Incense Plate with flint and steel, a fire charge or a burning projectile. It refreshes effects within 32 blocks on each axis. Waterlogging extinguishes a burning stick.
 - Combine vials and flasks of the same brew in a crafting grid. The first bottle fills in slot order. Donor bottles retain any excess doses or return their original empty vessel.
+- Each Alfheim portal tracks materials inserted in separate batches. Fixed incorrect block checks above removed supports.
 
 ## 1.0.6 · November 29, 2026
 

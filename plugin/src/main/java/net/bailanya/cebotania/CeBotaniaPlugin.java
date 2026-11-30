@@ -7,6 +7,10 @@ import net.bailanya.cebotania.block.GroundPlantBehavior;
 import net.bailanya.cebotania.bauble.BaubleEquipment;
 import net.bailanya.cebotania.bauble.BaubleMenu;
 import net.bailanya.cebotania.bauble.MagnetRings;
+import net.bailanya.cebotania.bauble.FlugelTiara;
+import net.bailanya.cebotania.bauble.Spectator;
+import net.bailanya.cebotania.bauble.ThirdEye;
+import net.bailanya.cebotania.bauble.TinyPlanet;
 import net.bailanya.cebotania.block.PureDaisyBehavior;
 import net.bailanya.cebotania.block.RunicAltarBehavior;
 import net.bailanya.cebotania.block.TerrasteelBehavior;
@@ -35,18 +39,21 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class CeBotaniaPlugin extends JavaPlugin {
 
     private net.bailanya.cebotania.bauble.SnowflakePendant snowflake;
+    private FlugelTiara tiara;
     private net.bailanya.cebotania.bauble.BeltAndPendantEffects accessories;
     private net.bailanya.cebotania.brew.VialMergeRecipe vialMerge;
     private RecipeBook recipes;
     private net.bailanya.cebotania.lexicon.Lexicon lexicon;
     private net.bailanya.cebotania.listener.ManaRepair manaRepair;
     private net.bailanya.cebotania.core.TickBus tickBus;
+    private net.bailanya.cebotania.boss.GaiaEncounterManager gaiaEncounters;
 
     public RecipeBook recipes() {
         return this.recipes;
     }
 
     private net.bailanya.cebotania.armor.ArmorEffects armorEffects;
+    private final net.bailanya.cebotania.block.PylonAnimation pylons = new net.bailanya.cebotania.block.PylonAnimation(this);
 
     @Override
     public void onEnable() {
@@ -109,6 +116,10 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         // 5) 事件：打花掉花瓣
         Bukkit.getPluginManager().registerEvents(
                 new net.bailanya.cebotania.listener.PetalDropListener(), this);
+        this.gaiaEncounters = new net.bailanya.cebotania.boss.GaiaEncounterManager(this);
+        Bukkit.getPluginManager().registerEvents(this.gaiaEncounters, this);
+        Bukkit.getPluginManager().registerEvents(
+                new net.bailanya.cebotania.boss.GaiaRitualListener(this.gaiaEncounters), this);
         Bukkit.getPluginManager().registerEvents(
                 new net.bailanya.cebotania.listener.GroundPlantSupport(this), this);
         Bukkit.getPluginManager().registerEvents(
@@ -118,12 +129,12 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(
                 new net.bailanya.cebotania.listener.SparkListener(), this);
         Bukkit.getPluginManager().registerEvents(
-                new net.bailanya.cebotania.listener.TerraTools(), this);
-        Bukkit.getPluginManager().registerEvents(
                 new net.bailanya.cebotania.listener.PylonEnchant(), this);
         Bukkit.getPluginManager().registerEvents(
                 new net.bailanya.cebotania.lexicon.LexiconListener(this.lexicon), this);
         var equipment = new BaubleEquipment();
+        var shatterer = new net.bailanya.cebotania.listener.TerraShatterer(equipment);
+        var odin = new net.bailanya.cebotania.relic.OdinRing(equipment);
         var crystalBow = new net.bailanya.cebotania.listener.CrystalBow(equipment);
         this.manaRepair = new net.bailanya.cebotania.listener.ManaRepair(this, equipment);
         Bukkit.getPluginManager().registerEvents(this.manaRepair, this);
@@ -135,10 +146,17 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         var aura = new net.bailanya.cebotania.bauble.AuraRings(equipment);
         Bukkit.getScheduler().runTaskTimer(this, aura, 1L, 1L);
         var events = Bukkit.getPluginManager();
+        events.registerEvents(new net.bailanya.cebotania.relic.RelicDice(), this);
+        events.registerEvents(odin, this);
+        events.registerEvents(equipment.loki(), this);
+        events.registerEvents(shatterer, this);
+        events.registerEvents(new net.bailanya.cebotania.listener.TerraTools(this, shatterer, equipment.loki()), this);
+        Bukkit.getOnlinePlayers().forEach(player -> net.bailanya.cebotania.relic.OdinRing.refresh(player, equipment));
         this.armorEffects = new net.bailanya.cebotania.armor.ArmorEffects(this, equipment, aura);
         events.registerEvents(armorEffects, this);
         events.registerEvents(crystalBow, this);
         events.registerEvents(new net.bailanya.cebotania.flower.FloralFertilizer(), this);
+        events.registerEvents(new net.bailanya.cebotania.flower.PastureSeeds(this), this);
         events.registerEvents(new net.bailanya.cebotania.flower.FlowerPouch(), this);
         events.registerEvents(new net.bailanya.cebotania.brew.BrewEffects(), this);
         vialMerge = new net.bailanya.cebotania.brew.VialMergeRecipe();
@@ -151,6 +169,8 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         events.registerEvents(new net.bailanya.cebotania.armor.SkiesRod(equipment), this);
         events.registerEvents(new net.bailanya.cebotania.armor.AncientWills(), this);
         Bukkit.getScheduler().runTaskTimer(this, armorEffects, 1L, 1L);
+        events.registerEvents(pylons, this);
+        Bukkit.getScheduler().runTaskTimer(this, pylons, 1L, 4L);
         events.registerEvents(new net.bailanya.cebotania.block.ManaPoolInteractions(), this);
         events.registerEvents(new net.bailanya.cebotania.listener.ManaTabletListener(), this);
         events.registerEvents(new net.bailanya.cebotania.listener.ConnectionUpgrade(this), this);
@@ -172,6 +192,23 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         events.registerEvents(snowflake, this);
         events.registerEvents(equipment.cloudAmulets(), this);
         events.registerEvents(equipment, this);
+        tiara = new FlugelTiara(equipment);
+        events.registerEvents(tiara, this);
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            boolean scan = Bukkit.getCurrentTick() % 4 == 0;
+            var planets = new java.util.ArrayList<org.bukkit.Location>();
+            for (var player : Bukkit.getOnlinePlayers()) {
+                tiara.tick(player);
+                odin.tick(player);
+                shatterer.tick(player);
+                net.bailanya.cebotania.relic.RelicBinding.tick(player);
+                if (player.isDead() || player.getGameMode() == org.bukkit.GameMode.SPECTATOR) continue;
+                if (TinyPlanet.wornBy(player, equipment)) planets.add(player.getEyeLocation());
+                ThirdEye.tick(player, equipment);
+                if (scan) Spectator.tick(player, equipment);
+            }
+            tickBus.bursts().tick(planets);
+        }, 1L, 1L);
         events.registerEvents(baubleMenu, this);
         events.registerEvents(new net.bailanya.cebotania.bauble.TemperanceStone(), this);
         events.registerEvents(magnets, this);
@@ -199,12 +236,16 @@ public final class CeBotaniaPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (gaiaEncounters != null) gaiaEncounters.close();
+        pylons.close();
         if (vialMerge != null) vialMerge.close();
         if (armorEffects != null) armorEffects.clearPixies();
         if (accessories != null) accessories.close();
         if (snowflake != null) Bukkit.getOnlinePlayers().forEach(snowflake::clear);
+        if (tiara != null) Bukkit.getOnlinePlayers().forEach(tiara::clear);
         Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.BeltAndPendantEffects::clear);
         Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.ReachRing::clear);
+        Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.relic.OdinRing::clear);
         Bukkit.getOnlinePlayers().forEach(net.bailanya.cebotania.bauble.MiningWaterRings::clear);
         if (this.tickBus != null) {
             this.tickBus.stop();

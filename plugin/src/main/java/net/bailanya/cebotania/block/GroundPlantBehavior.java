@@ -1,5 +1,6 @@
 package net.bailanya.cebotania.block;
 
+import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.proxy.minecraft.core.BlockPosProxy;
@@ -8,6 +9,7 @@ import net.momirealms.craftengine.core.block.BlockDefinition;
 import net.momirealms.craftengine.core.block.behavior.BlockBehaviorFactory;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.Material;
+import org.bukkit.block.data.BlockData;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -46,7 +48,17 @@ public class GroundPlantBehavior extends BukkitBlockBehavior {
         mushroom = block.id().value().endsWith("_mushroom");
     }
 
-    public static boolean supports(Material material, boolean mushroom) {
+    public static boolean supports(BlockData data, boolean mushroom) {
+        var state = CraftEngineBlocks.getCustomBlockState(data);
+        if (state != null && !state.isEmpty()) {
+            var key = state.owner().value().id();
+            return switch (key.asString()) {
+                case "botania:enchanted_soil", "botania:dry_grass", "botania:golden_grass", "botania:vivid_grass",
+                        "botania:scorched_grass", "botania:infused_grass", "botania:mutated_grass" -> true;
+                default -> false;
+            };
+        }
+        var material = data.getMaterial();
         return SOIL.contains(material) || mushroom && org.bukkit.Tag.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT.isTagged(material);
     }
 
@@ -55,6 +67,6 @@ public class GroundPlantBehavior extends BukkitBlockBehavior {
         // 区块生成时这里是 WorldGenRegion；直接通过当前视图读取土壤。
         Object below = BlockPosProxy.INSTANCE.offset(args[2], 0, -1, 0);
         Object soil = BlockGetterProxy.INSTANCE.getBlockState(args[1], below);
-        return supports(BlockStateUtils.fromBlockData(soil).getMaterial(), mushroom);
+        return supports(BlockStateUtils.fromBlockData(soil), mushroom);
     }
 }

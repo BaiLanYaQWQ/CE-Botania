@@ -1,0 +1,20 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "botania:gui/gaia_boss_bar_frame.png",
+      "height": 11,
+      "ascent": 1,
+      "chars": ["\ue000"]
+    },
+    {
+      "type": "space",
+      "advances": {
+        "\ue001": -115,
+        "\ue002": 70,
+        "\ue003": -125,
+        "\ue004": 60
+      }
+    }
+  ]
+}

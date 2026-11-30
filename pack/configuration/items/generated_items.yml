@@ -1197,6 +1197,7 @@ items:
       path: botania:item/flight_tiara
     data:
       item_name: '<!i><white><lang:botania.item.flight_tiara>'
+      max_stack_size: 1
     settings:
       tags:
         - botania:mana_using_items
@@ -1225,6 +1226,13 @@ items:
       path: botania:item/gaia_ingot
     data:
       item_name: '<!i><white><lang:botania.item.gaia_ingot>'
+  botania:gaia_shadow:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:item/gaia_shadow
+    data:
+      item_name: '<!i><white><lang:botania.item.gaia_shadow>'
   botania:ghost_rail:
     material: paper
     model:
@@ -3656,6 +3664,7 @@ items:
       path: botania:item/tiny_planet
     data:
       item_name: '<!i><white><lang:botania.item.tiny_planet>'
+      max_stack_size: 1
   botania:tornado_rod:
     material: paper
     model:

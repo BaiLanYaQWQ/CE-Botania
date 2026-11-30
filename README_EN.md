@@ -1,14 +1,14 @@
 # CeBotania — Recreating Botania on CraftEngine
 
-> **1.0.6 · Official release · November 29, 2026**
+> **1.0.7 · Official release · November 30, 2026**
 >
-> This release adds Floral Fertilizer, the Flower Pouch, the Botanical Brewery and new necklaces. It also fixes mana infusion, Alfheim trades, the Runic Altar and two generating flowers. The download includes the plugin JAR and matching CraftEngine pack. The Gaia Guardian and some tools, trinkets and decorative interactions are still in development.
+> This release adds the Gaia Guardian, three relic rings, flight with a HUD, seed planting and incense. It also fixes model refresh when placing or breaking the three pylons. The download includes the plugin JAR and matching CraftEngine pack.
 
-[Download 1.0.6](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.6) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
+[Download 1.0.7](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.7) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
 
 [中文](README.md) | English
 
-Previous updates · [2026-11-11](docs/CHANGELOG-2026-11-11-EN.md) · [2026-11-10](docs/CHANGELOG-2026-11-10-EN.md) · [2026-11-09](docs/CHANGELOG-2026-11-09-EN.md)
+Previous updates · [2026-11-30](docs/CHANGELOG-2026-11-30-EN.md) · [2026-11-29](docs/CHANGELOG-2026-11-29-EN.md) · [2026-11-28](docs/CHANGELOG-2026-11-28-EN.md) · [2026-11-11](docs/CHANGELOG-2026-11-11-EN.md) · [2026-11-10](docs/CHANGELOG-2026-11-10-EN.md) · [2026-11-09](docs/CHANGELOG-2026-11-09-EN.md)
 
 ---
 
@@ -52,7 +52,7 @@ Forge (mod) to Paper (plugin) and claims no rights over the original assets.
 
 **Distribution contents** include 610 block definitions, 1,682 item definitions (including render items), and 640 CraftEngine recipes. The plugin also loads 61 tag groups.
 
-**Still missing**: Gaia Guardian (boss fight), precise decorative block collision, pixie entities
+Some decorative blocks still have different collision shapes from upstream. Alfheim trades exchange items directly.
 (trades currently swap directly), and the mana prism.
 
 
@@ -112,9 +112,9 @@ From the repository root, run the Gradle wrapper and package the CraftEngine res
 (cd plugin && ./gradlew releaseZip)
 ```
 
-Distribute `plugin/build/libs/CE-Botania-1.0.6.jar` with the matching
+Distribute `plugin/build/libs/CE-Botania-1.0.7.jar` with the matching
 `plugin/build/libs/CE-Botania-pack.zip`. The local distribution archive at
-`dist/ce-botania-latest/CE-Botania-1.0.6.zip` contains deployment instructions, the plugin JAR
+`dist/ce-botania-latest/CE-Botania-1.0.7.zip` contains deployment instructions, the plugin JAR
 and the pack ZIP. The alpha packs under `dist/` are historical releases.
 
 ## Installation
@@ -150,7 +150,7 @@ The distribution built from `89df10b` also passed player interaction checks. A L
 
 ## Baubles
 
-With an empty cursor, right-click the chestplate slot in your survival inventory to open the nine-slot menu. This also works with a chestplate equipped. Players can use `/baubles` or `/饰品` instead. The menu has two ring slots, one belt slot and one necklace slot. Click an accessory in your inventory to equip it in a matching empty slot. Click it again to take it back. If your inventory is full, it stays equipped. Existing rings retain their positions when upgrading.
+With an empty cursor, right-click the chestplate slot in your survival inventory to open the nine-slot menu. This also works with a chestplate equipped. Players can use `/baubles` or `/饰品` instead. The menu has two ring slots and one slot each for belt, necklace, head, face, body and charm. Click an accessory in your inventory to equip it in a matching empty slot. Click it again to take it back. If your inventory is full, it stays equipped. Existing accessories retain their positions when upgrading.
 
 All three travel sashes use the belt slot. Forward boost is the speed added in the direction the player faces on each qualifying tick.
 
@@ -218,7 +218,7 @@ Craft the basic ring with one magnetizing lens and four manasteel ingots. Combin
 pack/       CraftEngine resource pack (blocks, items, recipes, lang)
 plugin/     Java plugin source (Gradle, JDK 25)
 tools/      Python generators and the isolated server acceptance runner
-docs/       Changelog and testing notes
+docs/       Changelogs by date
 ```
 
 A clean checkout contains the assets and translation snapshots required to rebuild the items, blocks,

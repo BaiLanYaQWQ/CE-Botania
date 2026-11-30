@@ -614,6 +614,7 @@ lang:
     botania.category.materials: '材料与符文'
     botania.category.misc: '其他'
     botania.category.tools: '工具与饰品'
+    botania.hud.flight_dash: 'Dash Cooldown'
     botania.item.ancient_will_ahrim: 'Will of Ahrim'
     botania.item.ancient_will_dharok: 'Will of Dharok'
     botania.item.ancient_will_guthan: 'Will of Guthan'
@@ -729,6 +730,7 @@ lang:
     botania.item.flower_bag: 'Flower Pouch'
     botania.item.flugel_eye: 'Eye of the Flügel'
     botania.item.gaia_ingot: 'Gaia Spirit Ingot'
+    botania.item.gaia_shadow: gaia_shadow
     botania.item.ghost_rail: 'Spectral Rail'
     botania.item.glass_pickaxe: 'Vitreous Pickaxe'
     botania.item.goddess_charm: 'Benevolent Goddess'' Charm'

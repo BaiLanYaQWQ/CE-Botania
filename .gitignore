@@ -29,3 +29,8 @@ BlockBench/
 
 # 本地 latest 分发暂存目录；已归档的版本包仍由 Git 跟踪。
 /dist/ce-botania-latest/
+
+# docs/ 仅跟踪公开更新日志，本地交接和测试资料保留在原目录。
+/docs/*
+!/docs/更新日志-????-??-??.md
+!/docs/CHANGELOG-????-??-??-EN.md

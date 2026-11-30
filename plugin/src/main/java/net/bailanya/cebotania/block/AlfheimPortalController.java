@@ -18,6 +18,7 @@ public final class AlfheimPortalController extends ManaBlockController {
     private static final long MAINTAIN_MANA = 250;
 
     private final AlfheimTrade trade;
+    private final java.util.Map<String, Long> inventory = new java.util.LinkedHashMap<>();
     private boolean open;
     private Boolean frameAlongX;
     private int maintainTick;
@@ -106,12 +107,15 @@ public final class AlfheimPortalController extends ManaBlockController {
             return;
         }
         if (scan) {
-            this.trade.tick(bukkit, pos, frameAlongX(), currentTick);
+            this.trade.tick(bukkit, pos, frameAlongX(), inventory, this::markChanged);
         }
     }
 
     @Override
     protected void saveExtra(CompoundTag tag) {
+        var inputs = new CompoundTag();
+        inventory.forEach(inputs::putLong);
+        tag.put("inputs", inputs);
         tag.putBoolean("open", this.open);
         if (this.frameAlongX != null) {
             tag.putBoolean(FRAME_ALONG_X, this.frameAlongX);
@@ -121,6 +125,12 @@ public final class AlfheimPortalController extends ManaBlockController {
 
     @Override
     protected void loadExtra(CompoundTag tag) {
+        inventory.clear();
+        var inputs = tag.getCompound("inputs");
+        if (inputs != null) for (var id : inputs.keySet()) {
+            long count = inputs.getLong(id, 0);
+            if (count > 0) inventory.put(id, count);
+        }
         this.open = tag.getBoolean("open", false);
         this.frameAlongX = tag.containsKey(FRAME_ALONG_X) ? tag.getBoolean(FRAME_ALONG_X, false) : null;
         this.maintainTick = tag.getInt("maintainTick", 0);

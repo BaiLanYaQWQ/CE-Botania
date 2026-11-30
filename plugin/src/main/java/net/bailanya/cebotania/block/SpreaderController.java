@@ -1,11 +1,15 @@
 package net.bailanya.cebotania.block;
 
+import net.bailanya.cebotania.core.BotaniaRuntime;
 import net.bailanya.cebotania.platform.Platform;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.core.world.CEWorld;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.util.Vector;
 
 /**
  * 魔力发射器：从附近的产魔花吸魔力，攒够就往朝向方向打。
@@ -25,20 +29,24 @@ public final class SpreaderController extends ManaBlockController {
 
     /** 发射器变体（对应上游 ManaSpreaderBlock.Variant）。 */
     public enum Variant {
-        MANA(1000L, 160L, 1.0f, false),
-        REDSTONE(1000L, 160L, 1.0f, true),
-        ELVEN(1000L, 240L, 1.25f, false),
-        GAIA(6400L, 640L, 2.0f, false);
+        MANA(1000L, 160L, 1.0f, 60, 4, false),
+        REDSTONE(1000L, 160L, 1.0f, 60, 4, true),
+        ELVEN(1000L, 240L, 1.25f, 80, 4, false),
+        GAIA(6400L, 640L, 2.0f, 120, 20, false);
 
         public final long capacity;
         public final long burst;
         public final float speed;
+        final int preLossTicks;
+        final int lossPerTick;
         public final boolean needsRedstone;
 
-        Variant(long capacity, long burst, float speed, boolean needsRedstone) {
+        Variant(long capacity, long burst, float speed, int preLossTicks, int lossPerTick, boolean needsRedstone) {
             this.capacity = capacity;
             this.burst = burst;
             this.speed = speed;
+            this.preLossTicks = preLossTicks;
+            this.lossPerTick = lossPerTick;
             this.needsRedstone = needsRedstone;
         }
     }
@@ -78,18 +86,8 @@ public final class SpreaderController extends ManaBlockController {
     private static final long PULL_PER_TICK = 200L;
     /** 两次发射之间的刻数。 */
     private static final int BURST_INTERVAL = 10;
-    /** 视觉粒子：飞完一格约 20 刻（按变体速度缩短）。 */
-    private static final int PARTICLE_TRAVEL = 20;
-    private static final int PARTICLE_GAP = 60;
-
     private int cooldown;
     private int tickDebug;
-
-    /** 飞行中的魔力粒子：进度 -1 = 没在飞。 */
-    private int particleProgress = -1;
-    private org.bukkit.Location particleFrom;
-    private org.bukkit.Location particleTo;
-    private int particleCooldown;
 
     /** 被森林法杖绑定过来的花（坐标）；null = 吸附近所有花。 */
     private String boundFlower;
@@ -205,10 +203,6 @@ public final class SpreaderController extends ManaBlockController {
 
     public void tick(CEWorld ceWorld, BlockPos pos) {
         this.tickDebug++;
-        advanceParticle();
-        if (this.particleCooldown > 0) {
-            this.particleCooldown--;
-        }
         if (this.cooldown > 0) {
             this.cooldown--;
         }
@@ -227,50 +221,41 @@ public final class SpreaderController extends ManaBlockController {
             if (variant.needsRedstone && !hasRedstoneSignal(ceWorld, pos)) {
                 return;
             }
-            ManaBlockController target = targetAhead(ceWorld, pos);
+            var bus = BotaniaRuntime.tickBus();
+            var bukkit = Platform.bukkit(ceWorld);
+            if (bus == null || bukkit == null || bus.bursts().inFlight(bukkit, pos)) return;
+            var dir = facingDir();
+            var direction = new Vector(dir.stepX(), dir.stepY(), dir.stepZ());
+            var start = new Location(bukkit, pos.x() + 0.5, pos.y() + (0.5 - 1.0 / 1024), pos.z() + 0.5);
+            var target = targetAhead(ceWorld, pos, start, direction);
             if (target != null) {
-                long sent = target.insert(Math.min(this.mana, variant.burst));
-                if (sent > 0) {
+                long sent = Math.min(Math.min(this.mana, variant.burst), target.room());
+                if (sent > 0 && bus.bursts().launch(start, pos, direction, variant, sent)) {
                     extract(sent);
                     this.cooldown = BURST_INTERVAL;
-                    if (this.particleCooldown <= 0) {
-                        launchParticle(ceWorld, pos, target);
-                    }
                 }
             }
         }
     }
 
     /** 沿朝向找第一个能收魔力的方块。 */
-    private ManaBlockController targetAhead(CEWorld ceWorld, BlockPos pos) {
-        var dir = facingDir();
+    private ManaBlockController targetAhead(CEWorld ceWorld, BlockPos pos, Location start, Vector direction) {
+        World world = start.getWorld();
         for (int step = 1; step <= FIND_RADIUS; step++) {
             BlockPos probe = new BlockPos(
-                    pos.x() + dir.stepX() * step,
-                    pos.y() + dir.stepY() * step,
-                    pos.z() + dir.stepZ() * step);
-            BlockEntity entity = ceWorld.getBlockEntityAtIfLoaded(probe);
-            if (entity == null) {
-                continue;
+                    pos.x() + (int) direction.getX() * step,
+                    pos.y() + (int) direction.getY() * step,
+                    pos.z() + (int) direction.getZ() * step);
+            if (probe.y() < world.getMinHeight() || probe.y() >= world.getMaxHeight()
+                    || !world.isChunkLoaded(probe.x() >> 4, probe.z() >> 4)) return null;
+            var receiver = ManaBursts.receiver(ceWorld.getBlockEntityAtIfLoaded(probe));
+            if (receiver != null) {
+                if (receiver.room() <= 0) return null;
+                if (receiver instanceof RunicAltarController altar && !altar.wantsMana()) return null;
+                if (receiver instanceof SpreaderController next && !next.leadsToReceiver(0)) return null;
+                return receiver;
             }
-            ManaPoolController pool = entity.controller.get(ManaPoolController.class, 0);
-            if (pool != null && pool.room() > 0) {
-                return pool;
-            }
-            var brewery = entity.controller.get(BreweryController.class, 0);
-            if (brewery != null && brewery.room() > 0) return brewery;
-            RunicAltarController altar = entity.controller.get(RunicAltarController.class, 0);
-            if (altar != null && altar.room() > 0 && altar.wantsMana()) {
-                return altar;
-            }
-            // 遇到发射器：能接力就接力，不能接力就**挡住**（不穿过它去找后面的池子）
-            SpreaderController next = entity.controller.get(SpreaderController.class, 0);
-            if (next != null && next != this) {
-                if (next.room() > 0 && next.leadsToReceiver(0)) {
-                    return next;
-                }
-                return null;   // 拦下：这台发射器的下游没有接收方
-            }
+            if (ManaBursts.blocks(world.getBlockAt(probe.x(), probe.y(), probe.z()), start, direction, step + 1)) return null;
         }
         return null;
     }
@@ -380,54 +365,6 @@ public final class SpreaderController extends ManaBlockController {
                     }
                 }
             }
-        }
-    }
-
-    // —— 视觉：隔几秒飞一颗魔力球 ——
-
-    private void launchParticle(CEWorld ceWorld, BlockPos pos, ManaBlockController target) {
-        org.bukkit.World bukkit = Platform.bukkit(ceWorld);
-        var targetPos = target.position();
-        if (bukkit == null || targetPos == null) {
-            return;
-        }
-        this.particleFrom = new org.bukkit.Location(bukkit,
-                pos.x() + 0.5, pos.y() + 0.75, pos.z() + 0.5);
-        this.particleTo = new org.bukkit.Location(bukkit,
-                targetPos.x() + 0.5, targetPos.y() + 0.6, targetPos.z() + 0.5);
-        this.particleProgress = 0;
-        this.particleCooldown = PARTICLE_GAP;
-    }
-
-    /** 推进飞行粒子：沿直线匀速走完，到终点炸一小簇。 */
-    private void advanceParticle() {
-        if (this.particleProgress < 0 || this.particleFrom == null || this.particleTo == null) {
-            return;
-        }
-        org.bukkit.World world = this.particleFrom.getWorld();
-        if (world == null) {
-            this.particleProgress = -1;
-            return;
-        }
-        double t = Math.min(1.0, this.particleProgress / (double) PARTICLE_TRAVEL);
-        var point = this.particleFrom.clone().add(
-                (this.particleTo.getX() - this.particleFrom.getX()) * t,
-                (this.particleTo.getY() - this.particleFrom.getY()) * t,
-                (this.particleTo.getZ() - this.particleFrom.getZ()) * t);
-        try {
-            world.spawnParticle(org.bukkit.Particle.END_ROD, point, 2, 0.02, 0.02, 0.02, 0.0);
-        } catch (Throwable ignored) {
-            // 粒子缺失不影响功能
-        }
-        this.particleProgress++;
-        if (this.particleProgress > PARTICLE_TRAVEL) {
-            try {
-                world.spawnParticle(org.bukkit.Particle.SOUL_FIRE_FLAME,
-                        this.particleTo, 6, 0.25, 0.15, 0.25, 0.01);
-            } catch (Throwable ignored) {
-                // 同上
-            }
-            this.particleProgress = -1;
         }
     }
 

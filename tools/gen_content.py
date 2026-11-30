@@ -520,6 +520,12 @@ def gen_render_items(names: list[str], idx: Index) -> str:
                 lines.extend(render_item(renderer, model, name))
             continue
         model = idx.default_model(name) or ""
+        if name in PYLON_LEAF_DISTANCE:
+            # Keep the CE renderer index for discovery of existing pylons in saved chunks.
+            lines.extend(render_item(f"render/{name}", "botania:block/empty", name))
+            for part in ("ring", "crystal"):
+                lines.extend(render_item(f"render/{name}_{part}", f"botania:block/{name}_{part}", name))
+            continue
         if name.startswith("potted_"):
             definition = json.loads((MODELS_DIR / (model.split(":", 1)[-1] + ".json")).read_text())
             plant = definition["textures"]["plant"]
@@ -919,6 +925,11 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
         if wild_flower(name):
             # 野花不掉方块：原版是打掉直接掉花瓣（插件里的 PetalDropListener 负责）
             lines.append("    loot: {}")
+        elif name == "enchanted_soil":
+            lines.extend([
+                "    loot:", "      pools:", "        - rolls: 1", "          entries:",
+                "            - type: item", "              item: minecraft:dirt",
+            ])
         elif steps == "slab":
             lines.extend(slab_loot(name))
         else:
@@ -973,7 +984,7 @@ UNSTACKABLE_HINTS = (
     "slingshot", "astrolabe", "sextant", "clip", "cacophonium", "dice",
     "obedience_stick", "incense_stick", "flower_bag", "bauble_box",
     "spark_changer", "temperance_stone", "diva_charm", "black_hole_talisman",
-    "third_eye", "monocle", "crafting_halo", "auto_crafting_halo",
+    "third_eye", "flight_tiara", "tiny_planet", "monocle", "crafting_halo", "auto_crafting_halo",
     "laputa_shard", "goddess_charm", "keep_ivy", "itemfinder",
     "astrolabe", "sextant", "clip", "open_bucket", "slime_bottle",
     "ender_dagger", "crystal_bow",
@@ -1162,7 +1173,7 @@ def gen_categories(idx: Index, flowers: set[str], skip: set[str]) -> str:
             groups["tools"].append(full)
         elif any(hint in name for hint in MATERIAL_HINTS):
             groups["materials"].append(full)
-        else:
+        elif not name.startswith("cosmetic_"):
             groups["misc"].append(full)
     for name in sorted(idx.block_set):
         if SKIP_FLOWER(name):
@@ -1222,7 +1233,10 @@ def gen_lang(en_out: dict[str, str], zh_out: dict[str, str]) -> tuple[str, str]:
             body.append(f"    {k}: {yaml_str(data[k])}")
         return "\n".join(body) + "\n"
 
-    return build("zh_cn", zh_out), build("en_us", en_out)
+    return (
+        build("zh_cn", {**zh_out, "botania.hud.flight_dash": "冲刺冷却"}),
+        build("en_us", {**en_out, "botania.hud.flight_dash": "Dash Cooldown"}),
+    )
 
 
 def write_block_items(idx: Index, block_entries: list[str], en: dict, zh: dict) -> None:

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "botania:gui/baubles/face"
+  },
+  "gui_light": "front"
+}

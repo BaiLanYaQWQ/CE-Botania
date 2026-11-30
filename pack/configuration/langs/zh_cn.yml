@@ -614,6 +614,7 @@ lang:
     botania.category.materials: '材料与符文'
     botania.category.misc: '其他'
     botania.category.tools: '工具与饰品'
+    botania.hud.flight_dash: '冲刺冷却'
     botania.item.ancient_will_ahrim: '艾琳的意志'
     botania.item.ancient_will_dharok: '达洛克的意志'
     botania.item.ancient_will_guthan: '古赞的意志'
@@ -729,6 +730,7 @@ lang:
     botania.item.flower_bag: '采花袋'
     botania.item.flugel_eye: '天翼族之眼'
     botania.item.gaia_ingot: '盖亚魂锭'
+    botania.item.gaia_shadow: gaia_shadow
     botania.item.ghost_rail: '幻影轨道'
     botania.item.glass_pickaxe: '玻璃镐'
     botania.item.goddess_charm: '仁慈女神的链饰'

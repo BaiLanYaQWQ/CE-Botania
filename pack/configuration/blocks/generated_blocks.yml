@@ -3437,7 +3437,7 @@ blocks:
         - rolls: 1
           entries:
             - type: item
-              item: botania:enchanted_soil
+              item: minecraft:dirt
   botania:enchanter:
     state:
       auto_state: solid

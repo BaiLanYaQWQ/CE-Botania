@@ -1012,7 +1012,21 @@ items:
     material: paper
     model:
       type: minecraft:model
-      path: botania:block/gaia_pylon
+      path: botania:block/empty
+    data:
+      item_name: '<!i><white><lang:botania.block.gaia_pylon>'
+  botania:render/gaia_pylon_ring:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/gaia_pylon_ring
+    data:
+      item_name: '<!i><white><lang:botania.block.gaia_pylon>'
+  botania:render/gaia_pylon_crystal:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/gaia_pylon_crystal
     data:
       item_name: '<!i><white><lang:botania.block.gaia_pylon>'
   botania:render/gaia_spreader:
@@ -1768,7 +1782,21 @@ items:
     material: paper
     model:
       type: minecraft:model
-      path: botania:block/mana_pylon
+      path: botania:block/empty
+    data:
+      item_name: '<!i><white><lang:botania.block.mana_pylon>'
+  botania:render/mana_pylon_ring:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/mana_pylon_ring
+    data:
+      item_name: '<!i><white><lang:botania.block.mana_pylon>'
+  botania:render/mana_pylon_crystal:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/mana_pylon_crystal
     data:
       item_name: '<!i><white><lang:botania.block.mana_pylon>'
   botania:render/mana_quartz_slab:
@@ -3476,7 +3504,21 @@ items:
     material: paper
     model:
       type: minecraft:model
-      path: botania:block/natura_pylon
+      path: botania:block/empty
+    data:
+      item_name: '<!i><white><lang:botania.block.natura_pylon>'
+  botania:render/natura_pylon_ring:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/natura_pylon_ring
+    data:
+      item_name: '<!i><white><lang:botania.block.natura_pylon>'
+  botania:render/natura_pylon_crystal:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/natura_pylon_crystal
     data:
       item_name: '<!i><white><lang:botania.block.natura_pylon>'
   botania:render/nightshade_motif:
