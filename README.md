@@ -1,4 +1,8 @@
-# <img src="assets/readme/icon.png" width="32" height="32" alt=""> CeBotania —— 用 CraftEngine 还原植物魔法
+<p align="center">
+  <img src="assets/readme/icon.png" width="96" height="96" alt="精灵版植物魔法辞典">
+</p>
+
+# CeBotania —— 用 CraftEngine 还原植物魔法
 
 > **1.0.7 正式版 · 2026 年 11 月 30 日**
 >

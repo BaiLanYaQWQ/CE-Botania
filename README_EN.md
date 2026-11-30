@@ -1,4 +1,8 @@
-# <img src="assets/readme/icon.png" width="32" height="32" alt=""> CeBotania — Recreating Botania on CraftEngine
+<p align="center">
+  <img src="assets/readme/icon.png" width="96" height="96" alt="Elven Lexica Botania">
+</p>
+
+# CeBotania — Recreating Botania on CraftEngine
 
 > **1.0.7 · Official release · November 30, 2026**
 >
