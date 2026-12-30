@@ -43,12 +43,20 @@ public final class ManaBursts {
         active.clear();
     }
 
+    static DeviceController trigger(BlockEntity entity) {
+        if (entity == null) return null;
+        var timer = entity.controller.get(HourglassController.class, 0);
+        return timer != null ? timer : entity.controller.get(AnimatedTorchController.class, 0);
+    }
+
     static ManaBlockController receiver(BlockEntity entity) {
         if (entity == null) return null;
         var pool = entity.controller.get(ManaPoolController.class, 0);
         if (pool != null) return pool;
         var brewery = entity.controller.get(BreweryController.class, 0);
         if (brewery != null) return brewery;
+        var avatar = entity.controller.get(AvatarController.class, 0);
+        if (avatar != null) return avatar;
         var altar = entity.controller.get(RunicAltarController.class, 0);
         return altar != null ? altar : entity.controller.get(SpreaderController.class, 0);
     }
@@ -111,7 +119,13 @@ public final class ManaBursts {
                 if (leftSource) {
                     var block = world.getBlockAt(x, y, z);
                     if (!block.equals(previous)) {
-                        var receiver = receiver(storage.getBlockEntityAtIfLoaded(pos));
+                        var entity = storage.getBlockEntityAtIfLoaded(pos);
+                        var trigger = trigger(entity);
+                        if (trigger != null) {
+                            trigger.onBurst();
+                            return true;
+                        }
+                        var receiver = receiver(entity);
                         if (receiver != null) {
                             receiver.insert(mana);
                             return true;

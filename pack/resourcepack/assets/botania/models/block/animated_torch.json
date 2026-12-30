@@ -1,5 +1,83 @@
 {
+  "ambientocclusion": false,
   "textures": {
-    "particle": "minecraft:block/redstone_torch"
-  }
+    "particle": "#torch",
+    "torch": "minecraft:block/redstone_torch"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        2,
+        3
+      ],
+      "to": [
+        9,
+        4,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#torch",
+          "uv": [
+            7,
+            6,
+            9,
+            8
+          ],
+          "rotation": 0
+        },
+        "south": {
+          "texture": "#torch",
+          "uv": [
+            7,
+            14,
+            9,
+            16
+          ],
+          "rotation": 0
+        },
+        "up": {
+          "texture": "#torch",
+          "uv": [
+            7,
+            6,
+            9,
+            16
+          ],
+          "rotation": 0
+        },
+        "down": {
+          "texture": "#torch",
+          "uv": [
+            7,
+            6,
+            9,
+            16
+          ],
+          "rotation": 180
+        },
+        "east": {
+          "texture": "#torch",
+          "uv": [
+            7,
+            6,
+            9,
+            16
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#torch",
+          "uv": [
+            7,
+            6,
+            9,
+            16
+          ],
+          "rotation": 270
+        }
+      }
+    }
+  ]
 }

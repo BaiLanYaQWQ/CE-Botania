@@ -21,6 +21,8 @@ import json
 import sys
 from pathlib import Path
 
+from decorative_blocks import is_removed_block
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "build" / "recipes" / "vanilla_crafting.json"
 OUT = ROOT / "pack" / "configuration" / "recipes" / "generated_recipes.yml"
@@ -188,6 +190,10 @@ def main() -> int:
         if ("floating_" in path or (path.startswith("apothecary_") and path != "apothecary_default")
                 or path == "laputa_shard"):
             continue
+        if is_removed_block(recipe["result"][0]):
+            continue
+        if any(is_removed_block(item) for item in recipe["ingredients"].values()):
+            raise ValueError(f"{recipe['id']} uses a removed decorative block")
         converted.append(recipe)
         if path == "redstone_root":
             converted.append({**recipe, "id": "botania:redstone_root_from_grass",

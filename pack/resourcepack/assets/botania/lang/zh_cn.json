@@ -28,5 +28,12 @@
   "effect.botania.emptiness": "空虚",
   "effect.botania.bloodthirst": "嗜血",
   "effect.botania.clear": "赦免",
-  "botania.subtitle.incensePlateIgnite": "点燃香盘"
+  "botania.subtitle.incensePlateIgnite": "点燃香盘",
+  "botania.lexicon.structure.portal_frame": "正视图，沿 X 或 Z 轴\nW 活木原木 ×8\nG 微光活木原木 ×3\nC 底层中央放核心\n. 通道空  - 四角可省",
+  "botania.lexicon.structure.portal_power": "供能示例，与门同平面\nP 自然水晶 M 魔力池\nC 核心，左右各三格\n水晶紧贴池子正上方\n至少两组，位置可调整",
+  "botania.lexicon.structure.portal_activation": "以核心为原点，每个魔力池的 X、Y、Z 偏移均须在 ±5 格内。池子合计储有 200,000 魔力后，用森林法杖右击核心开启。",
+  "botania.lexicon.structure.portal_compatibility": "上游要求 3 块微光活木原木，并以自然水晶位置算范围。本服门框所用 11 块原木可以全用普通活木，原木朝向不限；供能范围从魔力池算，也接受其他水晶。",
+  "botania.lexicon.structure.terra_operation": "给魔力池和泰拉凝聚板各装一个火花，让池子给板供魔。等板储满 500,000 魔力，将魔力钢锭、魔力钻石和魔力珍珠各一份丢在板上。右击凝聚板，获得 1 枚泰拉钢锭。",
+  "botania.lexicon.structure.terra_compatibility": "本服底座使用普通活石及原版青金石块。上游也允许用微光石替代活石。",
+  "botania.lexicon.structure.terra_plate": "两层俯视，朝向不限\nT 泰拉凝聚板居中\nR 活石 ×5（角和中心）\nL 青金石块 ×4（边中）\n. 无需放置"
 }

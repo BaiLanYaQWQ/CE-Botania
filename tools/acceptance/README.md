@@ -6,9 +6,54 @@
 python3 tools/acceptance/run.py
 ```
 
-默认使用本机已初始化且已接受 EULA 的 `Server/` 作为模板。干净检出可用 `--server-template /绝对路径/Server` 指向现有 Leaves 26.3、CraftEngine 26.9.2 测试服。模板需包含服务端 JAR、运行库、缓存，以及已启用延迟配置加载的 CraftEngine 配置和基础资源。本项目测试模板设有 `block.serverside-blocks: 18000`。已有完整 Gradle 缓存时可以加 `--offline`。
+默认使用本机已初始化且已接受 EULA 的 `Server/` 作为模板。干净检出可用 `--server-template /绝对路径/Server` 指向现有 Leaves 26.3、CraftEngine 测试服。模板需包含服务端 JAR、运行库、缓存，以及已启用延迟配置加载的 CraftEngine 配置和基础资源。本项目测试模板设有 `block.serverside-blocks: 18000`。已有完整 Gradle 缓存时可以加 `--offline`。
 
-脚本构建生产插件和独立探针，在临时目录启动一份使用当前仓库资源包的测试服。它创建固定种子的平坦主世界，以本机回环地址监听，使用控制台执行 `ceaccept`。探针逐种对比 103 种盆栽与原版花盆的碰撞，并使用 Leaves 测试玩家检查台阶和楼梯，以及玻璃板、栅栏、栅栏门和墙的连接、开关与碰撞。它还核对四种魔力池的盆体碰撞和四种魔力发射器的全部六个朝向，并在测试世界放置真实方块和掉落物，检查两种朝向的精灵门、门外物品、新区块自然生成的神秘花，以及火花跨区块的距离边界和卸载重载后的魔力传输。精灵门开启通过生产代码完成，玩家手持法杖的交互需要另行实测。
+默认使用模板里的 CraftEngine。可以用 `--craftengine` 指定 Modrinth 下载的 Paper JAR，在临时副本中单独验证其他版本。`--offline` 只控制 Gradle，CraftEngine 首次启动仍可能下载运行库。
+
+```bash
+python3 tools/acceptance/run.py --craftengine /path/to/craft-engine-paper-plugin-26.12.1.jar
+```
+
+脚本构建生产插件、独立探针和 `CE-Botania-pack.zip`，将分发用内层 ZIP 解压至临时测试服。它创建固定种子的平坦主世界，以本机回环地址监听，使用控制台执行 `ceaccept`。模板中的世界、玩家及插件不会被改动。
+
+要验证旧档，使用 `--upgrade-from` 指向保留的旧版分发 ZIP，或包含旧 JAR 和配套 `CE-Botania-pack.zip` 的目录。旧正式版 1.0.7 使用模板的 CE 26.9.2，753 状态的过渡构建也可用较新的 CE。
+
+```bash
+python3 tools/acceptance/run.py --offline --upgrade-from /path/to/previous/CE-Botania-1.0.7.zip
+```
+
+脚本用旧版执行 `ceaccept seed`，在强制加载和按需加载的区块内放置全部旧装饰，保存木桶、命名背包物品、末影箱、16 色盆栽和一座有魔力的池子。保留世界和 CE 缓存，完整替换插件和 CE 包。两次冷启动均执行 `ceaccept verify`，核对旧版的 330 种或过渡版的 164 种替换、容器和背包数量、台阶含水及栅栏门朝向与开关。对应日志为 `legacy.log`、`upgrade.log` 和 `restart.log`。随后单独建新服执行完整验收。
+
+### 可选的浮空花家具包
+
+用 Python 3 和 PyYAML 生成独立的 36 种功能浮空花家具包。它依赖配套的轻量版，两个发行包都会附带它，需单独安装。
+
+```bash
+python3 tools/gen_floating_furniture.py
+python3 tools/acceptance/run.py --offline --floating plugin/build/libs/CE-Botania-floating-furniture.zip
+```
+
+脚本将可选包解压到副本的 `plugins/CraftEngine/resources/botania_floating/`。第一轮用功能花、草地之种、泥土合成并放置 36 种浮空家具，拆掉支撑后检查碰撞、旋转、浮动、弱磁兰、铭刻莲 499 和 500 魔力的差异，以及气泡铃排水和复原。第二轮冷启动恢复全部家具，核对每种只掉一件，移除后弱磁兰不再生效。第三轮检查无残留显示实体，生成包里有 36 份模型，方块状态仍为 353。日志在 `float-place.log`、`float-remove.log`、`server.log`。
+
+通过后会在同一验收目录生成 `cebotania-blocks.json`。要复核全部功能和模型，使用同一批构建生成的托管 ZIP，运行 `python3 -B tools/audit_blocks.py plugin/build/acceptance/run-目录 --client 资源包.zip --carriers 对应缓存/visual_block_states.json`。需要 PyYAML 和 Pillow。默认输出本地 `docs/方块功能与模型排查.csv`。分类依据包含人工核对的代码入口，新增行为时同步更新。
+
+### 自解压版和普通版
+
+```bash
+plugin/gradlew -p plugin releaseZip
+python3 -B tools/acceptance/run.py --offline --auto-pack --floating plugin/build/libs/CE-Botania-floating-furniture.zip
+python3 -B tools/acceptance/run.py --offline --upgrade-from /path/to/CE-Botania-1.0.7.zip
+```
+
+自解压验收只复制 AutoPack JAR，不预装核心 CE 包。普通版使用独立 ZIP。两条路径都逐文件比对安装结果，并核对管理记录仅存在于自解压版。记录在 `pack-check.txt`。升级探针也支持上一版轻量测试目录，核对原单格花上方的空位与占位、沙漏锁定和计时、化身法杖与余额的重启恢复。
+
+### 完整验收
+
+装置探针用真实红石线、漏斗、发射器和测试玩家检查四类沙漏材料、4 刻红石脉冲、锁定、切换及相邻火把。化身检查六种法杖、取回物品元数据、魔力阈值和余额、助跳、火环、导弹与临时桥。摆放探针覆盖干湿和四个水平方向。16 色高神秘花逐色破坏上下两格，验证单次掉落、上方受阻、无效地面及移除支撑。
+
+轻量版探针直接读取 CE 注册表，要求 280 种方块、353 个状态，已下架 ID 不能再作为方块或物品注册。它对比 16 色神秘花盆栽与原版花盆的碰撞，检查两种台阶的放置、掉落与碰撞，在工作台合成台阶、稀释魔力池、风箱和七种石英块，核对七种石英块在炼金催化器上方的拆解，并检查玻璃板配方已经失效。辞典检查覆盖目录链接、244 个词条、三张多方块图和配方页，同时在 CE 实际生成的客户端包中核对辞典字体、图集和盆栽模型。
+
+探针还核对四种魔力池的选中框高度、底面支撑与盆体碰撞和四种魔力发射器的全部六个朝向，并在测试世界放置真实方块和掉落物，检查两种朝向的精灵门、门外物品、新区块自然生成的神秘花，以及火花跨区块的距离边界和卸载重载后的魔力传输。精灵门开启通过生产代码完成，玩家手持法杖的交互需要另行实测。
 
 生产线探针逐一检查红石、萤石粉在三种池底的产物和扣魔，覆盖手持、掉落物与余额不足的情况。两种朝向的精灵门均测单件、分堆和有余数的源质钢交易。祭坛探针用火花补满 22,500 魔力，验证命名牌和成书头颅、带名称的符文返还、创造模式及旧存档。产魔花探针持续取走炽玫瑰的魔力，验证整轮与冷却期重喂，同时检查噬草花的进食历史、范围和余量门槛。
 
@@ -42,4 +87,4 @@ python3 tools/acceptance/run.py
 
 弱磁兰探针在测试服种下普通和小型弱磁兰。普通与高级磁化指环分别检查玩家脚底和掉落物实体坐标距花心 5 格或 1 格时的吸引速度，覆盖边界内外各 1/64 格、恰好位于球面和斜向越出球面的情况。每组在未供电、相邻放置红石块和移除红石块后三种状态下重复。
 
-终端显示各场景结果。成功返回 0，失败或超时返回非零。每次运行的完整日志和生产插件 SHA-256 保存在 `plugin/build/acceptance/run-*/`，服务端退出后清理临时世界。
+终端显示各场景结果。成功返回 0，失败或超时返回非零。每次运行的完整日志、插件及 CE 包的 SHA-256 保存在 `plugin/build/acceptance/run-*/`，服务端退出后清理临时世界。

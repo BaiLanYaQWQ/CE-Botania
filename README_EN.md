@@ -4,11 +4,13 @@
 
 # CeBotania — Recreating Botania on CraftEngine
 
-> **1.0.7 · Official release · November 30, 2026**
+> **1.0.8 · Official release · December 30, 2026**
 >
-> This release adds the Gaia Guardian, three relic rings, flight with a HUD, seed planting and incense. It also fixes model refresh when placing or breaking the three pylons. The download includes the plugin JAR and matching CraftEngine pack.
+> Use the Hovering Hourglass for timed redstone pulses and the Livingwood Avatar to cast with six rods. All 16 Tall Mystical Flowers now occupy two blocks. Both downloads include 36 optional functional floating flowers.
 
-[Download 1.0.7](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.7) · [English changelog](CHANGELOG_EN.md) · [中文更新日志](CHANGELOG.md)
+**Choose one edition** · [Manual ZIP](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.8/CE-Botania-1.0.8.zip) · [AutoPack ZIP](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.8/CE-Botania-1.0.8-AutoPack.zip) · [Installation](#installation)
+
+[English changelog](docs/CHANGELOG-2026-12-30-EN.md) · [中文更新日志](docs/更新日志-2026-12-30.md) · [All releases](CHANGELOG_EN.md)
 
 [中文](README.md) | English
 
@@ -75,7 +77,7 @@ Forge (mod) to Paper (plugin) and claims no rights over the original assets.
 | Feature | Status | Notes |
 |---|---|---|
 | Mystical flower worldgen | ✅ | 16 colours, scattered on grass in new chunks |
-| Breaking flowers drops petals | ✅ | 2–3 petals of matching colour; shears drop the whole flower |
+| Harvesting single-block mystical flowers | ✅ | 2–3 petals of matching colour; shears drop the whole flower |
 | Petal apothecary | ✅ | Fill with water → insert → output drops; **44 recipes**, one apothecary crafts them all |
 | Generating flowers | ✅ | **10 types**; Endoflame now burns continuously (one coal = 800 mana over 40 s) |
 | Functional flowers | ✅ | **20 types**, costs and intervals aligned with upstream |
@@ -88,17 +90,19 @@ Forge (mod) to Paper (plugin) and claims no rights over the original assets.
 | Pure daisy | ✅ | 3×3×1 area, 40-tick delay per conversion |
 | Manasteel tools & armour | ✅ | Values match upstream, mana repairs durability |
 | Wand of the Forest | ✅ | Inspect mana, show flower info, bind flowers, rotate spreaders |
-| **Lexicon** | ✅ | 11 chapters and 246 Chinese entries, illustrated indexes, crafting and machine diagrams, and a server recipe index |
+| **Lexicon** | ✅ | 11 chapters and 244 Chinese entries, illustrated indexes, crafting and machine diagrams, a server recipe index and 3 multiblock diagrams |
 | **Terrasteel line** | ✅ | Agglomeration plate + three tools (3×3 mine / tree felling / beam) |
 | **Alfheim portal** | ✅ | 11-block livingwood frame (both orientations) + states + 14 trades. Two Manasteel Ingots or Blocks yield one Elementium Ingot or Block. |
 | **Spark system** | ✅ | Installs on pools/altars/plates, 16-block radius, particles only on transfer |
-| Decorative block collision | ⚠️ | Slabs, stairs, panes, fences, gates and walls have placement-dependent shapes. |
+| Lightweight decorations | ✅ | Livingrock and livingwood slabs, plus all 16 colours of potted mystical flowers with vanilla pot collision. |
 
-**Distribution contents** include 610 block definitions, 1,682 item definitions (including render items), and 640 CraftEngine recipes. The plugin also loads 61 tag groups.
+**The 1.0.8 lightweight pack** includes 280 blocks, 848 item definitions (including render items), 438 CraftEngine recipes and 61 tag groups. The optional pack adds 36 furniture items and recipes.
 
-Some decorative blocks still have different collision shapes from upstream. Alfheim trades exchange items directly.
-(trades currently swap directly), and the mana prism.
+### Hourglass and avatar
 
+- Each item in a stack of sand, red sand or soul sand adds 1, 10 or 60 seconds respectively. Mana Powder counts incoming bursts. Each flip powers redstone at strength 15 for four ticks and triggers adjacent Animated Redstone Torches. Use the Wand of the Forest to lock or unlock manual access.
+- Right-click the Livingwood Avatar with a Rod of the Lands, Plentiful Mantle, Hells, Unstable Reservoir, Bifrost or Skies. Aim a spreader at it to supply mana. Redstone pauses casting. Right-click again to retrieve the rod and retain the balance. Aim the Wand of the Forest at a device to read its status.
+- Tall Mystical Flowers require two free blocks. Breaking either half in survival yields one flower of the same colour.
 
 ## Progression pipeline
 
@@ -124,7 +128,7 @@ Mystical flower --break--> petal --+--> petal apothecary (fill with water)
               Alfheim portal --> elementium / dreamwood / elf glass
 ```
 
-> **Note**: only **mystical flowers / shiny flowers / double flowers / mushrooms** drop petals.
+> Single-block mystical flowers, shimmering flowers and glimmering mushrooms can drop petals. Tall Mystical Flowers drop whole.
 > Vanilla flowers do **not** drop Botania petals.
 
 ## Floral Fertilizer and the Flower Pouch (1.0.6)
@@ -145,38 +149,32 @@ Both bows have 500 durability. The Livingwood Bow uses regular ammunition, draws
 
 ## Build and distribution
 
-Use JDK 25, Leaves 26.3 or a compatible Paper 26.3 server, and CraftEngine 26.9.2.
-
-The 51 slabs and 51 stairs define 4,386 states. Panes, fences, gates and walls define another 10,916 states. The test server uses `block.serverside-blocks: 18000` in `plugins/CraftEngine/config.yml`. Allow additional capacity for other packs and restart the server after changing this setting.
-Minecraft 26.3 clients connect with the server resource pack.
-
-From the repository root, run the Gradle wrapper and package the CraftEngine resource directory.
+Use JDK 25, Python 3 and PyYAML. The build targets the CraftEngine 26.12.1 API. Release tests use Leaves 26.3 and CraftEngine 26.9.2. Run the following command from the repository root.
 
 ```bash
-(cd plugin && ./gradlew releaseZip)
+plugin/gradlew -p plugin releaseZip
 ```
 
-Distribute `plugin/build/libs/CE-Botania-1.0.7.jar` with the matching
-`plugin/build/libs/CE-Botania-pack.zip`. The local distribution archive at
-`dist/ce-botania-latest/CE-Botania-1.0.7.zip` contains deployment instructions, the plugin JAR
-and the pack ZIP. The alpha packs under `dist/` are historical releases.
+Both editions are written to `dist/ce-botania-latest/` with identical gameplay and core CE resources.
+
+| Archive | Contents |
+| --- | --- |
+| `CE-Botania-1.0.8.zip` | Regular JAR, separate `CE-Botania-pack.zip`, optional floating flowers and installation notes |
+| `CE-Botania-1.0.8-AutoPack.zip` | AutoPack JAR with embedded core resources, optional floating flowers and installation notes |
 
 ## Installation
 
-1. Stop the server, place the new JAR in `plugins/` and move the old CeBotania JAR out of that directory.
-2. Back up and replace `plugins/CraftEngine/resources/botania/`. Extract the ZIP there, or copy the contents of `pack/` into it. The target directory should directly contain `pack.yml`, `configuration/`, `resourcepack/` and `blueprint/`.
-3. In CraftEngine's `config.yml`, enable delayed configuration loading so CeBotania can register its block behaviours first.
+1. Stop the server. Back up worlds, player data, plugins and CraftEngine. Preserve `CraftEngine/cache/`. When upgrading from 1.0.7 or switching editions, move the previous `botania/` outside CE's `resources/`.
+2. Install CraftEngine. Set `misc.delay-configuration-load: true` in its `config.yml`. Allow **353 Botania block states** in `block.serverside-blocks`, plus the requirements of other packs.
+3. Put **one CeBotania JAR** in `plugins/`. For the manual edition, extract `CE-Botania-pack.zip` into `plugins/CraftEngine/resources/botania/` with `pack.yml` at its root. AutoPack installs the pack on first startup and backs up unchanged managed packs before replacing them on upgrade. If you see `AutoPack PRESERVED`, a manual installation or local edits were left intact. Stop the server, move that directory outside resources, restart, then merge your changes from the backup.
+4. Optionally extract `CE-Botania-floating-furniture.zip` to `plugins/CraftEngine/resources/botania_floating/`. Remove any earlier trial pack first. Craft a floating flower by placing a functional flower, Pasture Seeds and dirt in one column from top to bottom.
+5. Start the server and run `ce workflow default` in the console. Distribute the regenerated client resource pack.
 
-   ```yaml
-   misc:
-     delay-configuration-load: true
-   ```
-
-4. Clear stale resource cache entries (`*.json` and `*.bin`) from `plugins/CraftEngine/cache/`, start the server and accept its updated resource pack. Use `/ce reload all` for pack-only changes. Restart for plugin JAR or block behaviour changes.
+Old decorations are [migrated](plugin/src/main/resources/data/retired_blocks.json) as chunks, inventories and items load. Appearance can change. Restore the full backup to roll back. Walk-through interaction outlines and vanilla display effects may differ from the mod.
 
 ## Acceptance tests
 
-Run from the repository root with an initialized Leaves 26.3 and CraftEngine 26.9.2
+Run from the repository root with an initialized Leaves 26.3 and CraftEngine
 test server template.
 
 ```bash

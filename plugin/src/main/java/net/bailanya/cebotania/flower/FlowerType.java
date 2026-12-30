@@ -99,6 +99,13 @@ public final class FlowerType {
         func("orechid", 17500, 100, "ore");
         func("orechid_ignem", 20000, 100, "ore_nether");
         func("marimorphosis", 12000, 100, "marble");
+        func("labellia", 500, 1, "rename");
+        func("bubbell", 4, 1, "bubble");
+        for (String base : new String[]{"agricarnation", "bellethorn", "bubbell", "clayconia",
+                "hopperhock", "jiyuulia", "marimorphosis", "rannuncarpus", "tangleberrie"}) {
+            FlowerType normal = BY_ID.get(base);
+            func(base + "_chibi", normal.manaPerAction, normal.intervalTicks, normal.logic + "_chibi");
+        }
     }
 
     public static FlowerType byId(String id) {
@@ -125,7 +132,9 @@ public final class FlowerType {
      * <p>产魔花说"怎么产魔"，功能花说"做什么事"，两者都带上消耗/产出。</p>
      */
     public String describe() {
-        String what = switch (this.logic) {
+        String what = switch (this.logic.replace("_chibi", "")) {
+            case "rename" -> "用命名牌为附近的生物与掉落物命名";
+            case "bubble" -> "暂时排开周围的水";
             case "grow" -> "催熟附近的作物（相当于骨粉）";
             case "heal" -> "治疗附近的玩家和被动生物";
             case "bloom" -> "在附近的草地/泥土上种出小花";

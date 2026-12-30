@@ -4,11 +4,13 @@
 
 # CeBotania —— 用 CraftEngine 还原植物魔法
 
-> **1.0.7 正式版 · 2026 年 11 月 30 日**
+> **1.0.8 正式版 · 2026 年 12 月 30 日**
 >
-> 本版加入盖亚守护者、三枚遗物戒指、带 HUD 的飞行饰品、草种播种和熏香，修复三种水晶放置与挖除时的模型刷新。下载包内含插件 JAR 和配套 CraftEngine 包。
+> 悬浮沙漏可以计时和输出红石信号，活木化身会使用六种法杖，16 色高神秘花支持双格放置与采集。轻量版另附 36 种可选功能浮空花。
 
-[下载 1.0.7 正式版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.7) · [中文更新日志](CHANGELOG.md) · [English changelog](CHANGELOG_EN.md)
+**选择一种安装方式**　[普通版 ZIP](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.8/CE-Botania-1.0.8.zip) · [自解压版 AutoPack ZIP](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.8/CE-Botania-1.0.8-AutoPack.zip) · [部署说明](#部署)
+
+[中文更新日志](docs/更新日志-2026-12-30.md) · [English changelog](docs/CHANGELOG-2026-12-30-EN.md) · [全部版本](CHANGELOG.md)
 
 中文 | [English](README_EN.md)
 
@@ -71,7 +73,7 @@
 | 环节 | 状态 | 说明 |
 |---|---|---|
 | 神秘花世界生成 | ✅ | 16 色，在新生成区块的草方块上自然出现 |
-| 打花掉花瓣 | ✅ | 2~3 个同色花瓣；剪刀可采集整朵花 |
+| 采集单格神秘花 | ✅ | 2~3 个同色花瓣；剪刀可采集整朵花 |
 | 花药台制花 | ✅ | 注水 → 投料 → 产物掉落；**44 条配方**，一种花药台可做全部花 |
 | 产魔花 | ✅ | **10 种**，火红莲改为持续燃烧（一块煤 40 秒产 800 魔力） |
 | 功能花 | ✅ | **20 种**，消耗与间隔对齐上游（农业/矿石/漏斗/播种/大理石…） |
@@ -84,17 +86,20 @@
 | 纯洁雏菊 | ✅ | 3×3×1 区域，40 tick 延迟转换（石头→活石、原木→活木…） |
 | 魔钢工具护甲 | ✅ | 数值对齐上游，消耗魔力顶耐久 |
 | 森林法杖 | ✅ | 查看魔力、显示功能说明、绑定花、旋转发射器 |
-| **植物魔法辞典** | ✅ | 11 章、246 个中文词条；图标目录、九宫格与机器配方图，附本服配方索引 |
+| **植物魔法辞典** | ✅ | 11 章、244 个中文词条，含图标目录、九宫格与机器配方图、本服配方索引和 3 张多方块结构图 |
 | 活根 / 红石根 | ✅ | 空手潜行右键泥土「翻土」得活根；红石 + 蕨/草合成红石根 |
 | **泰拉钢线** | ✅ | 凝聚板多结构 + 三件泰拉工具（3×3 挖掘 / 连锁砍树 / 剑气） |
 | **精灵传送门** | ✅ | 11 块活木框架（双朝向）+ 开关状态 + 14 条精灵交易。2 魔钢锭换 1 源质钢锭，块也按 2 换 1。 |
 | **火花系统** | ✅ | 装在池子/祭坛/凝聚板上，16 格圆形接力，只在实际搬运时出粒子 |
-| 装饰方块碰撞 | ⚠️ | 台阶、楼梯、玻璃板、栅栏、栅栏门和墙按相邻状态生成碰撞 |
+| 轻量版装饰 | ✅ | 保留活石、活木台阶和 16 色神秘花盆栽，盆栽碰撞与原版花盆一致 |
 
-**分发包内容**：610 个方块配置、1,682 个物品配置（含渲染用物品）、640 条 CraftEngine 配方。插件另加载 61 组标签。
+**1.0.8 轻量版**包含 280 种方块、848 个物品配置（含渲染用物品）、438 条 CraftEngine 配方和 61 组标签。可选浮空花包额外提供 36 种家具和配方。
 
-**仍有差异**：部分装饰方块碰撞与上游不同，精灵交易直接交换物品。
+### 沙漏与化身
 
+- 悬浮沙漏可放入一叠沙子、红沙或灵魂沙，每粒分别计时 1、10、60 秒。放入魔力粉时，按魔力脉冲数计数。每次翻转输出 4 刻的 15 级红石信号，也可驱动相邻的活化红石火把。用森林法杖右击可锁定或解锁手动装料。
+- 右击活木化身插入大地、占矿、地狱、弹幕、彩虹桥或天空法杖，再对准化身发射魔力脉冲。红石信号会暂停施法。再次右击可取回法杖并保留余额。手持森林法杖指向装置可查看状态。
+- 16 色高神秘花需要上下两格空位。生存模式破坏任一半，只掉落一朵同色高花。
 
 ## 管线怎么走
 
@@ -117,7 +122,7 @@
                         精灵传送门 ──> 源质钢/梦之木/精灵玻璃
 ```
 
-> **注意**：只有 **神秘花 / 微光花 / 高花 / 蘑菇** 会掉花瓣，**原版花不掉**。
+> 单格神秘花、荧光花和微光蘑菇可掉落花瓣。高神秘花整朵掉落。
 
 ## 花肥与采花袋（1.0.6）
 
@@ -137,34 +142,32 @@
 
 ## 构建与分发
 
-构建需要 JDK 25。服务端使用 Leaves 26.3 或兼容的 Paper 26.3 服务端，搭配 CraftEngine 26.9.2。Minecraft 26.3 客户端接受服务端资源包即可。
-
-台阶和楼梯共定义 4,386 个状态，玻璃板、栅栏、栅栏门和墙另外定义 10,916 个状态。在 `plugins/CraftEngine/config.yml` 中给 `block.serverside-blocks` 预留 18000 个名额（本项目测试值）。与其他大型包共服时需另计。修改容量后重启服务器。
-
-在仓库根目录运行：
+使用 JDK 25、Python 3 和 PyYAML。编译依赖 CraftEngine 26.12.1 API，发行验收使用 Leaves 26.3 和 CraftEngine 26.9.2。请从仓库根目录运行以下命令。
 
 ```bash
-(cd plugin && ./gradlew releaseZip)
+plugin/gradlew -p plugin releaseZip
 ```
 
-分发同一次构建的 `plugin/build/libs/CE-Botania-1.0.7.jar` 和 `plugin/build/libs/CE-Botania-pack.zip`。本地分发总包 `dist/ce-botania-latest/CE-Botania-1.0.7.zip` 内含部署说明、插件 JAR 和资源包 ZIP。`dist/` 中的 Alpha 资源包是历史版本。
+`dist/ce-botania-latest/` 同时生成以下两个发行包。两版的插件玩法和核心 CE 资源一致。
+
+| 发行包 | 内容 |
+| --- | --- |
+| `CE-Botania-1.0.8.zip` | 普通版 JAR、独立的 `CE-Botania-pack.zip`、可选浮空花包、部署说明 |
+| `CE-Botania-1.0.8-AutoPack.zip` | 内嵌核心 CE 包的 AutoPack JAR、可选浮空花包、部署说明 |
 
 ## 部署
 
-1. 停服，将新插件 JAR 放到服务端的 `plugins/`，并移走旧版 CeBotania JAR。
-2. 备份并替换 `plugins/CraftEngine/resources/botania/`。将资源包 ZIP 解压到该目录，或复制源码 `pack/` 内的文件。目标目录应直接包含 `pack.yml`、`configuration/`、`resourcepack/` 和 `blueprint/`。
-3. 编辑 CraftEngine 的 `config.yml`，使插件先注册方块行为，再由 CraftEngine 加载资源。
+1. 停服，备份世界、玩家数据、插件和整个 CraftEngine 目录。保留 `CraftEngine/cache/` 的状态映射。由 1.0.7 升级或切换版本时，先将旧的 `botania/` 移到 CE 的 `resources/` 之外。
+2. 安装 CraftEngine，在其 `config.yml` 中启用 `misc.delay-configuration-load: true`。为 `block.serverside-blocks` 分配足够容量。轻量版需要 **353 个方块状态**，另加服务器其他包的用量。
+3. **只安装一个 CeBotania JAR** 到 `plugins/`。普通版需将 `CE-Botania-pack.zip` 解压到 `plugins/CraftEngine/resources/botania/`，根部直接包含 `pack.yml`。自解压版会在第一次启动时自动安装。后续升级会备份并替换未修改的托管包。若日志显示 `AutoPack PRESERVED`，手装或修改过的目录已保留，需停服移出该目录再重启，最后比对备份合并改动。
+4. 可选的 `CE-Botania-floating-furniture.zip` 需单独解压到 `plugins/CraftEngine/resources/botania_floating/`。先移走旧试验包。按功能花、草地之种和泥土从上到下同列合成。
+5. 启动服务端，在控制台执行 `ce workflow default`，重新生成并分发客户端资源包。
 
-   ```yaml
-   misc:
-     delay-configuration-load: true
-   ```
-
-4. 更新资源包后清理 `plugins/CraftEngine/cache/` 下的旧资源缓存（`*.json` 和 `*.bin`），再启动服务端并让客户端接受新资源包。仅修改资源时可用 `/ce reload all` 重新加载，更新插件 JAR 或方块行为需要重启。
+**旧档迁移**在区块加载、玩家登录、容器打开及物品拾取时按[替换表](plugin/src/main/resources/data/retired_blocks.json)进行。已下架装饰换成相近的原版或保留方块，物品数量不变，外观可能改变。需要回退时请整体还原升级前的备份。
 
 ## 验收
 
-使用已初始化的 Leaves 26.3、CraftEngine 26.9.2 测试服作为模板，从仓库根目录运行：
+使用已初始化的 Leaves 26.3、CraftEngine 测试服作为模板，从仓库根目录运行：
 
 ```bash
 python3 tools/acceptance/run.py --server-template /path/to/Server
@@ -340,7 +343,7 @@ CraftEngine 的自定义方块要挂在一个**原版方块状态**上。一开�
 
 ## 已知限制
 
-- 部分功能装置的碰撞仍与模型有差异，详见碰撞排查表。
+- 部分功能装置的碰撞与模型有差异。酿造台、沙漏、化身和活化红石火把采用可穿过的交互选框。原版客户端的粒子、发光与法杖姿势可能与模组不同。
 - 花药台需要手持投入材料。
 - 魔力发射器尚未支持棱镜。
 - 神秘花在新生成区块自然出现。现有区块保留原来的花卉分布。

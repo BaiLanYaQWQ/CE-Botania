@@ -56,65 +56,11 @@
     },
     {
       "type": "bitmap",
-      "file": "botania:gui/entries/metamorphic_stones_0.png",
-      "height": 96,
-      "ascent": 7,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "botania:gui/entries/metamorphic_stones_1.png",
-      "height": 96,
-      "ascent": 7,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
       "file": "botania:gui/entries/spreader.png",
       "height": 96,
       "ascent": 7,
       "chars": [
         ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "botania:gui/entries/azulejos_0.png",
-      "height": 96,
-      "ascent": 7,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "botania:gui/entries/azulejos_1.png",
-      "height": 96,
-      "ascent": 7,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "botania:gui/entries/azulejos_2.png",
-      "height": 96,
-      "ascent": 7,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "botania:gui/entries/azulejos_3.png",
-      "height": 96,
-      "ascent": 7,
-      "chars": [
-        ""
       ]
     },
     {
@@ -532,102 +478,16 @@
         "",
         "",
         "",
-        "",
-        "",
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "botania:gui/lexicon/recipes_24.png",
+      "file": "botania:gui/lexicon/structures_00.png",
       "height": 70,
       "ascent": 7,
       "chars": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "botania:gui/lexicon/recipes_25.png",
-      "height": 70,
-      "ascent": 7,
-      "chars": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "botania:gui/lexicon/recipes_26.png",
-      "height": 70,
-      "ascent": 7,
-      "chars": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "botania:gui/lexicon/recipes_27.png",
-      "height": 70,
-      "ascent": 7,
-      "chars": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "botania:gui/lexicon/recipes_28.png",
-      "height": 70,
-      "ascent": 7,
-      "chars": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "botania:gui/lexicon/recipes_29.png",
-      "height": 70,
-      "ascent": 7,
-      "chars": [
-        "",
-        "",
-        "",
-        "",
-        "\u0000\u0000\u0000"
+        "\u0000"
       ]
     }
   ]

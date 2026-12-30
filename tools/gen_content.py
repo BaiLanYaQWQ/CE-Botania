@@ -25,6 +25,7 @@ import re
 import sys
 from pathlib import Path
 
+from decorative_blocks import is_removed_block
 from gen_connections import CONNECTION_TAGS, connection_kind, connection_render_models, connection_states
 from gen_steps import display_rotation, STEP_TAGS, slab_loot, step_kind, step_output_paths, step_render_models, step_states
 from gen_walls import WALL_TAG, is_wall, wall_render_models, wall_states
@@ -84,10 +85,12 @@ def yaml_str(s: str) -> str:
 class Index:
     def __init__(self) -> None:
         self.item_models = sorted(path.stem for path in (MODELS_DIR / "item").glob("*.json")
-                                  if path.stem not in RENDER_ONLY_ITEM_MODELS)
+                                  if path.stem not in RENDER_ONLY_ITEM_MODELS
+                                  and not is_removed_block(f"{NAMESPACE}:{path.stem}"))
         self.blockstates = {
             path.stem: json.loads(path.read_text(encoding="utf-8"))
             for path in sorted((ASSETS / "blockstates").glob("*.json"))
+            if not is_removed_block(f"{NAMESPACE}:{path.stem}")
         }
         self.item_set = set(self.item_models)
         self.block_set = set(self.blockstates)
@@ -188,11 +191,8 @@ def geometry_of(idx: Index, name: str) -> str:
     e = elements[0]
     if e.get("from") == [0, 0, 0] and e.get("to") == [16, 16, 16] and not e.get("rotation"):
         return "full"
-    # 只比"矮"的方块走实体渲染：整块宽度、高度不到 16 的（池子、台子、平台）
-    to = e.get("to") or [0, 0, 0]
-    if to[1] < 16:
-        return "partial"
-    return "full"
+    # The prism is 16 high but only 8 wide. A solid carrier also hides its neighbours.
+    return "partial"
 
 
 def is_cross_model(model: str | None, idx: Index) -> bool:
@@ -353,11 +353,10 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
         lines.append(f"    material: {base_material(name)}")
         lines.append("    model:")
         material, _, piece = name.rpartition("_")
-        if material in ARMOR_DEFENSE and piece in ("helmet", "chestplate"):
-            context, model = ("head", "helmet") if piece == "helmet" else ("fixed", "set")
+        if material in ARMOR_DEFENSE and piece == "helmet":
             lines.extend(["      type: minecraft:select", "      property: minecraft:display_context",
-                          "      cases:", f"        - when: {context}", "          model:",
-                          "            type: minecraft:model", f"            path: botania:item/extracted/{material}_{model}",
+                          "      cases:", "        - when: head", "          model:",
+                          "            type: minecraft:model", f"            path: botania:item/extracted/{material}_helmet",
                           "      fallback:", "        type: minecraft:model", f"        path: botania:item/{name}"])
         elif name in ("brew_vial", "brew_flask"):
             lines.extend(brew_model(name))
@@ -386,9 +385,10 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
         if name == "elementium_axe":
             lines.extend(["      components:", "        minecraft:weapon:",
                           "          item_damage_per_attack: 1", "          disable_blocking_for_seconds: 5.0"])
-        if name == "elementium_shears":
+        if name in ("elementium_shears", "king_key", "flugel_eye", "infinite_fruit"):
+            seconds, animation = {"flugel_eye": (2, "bow"), "infinite_fruit": (1.6, "eat")}.get(name, (3600, "bow"))
             lines.extend(["      components:", "        minecraft:consumable:",
-                          "          consume_seconds: 3600", "          animation: bow",
+                          f"          consume_seconds: {seconds}", f"          animation: {animation}",
                           "          sound: minecraft:intentionally_empty", "          has_consume_particles: false"])
         if name in ("blood_pendant", "incense_stick"):
             lines.extend(["      lore:", "        - '<!i><light_purple><lang:botaniamisc.notInfused>'"])
@@ -520,6 +520,8 @@ def gen_render_items(names: list[str], idx: Index) -> str:
                 lines.extend(render_item(renderer, model, name))
             continue
         model = idx.default_model(name) or ""
+        if name.endswith("_double_flower"):
+            lines.extend(render_item(f"render/{name}_top", f"botania:block/{name}_top", name))
         if name in PYLON_LEAF_DISTANCE:
             # Keep the CE renderer index for discovery of existing pylons in saved chunks.
             lines.extend(render_item(f"render/{name}", "botania:block/empty", name))
@@ -533,6 +535,11 @@ def gen_render_items(names: list[str], idx: Index) -> str:
                                      plant_texture=plant))
         else:
             lines.extend(render_item(f"render/{name}", model, name))
+    for machine, layers in {"hourglass": ("sand", "red_sand", "soul_sand", "mana_powder"),
+                            "avatar": ("dirt", "divining", "fire", "missile", "rainbow", "tornado")}.items():
+        for layer in layers:
+            part = f"{machine}_{layer}"
+            lines.extend(render_item(f"render/{part}", "botania:block/" + part, machine))
     for name, (model, translation) in EXTRA_RENDER_MODELS.items():
         lines.append("")
         lines.extend(render_item(f"render/{name}", f"botania:block/{model}", translation))
@@ -593,7 +600,9 @@ def gen_block_items(idx: Index, en: dict, zh: dict, skip: set[str]) -> str:
         lines.append("    data:")
         lines.append(f"      item_name: '<!i><white><lang:{NAMESPACE}.block.{name}>'")
         lines.append("    behavior:")
-        lines.append("      type: botania:slab_item" if step_kind(name) == "slab" else "      type: block_item")
+        item_behavior = ("double_high_block_item" if name.endswith("_double_flower")
+                         else "botania:slab_item" if step_kind(name) == "slab" else "block_item")
+        lines.append(f"      type: {item_behavior}")
         lines.append(f"      block: {NAMESPACE}:{name}")
         owned = tags.get(f"{NAMESPACE}:{name}")
         if owned:
@@ -606,6 +615,27 @@ def gen_block_items(idx: Index, en: dict, zh: dict, skip: set[str]) -> str:
     lines.extend(render_item("alfheim_portal_block", "botania:block/alfheim_gate", "alfheim_portal"))
     lines.extend(["    settings:", "      tags:", "        - botania:no_item"])
     return "\n".join(lines) + "\n"
+
+
+# Full collision without opaque note-block face culling. These slots are separate
+# from the portal, pylon and spreader leaf states. Render translucent pixels as items.
+GLASS_CARRIERS = {
+    "elf_glass": "azalea_leaves[distance=4",
+    "mana_glass": "azalea_leaves[distance=5",
+    "bifrost": "azalea_leaves[distance=6",
+    "bifrost_perm": "flowering_azalea_leaves[distance=4",
+}
+
+
+def luminance(name: str) -> int:
+    # Pinned BotaniaBlocks properties, including variants copied from the first colour.
+    if name in GLASS_CARRIERS or name in {"prism", "mana_flame"} or name.endswith("_shiny_flower"):
+        return 15
+    if name.endswith("_mushroom"):
+        return 3
+    if name.startswith("glimmering_"):
+        return 8 if "stripped" in name else 12
+    return 0
 
 
 def carrier_plan(idx: Index, flowers: set[str]) -> dict[str, str]:
@@ -658,6 +688,56 @@ def portal_states(property_name: str, off: tuple[str, str, str],
         f"        '{property_name}=true':",
         f"          appearance: {on[0]}",
     ])
+    return lines
+
+
+def tall_flower(name):
+    lines = ["    behavior:", "      type: double_high_block",
+             "    states:", "      properties:", "        half:", "          type: double_block_half",
+             "          default: lower", "      appearances:"]
+    for half, renderer in (("lower", name), ("upper", name + "_top")):
+        lines.append(f"        {half}:")
+        lines.extend(item_display(renderer, 10))
+        lines.append("            rotation: '0,180,0'")
+    lines.extend(["      variants:", "        'half=lower':", "          appearance: lower",
+                  "        'half=upper':", "          appearance: upper"])
+    lines.extend(special_block_settings(name, "grass", 0.0, 0.0, require_correct_tools=False))
+    lines.extend(block_loot(name))
+    lines.extend(["              conditions:", "                - type: match_block_property",
+                  "                  properties:", "                    half: lower"])
+    return lines
+
+
+def moving_device(name):
+    # The Java controller owns moving parts. No second static hourglass or torch.
+    facing = name != "hourglass"
+    lines = ["    behavior:", f"      type: botania:{name}", "    states:", "      properties:"]
+    if facing:
+        lines.extend(["        facing:", "          type: horizontal_direction", "          default: north"])
+    lines.extend(["        waterlogged:", "          type: boolean", "          default: false", "      appearances:"])
+    # ItemDisplay applies a half-turn to a north-facing block model.
+    directions = {"north": 180, "east": 90, "south": 0, "west": 270} if facing else {"": 0}
+    variants = []
+    for direction, angle in directions.items():
+        for wet in ("false", "true"):
+            key = (f"facing={direction}," if facing else "") + "waterlogged=" + wet
+            lines.append(f"        '{key}':")
+            # A waterlogged, faceless lichen cannot be placed by vanilla survival players.
+            carrier = ("minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+                       if wet == "true" else None)
+            appearance = item_display(name, 10, carrier)
+            if name == "avatar":
+                lines.extend(appearance)
+                lines.append(f"            rotation: '0,{angle},0'")
+            else:
+                lines.extend(appearance[:appearance.index("          entity_culling: false")])
+            variants.extend([f"        '{key}':", f"          appearance: '{key}'",
+                             "          settings:", "            fluid_state: " + ("water" if wet == "true" else "false")])
+    lines.append("      variants:")
+    lines.extend(variants)
+    sound = {"avatar": "wood", "hourglass": "metal", "animated_torch": "wood"}[name]
+    lines.extend(special_block_settings(name, sound, 2.0, 2.0, require_correct_tools=False))
+    lines.extend(block_loot(name))
     return lines
 
 
@@ -756,6 +836,12 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
         else:
             lines = block_files["blocks/generated_blocks.yml"]
         lines.append(f"  {NAMESPACE}:{name}:")
+        if name.endswith("_double_flower"):
+            lines.extend(tall_flower(name))
+            continue
+        if name in ("hourglass", "avatar", "animated_torch"):
+            lines.extend(moving_device(name))
+            continue
         if name == "alfheim_portal":
             lines.extend(["    behavior:", "      type: botania:alfheim_portal"])
             # 核心是完整方块，树叶载体提供整格碰撞并保留实体渲染。
@@ -821,8 +907,8 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
             lines.extend(special_block_settings(name, "stone", 1.5, 3.0, require_correct_tools=False))
             lines.extend(block_loot(name))
             continue
-        if name == "brewery":
-            lines.extend(["    behavior:", "      type: botania:brewery"])
+        if name in ("brewery", "bifrost"):
+            lines.extend(["    behavior:", f"      type: botania:{name}"])
         elif name == "pure_daisy":
             # 纯洁雏菊自己有方块实体（净化相邻方块），不走普通产魔花那套
             lines.append("    behavior:")
@@ -846,6 +932,9 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
             # 有专属 0 碰撞载体：直接盖方块模型，材质完整、能穿过去、不遮挡
             lines.append(f"      state: \"{plant_carriers[name]}\"")
             lines.append(f"      model: {NAMESPACE}:{model}")
+        elif name in GLASS_CARRIERS:
+            carrier = f"minecraft:{GLASS_CARRIERS[name]},persistent=true,waterlogged=false]"
+            lines.extend(item_display(name, 6, carrier))
         elif geometry == "full":
             lines.append("      auto_state: solid")
             lines.append(f"      model: {NAMESPACE}:{model}")
@@ -862,6 +951,8 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
             lines.append("        rotation: '0,180,0'")
         tool_tags = []
         lines.append("    settings:")
+        if light := luminance(name):
+            lines.append(f"      luminance: {light}")
         if not steps and not connections and not wall:
             lines.append("      support_shape: cobweb")
         if geometry == "cross" or name in flowers:
@@ -877,11 +968,22 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
             # 音效按材质走：不设的话 CE 会沿用载体方块（音符盒/玻璃）的声音，
             # 挖石头听起来像敲玻璃，甚至没声。
             sound_group = "wood" if kind == "axe" else "stone"
+            if name == "enchanted_soil":
+                sound_group = "grass"
+            elif name in GLASS_CARRIERS or name == "prism":
+                sound_group = "glass"
             lines.append("      sounds:")
             for event, suffix in (("break", "break"), ("step", "step"),
                                   ("place", "place"), ("hit", "hit"), ("fall", "fall")):
-                lines.append(f"        {event}: minecraft:block.{sound_group}.{suffix}")
-            if kind == "pickaxe":
+                if sound_group == "glass" and event != "break":
+                    # Vanilla GLASS uses the stone sound group except when broken.
+                    lines.append(f"        {event}: minecraft:block.stone.{suffix}")
+                else:
+                    lines.append(f"        {event}: minecraft:block.{sound_group}.{suffix}")
+            if name == "enchanted_soil":
+                lines.extend(["      hardness: 0.6", "      resistance: 0.6", "      require_correct_tools: false"])
+                tool_tags = ["minecraft:mineable/shovel"]
+            elif kind == "pickaxe":
                 # 和石头一样：要镐子，空手打不下来
                 lines.append("      hardness: 1.5")
                 lines.append("      resistance: 6.0")
@@ -900,7 +1002,7 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
                 lines.append("      resistance: 3.0")
                 lines.append("      require_correct_tools: false")
                 tool_tags = []
-        if connections or wall:
+        if connections or wall or name in GLASS_CARRIERS:
             lines.extend(["      can_occlude: false", "      is_suffocating: false", "      is_view_blocking: false"])
         elif geometry != "full" and not steps:
             lines.append("      can_occlude: false")
@@ -922,8 +1024,8 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
             for tag in all_tags:
                 lines.append(f"        - {tag}")
         lines.append(f"      item: {NAMESPACE}:{name}")
-        if wild_flower(name):
-            # 野花不掉方块：原版是打掉直接掉花瓣（插件里的 PetalDropListener 负责）
+        if wild_flower(name) or name == "bifrost":
+            # 临时彩虹桥无掉落。野花不掉方块：原版是打掉直接掉花瓣（插件里的 PetalDropListener 负责）
             lines.append("    loot: {}")
         elif name == "enchanted_soil":
             lines.extend([
@@ -989,7 +1091,7 @@ UNSTACKABLE_HINTS = (
     "astrolabe", "sextant", "clip", "open_bucket", "slime_bottle",
     "ender_dagger", "crystal_bow",
     "livingwood_bow", "mana_gun", "star_sword", "thunder_sword",
-    "terra_sword", "mana_mirror",
+    "terra_sword", "mana_mirror", "infinite_fruit", "king_key", "flugel_eye",
 )
 
 
@@ -1243,10 +1345,6 @@ def write_block_items(idx: Index, block_entries: list[str], en: dict, zh: dict) 
     """方块物品在 blocks 段里用 settings.item 绑定，CE 会一并注册为物品。"""
 
 
-# 浮空花（floating_*）：插件版不做（贴图缺失且玩法重复），生成时直接跳过
-SKIP_PREFIXES = ("floating_",)
-
-
 # 这些方块改由 furniture 配置接管（家具渲染 + bbmodel 模型），生成器跳过
 FURNITURE_OVERRIDE: set[str] = set()   # 暂时不用家具方案，方块走石墙载体
 
@@ -1258,8 +1356,8 @@ def skip(name: str) -> bool:
 def SKIP_FLOWER(name: str) -> bool:
     if name in FURNITURE_OVERRIDE:
         return True
-    """浮空花一律不做：贴图缺失、玩法重复。"""
-    return ("floating_" in name) or name.endswith("_floating_flower")
+    # 浮空花依赖上游自定义模型加载器。轻量版只用原始模型生成辞典参考图。
+    return "floating_" in name
 
 
 def main() -> int:
@@ -1279,7 +1377,7 @@ def main() -> int:
     # 核心方块（被 _core_overrides 跳过的那批）也要外观物品：它们同样走实体渲染
     carrier_names = set(carrier_plan(idx, flowers))
     render_names = [n for n in sorted(idx.block_set)
-                    if step_kind(n) or connection_kind(n) or is_wall(n)
+                    if step_kind(n) or connection_kind(n) or is_wall(n) or n in GLASS_CARRIERS
                     or (geometry_of(idx, n) != "full" and n not in carrier_names)]
     render_txt = gen_render_items(render_names, idx)
     block_items_txt = gen_block_items(idx, en, zh, skip)
@@ -1297,17 +1395,25 @@ def main() -> int:
         "langs/zh_cn.yml": zh_txt,
         "langs/en_us.yml": en_txt,
     }
+    obsolete = [path for pattern in ("generated_stairs_*.yml", "generated_walls_*.yml", "generated_slabs.yml",
+                                     "generated_connections.yml")
+                for path in (CFG / "blocks").glob(pattern)
+                if path.relative_to(CFG).as_posix() not in outputs]
     if args.check:
         different = [CFG / name for name, content in outputs.items()
                      if not (CFG / name).is_file() or (CFG / name).read_bytes() != content.encode("utf-8")]
         for path in different:
             print(f"生成结果不一致：{path.relative_to(ROOT)}", file=sys.stderr)
-        return 1 if different else 0
+        for path in obsolete:
+            print(f"存在过期配置：{path.relative_to(ROOT)}", file=sys.stderr)
+        return 1 if different or obsolete else 0
 
     for name, content in outputs.items():
         path = CFG / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content.encode("utf-8"))
+    for path in obsolete:
+        path.unlink()
 
     print(f"物品 {items_txt.count(chr(10) + '  botania:')} 条")
     print(f"方块 {sum(content.count(chr(10) + '  botania:') for content in block_outputs.values())} 条")

@@ -130,6 +130,10 @@ final class TabletChecks {
     }
 
     static Player createPlayer(World world) throws ReflectiveOperationException {
+        return createPlayer(world, UUID.randomUUID());
+    }
+
+    static Player createPlayer(World world, UUID uuid) throws ReflectiveOperationException {
         var craftServer = Bukkit.getServer();
         var server = craftServer.getClass().getMethod("getServer").invoke(craftServer);
         var level = world.getClass().getMethod("getHandle").invoke(world);
@@ -139,7 +143,7 @@ final class TabletChecks {
         var profileClass = Class.forName("com.mojang.authlib.GameProfile");
         var infoClass = Class.forName("net.minecraft.server.level.ClientInformation");
         var profile = profileClass.getConstructor(UUID.class, String.class)
-                .newInstance(UUID.randomUUID(), "CeTabletCheck");
+                .newInstance(uuid, "CeTabletCheck");
         var info = infoClass.getMethod("createDefault").invoke(null);
         var player = playerClass.getConstructor(serverClass, levelClass, profileClass, infoClass)
                 .newInstance(server, level, profile, info);

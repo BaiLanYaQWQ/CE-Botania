@@ -10,6 +10,8 @@ import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.BlockSupport;
 import org.bukkit.entity.Item;
 import org.bukkit.util.Vector;
 import org.bukkit.util.BoundingBox;
@@ -43,6 +45,10 @@ final class PoolChecks {
             throw new IllegalStateException("Could not place " + id);
         }
         try {
+            require(block.getBoundingBox().getHeight() == height / 16.0, id + " outline height mismatch");
+            // The configured cobweb support shape must not inherit the basin's solid bottom.
+            require(!block.getBlockData().isFaceSturdy(BlockFace.DOWN, BlockSupport.FULL),
+                    id + " unexpectedly supports blocks underneath");
             var boxes = block.getCollisionShape().getBoundingBoxes();
             for (BoundingBox box : boxes) {
                 if (!gridAligned(box.getMinX()) || !gridAligned(box.getMinY()) || !gridAligned(box.getMinZ())

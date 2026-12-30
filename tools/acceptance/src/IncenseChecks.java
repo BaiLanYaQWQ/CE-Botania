@@ -155,7 +155,7 @@ final class IncenseChecks {
         }
     }
 
-    private static void hopperTick(org.bukkit.block.Block block) throws Exception {
+    static void hopperTick(org.bukkit.block.Block block) throws Exception {
         var level = block.getWorld().getClass().getMethod("getHandle").invoke(block.getWorld());
         var pos = LocationUtils.toBlockPos(new BlockPos(block.getX(), block.getY(), block.getZ()));
         var posType = Class.forName("net.minecraft.core.BlockPos");

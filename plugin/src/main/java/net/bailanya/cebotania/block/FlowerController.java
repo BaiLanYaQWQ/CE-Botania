@@ -178,20 +178,7 @@ public final class FlowerController extends ManaBlockController {
 
         // —— 功能花：没有魔力池就完全不动，有才做事 ——
         if (this.type.kind == FlowerType.Kind.FUNCTIONAL) {
-            if (this.type.manaPerAction > 0) {
-                // 先确认附近有付得起的池子；没有就直接不动
-                ManaPoolController pool = findPool(this.type.manaPerAction);
-                if (pool == null) {
-                    return;
-                }
-                long spent = FunctionalFlowers.run(world, block, this.type.logic, this.type);
-                if (spent > 0) {
-                    pool.extract(this.type.manaPerAction);
-                }
-                return;
-            }
-            // 免费花（镜片/静音那种）
-            FunctionalFlowers.run(world, block, this.type.logic, this.type);
+            FunctionalFlowers.pulse(block, this.type);
             return;
         }
 
@@ -286,39 +273,6 @@ public final class FlowerController extends ManaBlockController {
             case WHITE_WOOL -> 100;
             default -> 0;
         };
-    }
-
-    /** 找最近的、余额够 cost 的魔力池。 */
-    private ManaPoolController findPool(long cost) {
-        CEWorld ceWorld = world();
-        BlockPos pos = position();
-        if (ceWorld == null || pos == null) {
-            return null;
-        }
-        ManaPoolController best = null;
-        double bestDistance = Double.MAX_VALUE;
-        int radius = 8;
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dy = -3; dy <= 3; dy++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    BlockPos probe = new BlockPos(pos.x() + dx, pos.y() + dy, pos.z() + dz);
-                    BlockEntity entity = ceWorld.getBlockEntityAtIfLoaded(probe);
-                    if (entity == null) {
-                        continue;
-                    }
-                    ManaPoolController pool = entity.controller.get(ManaPoolController.class, 0);
-                    if (pool == null || pool.mana() < cost) {
-                        continue;
-                    }
-                    double distance = dx * dx + dy * dy + dz * dz;
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        best = pool;
-                    }
-                }
-            }
-        }
-        return best;
     }
 
     /** 发射器来吸：最多拿走缓冲里现成的量。 */

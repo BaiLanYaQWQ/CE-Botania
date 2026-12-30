@@ -29,7 +29,11 @@ public final class RelicDice implements Listener {
     public static final String LOKI = "botania:loki_ring";
 
     private static final NamespacedKey OWNER = new NamespacedKey("cebotania", "relic_owner");
-    private static final Relic[] RINGS = {
+    public static final String FRUIT = "botania:infinite_fruit";
+    public static final String EYE = "botania:flugel_eye";
+    public static final String KEY = "botania:king_key";
+    private static final Relic[] RELICS = {
+            new Relic("infinite_fruit"), new Relic("king_key"), new Relic("flugel_eye"),
             new Relic("thor_ring"), new Relic("odin_ring"), new Relic("loki_ring")
     };
 
@@ -58,9 +62,18 @@ public final class RelicDice implements Listener {
         return ODIN.equals(id) || THOR.equals(id) || LOKI.equals(id);
     }
 
+    public static boolean isReward(String id) {
+        return isRing(id) || FRUIT.equals(id) || KEY.equals(id) || EYE.equals(id);
+    }
+
     public static boolean bindIfUnowned(ItemStack item, Player player) {
-        return owner(item) == null && item.editPersistentDataContainer(data ->
-                data.set(OWNER, PersistentDataType.STRING, player.getUniqueId().toString()));
+        if (owner(item) != null || !item.editPersistentDataContainer(data ->
+                data.set(OWNER, PersistentDataType.STRING, player.getUniqueId().toString()))) return false;
+        String id = BotaniaItems.idOf(item);
+        for (Relic relic : RELICS) {
+            if (relic.itemId().equals(id)) player.getPersistentDataContainer().set(relic.obtainedKey(), PersistentDataType.BYTE, (byte) 1);
+        }
+        return true;
     }
 
     private static ItemStack createBound(String id, Player player) {
@@ -96,23 +109,29 @@ public final class RelicDice implements Listener {
         if (rolled.contains(player.getUniqueId())) return;
 
         var progress = player.getPersistentDataContainer();
-        var available = new ArrayList<Relic>(RINGS.length);
-        for (var ring : RINGS) {
-            if (!progress.has(ring.obtainedKey(), PersistentDataType.BYTE)) available.add(ring);
+        var available = new ArrayList<Relic>(RELICS.length);
+        for (var relic : RELICS) {
+            if (!progress.has(relic.obtainedKey(), PersistentDataType.BYTE)) available.add(relic);
         }
         if (available.isEmpty()) {
-            player.sendActionBar(Component.text("当前可用的遗物已领齐，骰子已保留。", NamedTextColor.GRAY));
+            int face = ThreadLocalRandom.current().nextInt(1, 7);
+            var gifts = DiceGifts.roll(face, player.getAttribute(org.bukkit.attribute.Attribute.LUCK).getValue(),
+                    ThreadLocalRandom.current());
+            inventory.setItem(hand, ItemStack.empty());
+            rolled.add(player.getUniqueId());
+            for (var gift : gifts) inventory.addItem(gift).values().forEach(extra ->
+                    player.getWorld().dropItem(player.getLocation(), extra));
+            player.sendActionBar(Component.text("命运骰子掷出了 " + face + " 点", NamedTextColor.DARK_GREEN));
             return;
         }
 
-        var ring = available.get(ThreadLocalRandom.current().nextInt(available.size()));
-        var result = createBound(ring.itemId(), player);
+        var relic = available.get(ThreadLocalRandom.current().nextInt(available.size()));
+        var result = createBound(relic.itemId(), player);
         if (result == null) return;
 
         inventory.setItem(hand, result);
-        progress.set(ring.obtainedKey(), PersistentDataType.BYTE, (byte) 1);
         rolled.add(player.getUniqueId());
         player.sendActionBar(Component.text("获得遗物 ", NamedTextColor.DARK_GREEN)
-                .append(Component.translatable("botania.item." + ring.name(), NamedTextColor.GREEN)));
+                .append(Component.translatable("botania.item." + relic.name(), NamedTextColor.GREEN)));
     }
 }

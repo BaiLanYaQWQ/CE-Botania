@@ -257,6 +257,21 @@ public final class ManaPoolController extends ManaBlockController {
             var stack = item.getItemStack();
             long capacity = PortableMana.capacity(stack);
             if (capacity == 0) {
+                if (mana() > 0 && mana() < capacity()) {
+                    long lotus = switch (BotaniaItems.idOf(stack)) {
+                        case "botania:black_lotus" -> 8_000;
+                        case "botania:blacker_lotus" -> 100_000;
+                        default -> 0;
+                    };
+                    if (lotus > 0) {
+                        insert(lotus);
+                        if (stack.getAmount() == 1) item.remove();
+                        else item.setItemStack(stack.asQuantity(stack.getAmount() - 1));
+                        bukkit.spawnParticle(org.bukkit.Particle.ENCHANT, location, 12, .2, .2, .2, .2);
+                        bukkit.playSound(location, "botania:black_lotus", 1f, lotus == 8_000 ? 1f : .1f);
+                        continue;
+                    }
+                }
                 if (mana() > 0 && !item.getScoreboardTags().contains(INFUSED)) {
                     if (catalyst == null) catalyst = catalyst();
                     infuseDrop(item, catalyst, bounds);

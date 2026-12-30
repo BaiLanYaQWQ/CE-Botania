@@ -1,6 +1,5 @@
 package net.bailanya.cebotania.flower;
 
-import net.bailanya.cebotania.block.ManaBlockController;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 
@@ -15,10 +14,10 @@ public final class SolegnoliaIndex {
     public static final int RANGE = 5;
     public static final int CHIBI_RANGE = 1;
 
-    private final Map<ManaBlockController, Flower> flowers = new HashMap<>();
+    private final Map<Object, Flower> flowers = new HashMap<>();
     private final Map<Cell, Set<Flower>> cells = new HashMap<>();
 
-    public void activate(ManaBlockController controller, Block block, int range) {
+    public void activate(Object controller, Block block, int range) {
         UUID world = block.getWorld().getUID();
         int x = block.getX();
         int y = block.getY();
@@ -35,7 +34,7 @@ public final class SolegnoliaIndex {
         this.cells.computeIfAbsent(cell, key -> new HashSet<>()).add(flower);
     }
 
-    public void remove(ManaBlockController controller) {
+    public void remove(Object controller) {
         Flower flower = this.flowers.remove(controller);
         if (flower == null) {
             return;
@@ -83,6 +82,6 @@ public final class SolegnoliaIndex {
     private record Cell(UUID world, int x, int z) {
     }
 
-    private record Flower(ManaBlockController controller, Cell cell, int x, int y, int z, int range) {
+    private record Flower(Object controller, Cell cell, int x, int y, int z, int range) {
     }
 }

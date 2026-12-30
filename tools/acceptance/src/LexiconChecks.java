@@ -1,19 +1,33 @@
 package acceptance;
 
+import com.google.gson.JsonParser;
 import net.bailanya.cebotania.lexicon.Lexicon;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
 final class LexiconChecks {
     private static final Key ICONS = Key.key("botania:lexicon_index");
     private static final Key PICTURES = Key.key("botania:lexicon");
+
+    private record StructurePage(String entry, String translation) {}
+
+    private static final Map<String, StructurePage> STRUCTURES = Map.of(
+            "\ue020", new StructurePage("alfhomancy_intro", "portal_frame"),
+            "\ue021", new StructurePage("alfhomancy_intro", "portal_power"),
+            "\ue022", new StructurePage("basics_terrasteel", "terra_plate")
+    );
 
     private static int linkedIcons(Component node, boolean linked) {
         var click = node.clickEvent();
@@ -41,6 +55,7 @@ final class LexiconChecks {
         checkIndex(lexicon.contentsBook(false), lexicon.categories().size() + 1);
         checkIndex(lexicon.contentsBook(true), lexicon.catalog().size());
         var glyphs = new HashSet<String>();
+        var structures = new HashSet<String>();
         int entries = 0;
         int illustrations = 0;
         int multiVolume = 0;
@@ -50,6 +65,8 @@ final class LexiconChecks {
                 checkIndex(lexicon.categoryBook(category), category.entries().size());
                 checkedIndexes += category.entries().size();
                 for (var entry : category.entries()) {
+                    require(!entry.id().equals("misc_azulejo") && !entry.id().equals("misc_pavement"),
+                            "Removed decoration still listed: " + entry.id());
                     if (!category.catalog()) entries++;
                     int pages = 0;
                     int recipePages = 0;
@@ -64,7 +81,15 @@ final class LexiconChecks {
                             for (var child : page.children()) {
                                 if (!PICTURES.equals(child.font())) continue;
                                 var glyph = ((TextComponent) child).content();
-                                if (glyph.codePointAt(0) < 0xe100) illustrations++;
+                                var structure = STRUCTURES.get(glyph);
+                                if (structure != null) {
+                                    require(entry.id().equals(structure.entry()) && structures.add(glyph),
+                                            "Unexpected structure diagram in " + entry.id());
+                                    require(page.children().stream().anyMatch(c -> c instanceof TranslatableComponent text
+                                                    && text.key().equals("botania.lexicon.structure." + structure.translation())
+                                                    && text.fallback() != null && text.fallback().lines().count() == 5),
+                                            "Missing localized structure legend in " + entry.id());
+                                } else if (glyph.codePointAt(0) < 0xe100) illustrations++;
                                 else {
                                     glyphs.add(glyph);
                                     recipePages++;
@@ -83,10 +108,30 @@ final class LexiconChecks {
                 }
             }
         }
-        require(entries == 246 && illustrations == 17 && glyphs.size() >= 900 && multiVolume > 0,
+        require(structures.size() == STRUCTURES.size(), "Incomplete multiblock diagrams");
+        require(entries == 244 && illustrations == 11 && glyphs.size() >= 760 && multiVolume > 0,
                 "Book coverage " + entries + "/" + illustrations + "/" + glyphs.size() + "/" + multiVolume);
-        return "entries=" + entries + " illustrations=" + illustrations + " recipes=" + glyphs.size()
+        return "entries=" + entries + " illustrations=" + illustrations + " structures=" + structures.size() + " recipes=" + glyphs.size()
                 + " clickable_entry_icons=" + checkedIndexes + " multi_volume=" + multiVolume + " apothecary=cobblestone navigation=custom_click";
+    }
+
+    static void checkFonts(Path root) throws IOException {
+        var assets = root.resolve("assets/botania");
+        for (var font : List.of(PICTURES, ICONS)) {
+            var glyphs = new HashSet<Integer>();
+            var data = Files.readString(assets.resolve("font/" + font.value() + ".json"));
+            for (var entry : JsonParser.parseString(data).getAsJsonObject().getAsJsonArray("providers")) {
+                var bitmap = entry.getAsJsonObject();
+                var texture = Key.key(bitmap.get("file").getAsString());
+                require(texture.namespace().equals("botania") && Files.isRegularFile(assets.resolve("textures/" + texture.value())),
+                        "Missing lexicon atlas " + texture);
+                for (var row : bitmap.getAsJsonArray("chars")) {
+                    row.getAsString().codePoints().filter(c -> c != 0).forEach(c ->
+                            require(glyphs.add(c), "Duplicate lexicon glyph " + c));
+                }
+            }
+            require(glyphs.size() == (font.equals(PICTURES) ? 774 : 625), "Incomplete lexicon font " + font);
+        }
     }
 
     private static void require(boolean condition, String error) {

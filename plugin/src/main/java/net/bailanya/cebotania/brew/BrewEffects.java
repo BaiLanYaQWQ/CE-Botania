@@ -57,6 +57,10 @@ public final class BrewEffects implements Listener {
         return custom == null ? 0 : custom.getOrDefault(key, PersistentDataType.INTEGER, 0);
     }
 
+    public static void featherFeet(Player player) {
+        apply(player, new Brew.Effect("botania:feather_feet", 100, 0), 100);
+    }
+
     private static void apply(Player player, Brew.Effect effect, int ticks) {
         if (effect.type().equals("botania:clear")) {
             player.clearActivePotionEffects();

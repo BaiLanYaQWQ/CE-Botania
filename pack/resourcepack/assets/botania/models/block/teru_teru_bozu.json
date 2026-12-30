@@ -1,6 +1,234 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "ambientocclusion": false,
   "textures": {
+    "particle": "botania:model/teru_teru_bozu",
     "all": "botania:model/teru_teru_bozu"
-  }
+  },
+  "elements": [
+    {
+      "name": "happy_face",
+      "from": [
+        4.0,
+        7.5,
+        4.0
+      ],
+      "to": [
+        12.0,
+        15.5,
+        12.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#all",
+          "uv": [
+            2.0,
+            0.0,
+            4.0,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            4.0,
+            6.0,
+            0.0
+          ]
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            2.0,
+            4.0,
+            4.0,
+            8.0
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            6.0,
+            4.0,
+            8.0,
+            8.0
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            4.0,
+            2.0,
+            8.0
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            4.0,
+            6.0,
+            8.0
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": 10,
+        "origin": [
+          8.0,
+          9.5,
+          8.0
+        ]
+      }
+    },
+    {
+      "name": "thread",
+      "from": [
+        5.0,
+        7.0,
+        5.0
+      ],
+      "to": [
+        11.0,
+        8.0,
+        11.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#all",
+          "uv": [
+            9.5,
+            8.0,
+            11.0,
+            11.0
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            11.0,
+            11.0,
+            12.5,
+            8.0
+          ]
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            9.5,
+            11.0,
+            11.0,
+            11.5
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            12.5,
+            11.0,
+            14.0,
+            11.5
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            8.0,
+            11.0,
+            9.5,
+            11.5
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            11.0,
+            11.0,
+            12.5,
+            11.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "cloth",
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12.0,
+        8.0,
+        12.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#all",
+          "uv": [
+            2.0,
+            8.0,
+            4.0,
+            12.0
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            12.0,
+            6.0,
+            8.0
+          ]
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            2.0,
+            12.0,
+            4.0,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            6.0,
+            12.0,
+            8.0,
+            16.0
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            0.0,
+            12.0,
+            2.0,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            4.0,
+            12.0,
+            6.0,
+            16.0
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          4,
+          8
+        ]
+      }
+    }
+  ]
 }

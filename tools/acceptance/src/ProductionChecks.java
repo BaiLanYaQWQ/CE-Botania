@@ -38,7 +38,7 @@ final class ProductionChecks {
         altar(site, ce);
         thermalily(site);
         rafflowsia(site);
-        return "pool=6_catalyst_results,hand,drop,insufficient,grass_seeds altar=22500,head_tag,book,refund,legacy"
+        return "pool=6_catalyst_results,hand,drop,insufficient,grass_seeds,7_quartz_unpacks altar=22500,head_tag,book,refund,legacy"
                 + " thermalily=600x45,750,weighted_cooldown,reload rafflowsia=40ticks,range5,2000,1000,2100,reload";
     }
 
@@ -82,6 +82,16 @@ final class ProductionChecks {
                 pool.serverTick();
                 check(product.isValid() && pool.mana() == pool.capacity() - cost, "infusion loop");
                 product.remove();
+            }
+            if (alchemy) {
+                for (var kind : DecorationChecks.QUARTZ) {
+                    var inv = player.platformPlayer().getInventory();
+                    inv.clear();
+                    pool.setMana(25);
+                    BreweryChecks.click(player, site, BotaniaItems.create("botania:" + kind + "_quartz"));
+                    String output = "botania:quartz_" + (kind.equals("elf") ? "elven" : kind);
+                    check(inv.containsAtLeast(BotaniaItems.create(output), 4) && pool.mana() == 0, "Unpack " + kind);
+                }
             }
             if (!ordinary) CraftEngineBlocks.remove(base.getBlock());
         }

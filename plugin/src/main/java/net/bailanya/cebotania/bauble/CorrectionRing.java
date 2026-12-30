@@ -71,7 +71,7 @@ public final class CorrectionRing implements Runnable {
         SHOVEL(Material.IRON_SHOVEL, "shovel"), HOE(Material.IRON_HOE, "hoe"), SHEARS(Material.SHEARS, null);
 
         private static final Set<String> BOTANIA_GLASS = Set.of("botania:mana_glass", "botania:elf_glass",
-                "botania:bifrost_perm", "botania:mana_glass_pane", "botania:elf_glass_pane", "botania:bifrost_pane");
+                "botania:bifrost_perm");
         private static final int[] SHATTERER_RANK_THRESHOLDS = {10_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000};
         private final ItemStack vanillaTool;
         private final Set<String> mineable = new HashSet<>();

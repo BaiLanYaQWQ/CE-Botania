@@ -7,6 +7,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 import yaml
 
+from decorative_blocks import is_removed_block
+
 
 NORMAL_APOTHECARY = "botania:apothecary_default"
 WATER_BOTTLE = "minecraft:water_bottle"
@@ -179,6 +181,11 @@ def load_recipes(root):
         for recipe_id, recipe in yaml.safe_load(path.read_text(encoding="utf-8"))["recipes"].items():
             add(recipe_id, recipe, server=True)
 
+    # Show optional recipes in the flower entry without advertising them in the base catalog.
+    from gen_floating_furniture import recipes as floating_recipes
+    for recipe_id, raw in floating_recipes().items():
+        add(recipe_id, raw, server=True)
+        index[recipe_id].update(_server=False, optional=True)
     members = read_tags(configuration)
     examples = {tag: ids[0] for tag, ids in members.items() if ids}
     examples.update({tag: item for tag, item in TAG_EXAMPLES.items()
@@ -192,6 +199,8 @@ def load_recipes(root):
 
 def page_recipes(page, recipe_index):
     """Resolve every workbench reference in Patchouli display order."""
+    if page.get("heading") == "botania.page.shinyFlowers5":
+        return [r for r in recipe_index.values() if r.get("optional")]
     multi = page.get("recipes") or ()
     if isinstance(multi, str):
         multi = (multi,)
@@ -203,6 +212,14 @@ def page_recipes(page, recipe_index):
         if recipe_id not in recipe_index:
             raise KeyError(f"No workbench recipe data for {recipe_id}")
         recipe = recipe_index[recipe_id]
+        if recipe["result"].endswith("_floating_flower") or any(
+            "#botania:mundane_floating_flowers" in slot for slot in recipe["slots"]
+        ):
+            continue
+        if is_removed_block(recipe["result"]) or any(
+            any(is_removed_block(item) for item in slot) for slot in recipe["slots"]
+        ):
+            continue
         records[recipe["id"]] = recipe
     return list(records.values())
 

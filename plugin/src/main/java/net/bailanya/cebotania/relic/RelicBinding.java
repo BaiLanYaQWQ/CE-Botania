@@ -18,9 +18,9 @@ public final class RelicBinding {
             var item = inventory.getItem(slot);
             if (item == null || item.getType() != Material.PAPER) continue;
             String id = BotaniaItems.idOf(item);
-            if (!RelicDice.DICE.equals(id) && !RelicDice.isRing(id)) continue;
+            if (!RelicDice.DICE.equals(id) && !RelicDice.isReward(id)) continue;
             if (RelicDice.bindIfUnowned(item, player)) inventory.setItem(slot, item);
-            else if (!RelicDice.isOwnedBy(item, player)) wrongOwner = true;
+            else if (!RelicDice.DICE.equals(id) && !RelicDice.isOwnedBy(item, player)) wrongOwner = true;
         }
         if (wrongOwner && player.getTicksLived() % 10 == 0) {
             player.damage(2, DamageSource.builder(DamageType.MAGIC).build());

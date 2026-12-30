@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+from decorative_blocks import is_removed_block
 import json
 import sys
 from pathlib import Path
@@ -160,9 +161,11 @@ def main() -> int:
         need = len(SPREADER_ROTATIONS) if behavior == "mana_spreader" else 1
         if cursor + need > len(CARRIERS):
             raise SystemExit(f"透明载体不够：需要 {cursor + need} 个")
-        lines.extend(block_yaml(block, behavior, CARRIERS[cursor:cursor + need]))
-        if behavior == "mana_spreader" and block != "mana_spreader":
-            lines.append("")
+        if not is_removed_block(f"botania:{block}"):
+            lines.extend(block_yaml(block, behavior, CARRIERS[cursor:cursor + need]))
+            if behavior == "mana_spreader" and block != "mana_spreader":
+                lines.append("")
+        # Preserve the visual carriers of the surviving machines.
         cursor += need
     outputs = {
         OUT: "\n".join(lines) + "\n",
@@ -179,7 +182,7 @@ def main() -> int:
         for path in different:
             print(f"生成结果不一致：{path.relative_to(ROOT)}", file=sys.stderr)
         return 1 if different else 0
-    print(f"核心方块 {len(CORE)} 个，占用透明载体 {cursor} / {len(CARRIERS)}")
+    print(f"核心方块 {sum(not is_removed_block(f'botania:{block}') for block, _ in CORE)} 个")
     return 0
 
 

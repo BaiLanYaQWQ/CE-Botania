@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.UUID;
 
 final class PotChecks {
-    private static final int EXPECTED_POTS = 103;
+    private static final int EXPECTED_POTS = 16;
     private static final Key VANILLA_POT = Key.of("minecraft:flower_pot");
     private static final String PLANT_MODEL_PARENT = "botania:block/shapes/potted_plant";
 
@@ -36,6 +36,10 @@ final class PotChecks {
                 .sorted(Comparator.comparing(Key::value))
                 .toList();
         check(pots.size() == EXPECTED_POTS, "Expected " + EXPECTED_POTS + " pots, found " + pots.size());
+        for (var color : org.bukkit.DyeColor.values()) {
+            String id = "potted_" + color.name().toLowerCase(java.util.Locale.ROOT) + "_mystical_flower";
+            check(pots.contains(Key.of("botania", id)), "Missing mystical flower pot " + id);
+        }
 
         int y = world.getMaxHeight() - 16;
         var vanilla = world.getBlockAt(560, y, 528);
@@ -143,6 +147,13 @@ final class PotChecks {
             SnowflakeChecks.checkSlotModels(root);
             BowChecks.checkModels(root);
             BreweryChecks.checkModels(root);
+            LexiconChecks.checkFonts(root);
+            FloatingChecks.checkModels(root);
+            var shadow = Files.readString(root.resolve("assets/botania/items/gaia_shadow.json"));
+            check(JsonParser.parseString(shadow).getAsJsonObject().getAsJsonObject("model")
+                            .get("model").getAsString().equals("botania:item/gaia_shadow")
+                            && Files.isRegularFile(root.resolve("assets/botania/models/item/gaia_shadow.json")),
+                    "Missing CE-generated gaia_shadow model");
             try (var paths = Files.walk(root)) {
                 var overrides = paths.filter(path -> root.relativize(path).toString().matches(
                                 "(?:.*/)?assets/minecraft/(?:blockstates|models/block)/"

@@ -2,6 +2,14 @@
 
 [English](CHANGELOG_EN.md)
 
+## 1.0.8 正式版 · 2026-12-30
+
+[普通版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.8/CE-Botania-1.0.8.zip) · [自解压版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.8/CE-Botania-1.0.8-AutoPack.zip) · [完整更新日志](docs/更新日志-2026-12-30.md)
+
+- 悬浮沙漏支持四种材料、计时、红石脉冲和漏斗。活木化身支持六种法杖、红石停机和魔力供给。
+- 修复 16 色高神秘花的两格模型和掉落。轻量版保留 280 种方块、353 个状态，另附 36 种可选功能浮空花。
+- 加入三种手持遗物、末地空气装瓶和辞典结构图。升级前备份旧档并移出旧 CE 目录，详见[部署说明](README.md#部署)。
+
 ## 1.0.7 正式版 · 2026-11-30
 
 [下载发行包](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.7) · [11 月 30 日更新](docs/更新日志-2026-11-30.md)

@@ -3,6 +3,7 @@ package net.bailanya.cebotania.listener;
 import net.bailanya.cebotania.block.GroundPlantBehavior;
 import net.bailanya.cebotania.platform.BotaniaItems;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
+import net.momirealms.craftengine.bukkit.api.event.CustomBlockPlaceEvent;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -31,6 +32,20 @@ public final class GroundPlantSupport implements Listener {
 
     public GroundPlantSupport(JavaPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlace(CustomBlockPlaceEvent event) {
+        if (!tallBase(event.blockState())) return;
+        var soil = event.bukkitBlock().getRelative(BlockFace.DOWN);
+        if (!GroundPlantBehavior.supports(soil.getBlockData(), false)) event.setCancelled(true);
+    }
+
+    static boolean tallBase(ImmutableBlockState state) {
+        var id = state.owner().value().id();
+        return id.namespace().equals("botania") && id.value().endsWith("_double_flower")
+                && state.getProperty("half") != null
+                && "lower".equals(state.getNbtToSave().getCompound("properties").getString("half", ""));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -72,14 +87,14 @@ public final class GroundPlantSupport implements Listener {
         }
         String id = state.owner().value().id().asString();
         var behavior = state.behavior();
-        if (behavior == null || behavior.getFirst(GroundPlantBehavior.class) == null
+        if ((!tallBase(state) && (behavior == null || behavior.getFirst(GroundPlantBehavior.class) == null))
                 || GroundPlantBehavior.supports(below.getBlockData(), id.endsWith("_mushroom"))) {
             return;
         }
         var location = flower.getLocation().add(0.5, 0.2, 0.5);
         CraftEngineBlocks.remove(flower);
         if (id.endsWith("_mystical_flower") || id.endsWith("_shiny_flower")
-                || id.endsWith("_double_flower") || id.endsWith("_mushroom")) {
+                || id.endsWith("_mushroom")) {
             // 野花掉花瓣，和其他路径一致
             String path = id.substring(id.indexOf(':') + 1);
             String color = path.contains("_")

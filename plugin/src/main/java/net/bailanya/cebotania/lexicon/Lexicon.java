@@ -81,7 +81,10 @@ public final class Lexicon {
     }
 
     private static Component renderPage(JsonObject page) {
-        var body = Component.text(page.get("text").getAsString());
+        String text = page.get("text").getAsString();
+        Component body = page.has("translation")
+                ? Component.translatable(page.get("translation").getAsString(), text)
+                : Component.text(text);
         if (page.has("glyph")) {
             var picture = Component.text(page.get("glyph").getAsString(), NamedTextColor.WHITE).font(PICTURES);
             var illustrated = Component.empty();

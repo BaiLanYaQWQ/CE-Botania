@@ -1,0 +1,452 @@
+{
+  "botania:apothecary_default": [
+    "apothecary_deepslate",
+    "apothecary_desert",
+    "apothecary_forest",
+    "apothecary_fungal",
+    "apothecary_livingrock",
+    "apothecary_mesa",
+    "apothecary_mossy",
+    "apothecary_mountain",
+    "apothecary_plains",
+    "apothecary_swamp",
+    "apothecary_taiga"
+  ],
+  "botania:dreamwood_planks": [
+    "mossy_dreamwood_planks",
+    "shimmerwood_planks"
+  ],
+  "botania:livingwood_planks": [
+    "mossy_livingwood_planks"
+  ],
+  "botania:potted_black_mystical_flower": [
+    "potted_black_mushroom",
+    "potted_black_shiny_flower",
+    "potted_spectrolus"
+  ],
+  "botania:potted_blue_mystical_flower": [
+    "potted_blue_mushroom",
+    "potted_blue_shiny_flower",
+    "potted_nightshade_motif",
+    "potted_spectranthemum"
+  ],
+  "botania:potted_brown_mystical_flower": [
+    "potted_brown_mushroom",
+    "potted_brown_shiny_flower",
+    "potted_daffomill",
+    "potted_hopperhock",
+    "potted_hopperhock_chibi"
+  ],
+  "botania:potted_cyan_mystical_flower": [
+    "potted_bubbell",
+    "potted_bubbell_chibi",
+    "potted_cyan_mushroom",
+    "potted_cyan_shiny_flower",
+    "potted_jiyuulia",
+    "potted_jiyuulia_chibi"
+  ],
+  "botania:potted_gray_mystical_flower": [
+    "potted_gray_mushroom",
+    "potted_gray_shiny_flower",
+    "potted_medumone",
+    "potted_orechid_ignem"
+  ],
+  "botania:potted_green_mystical_flower": [
+    "potted_green_mushroom",
+    "potted_green_shiny_flower",
+    "potted_jaded_amaranthus",
+    "potted_munchdew",
+    "potted_narslimmus"
+  ],
+  "botania:potted_light_blue_mystical_flower": [
+    "potted_hydroangeas",
+    "potted_hydroangeas_motif",
+    "potted_light_blue_mushroom",
+    "potted_light_blue_shiny_flower",
+    "potted_solegnolia",
+    "potted_solegnolia_chibi"
+  ],
+  "botania:potted_light_gray_mystical_flower": [
+    "potted_clayconia",
+    "potted_clayconia_chibi",
+    "potted_light_gray_mushroom",
+    "potted_light_gray_shiny_flower",
+    "potted_marimorphosis",
+    "potted_marimorphosis_chibi",
+    "potted_orechid"
+  ],
+  "botania:potted_lime_mystical_flower": [
+    "potted_agricarnation",
+    "potted_agricarnation_chibi",
+    "potted_hyacidus",
+    "potted_lime_mushroom",
+    "potted_lime_shiny_flower"
+  ],
+  "botania:potted_magenta_mystical_flower": [
+    "potted_bergamute",
+    "potted_magenta_mushroom",
+    "potted_magenta_shiny_flower",
+    "potted_shulk_me_not"
+  ],
+  "botania:potted_orange_mystical_flower": [
+    "potted_endoflame",
+    "potted_entropinnyum",
+    "potted_orange_mushroom",
+    "potted_orange_shiny_flower",
+    "potted_rannuncarpus",
+    "potted_rannuncarpus_chibi",
+    "potted_thermalily"
+  ],
+  "botania:potted_pink_mystical_flower": [
+    "potted_kekimurus",
+    "potted_labellia",
+    "potted_pink_mushroom",
+    "potted_pink_shiny_flower",
+    "potted_pollidisiac",
+    "potted_rosa_arcana"
+  ],
+  "botania:potted_purple_mystical_flower": [
+    "potted_heisei_dream",
+    "potted_loonium",
+    "potted_purple_mushroom",
+    "potted_purple_shiny_flower",
+    "potted_tangleberrie",
+    "potted_tangleberrie_chibi",
+    "potted_vinculotus"
+  ],
+  "botania:potted_red_mystical_flower": [
+    "potted_bellethorn",
+    "potted_bellethorn_chibi",
+    "potted_dreadthorn",
+    "potted_rafflowsia",
+    "potted_red_mushroom",
+    "potted_red_shiny_flower"
+  ],
+  "botania:potted_white_mystical_flower": [
+    "potted_fallen_kanade",
+    "potted_manastar",
+    "potted_pure_daisy",
+    "potted_white_mushroom",
+    "potted_white_shiny_flower"
+  ],
+  "botania:potted_yellow_mystical_flower": [
+    "potted_dandelifeon",
+    "potted_daybloom_motif",
+    "potted_exoflame",
+    "potted_gourmaryllis",
+    "potted_tigerseye",
+    "potted_yellow_mushroom",
+    "potted_yellow_shiny_flower"
+  ],
+  "minecraft:birch_fence": [
+    "dreamwood_fence"
+  ],
+  "minecraft:birch_fence_gate": [
+    "dreamwood_fence_gate"
+  ],
+  "minecraft:birch_slab": [
+    "dreamwood_planks_slab",
+    "dreamwood_slab",
+    "shimmerwood_planks_slab",
+    "stripped_dreamwood_slab"
+  ],
+  "minecraft:birch_stairs": [
+    "dreamwood_planks_stairs",
+    "dreamwood_stairs",
+    "shimmerwood_planks_stairs",
+    "stripped_dreamwood_stairs"
+  ],
+  "minecraft:black_concrete": [
+    "black_pavement"
+  ],
+  "minecraft:blue_concrete": [
+    "blue_pavement"
+  ],
+  "minecraft:chiseled_quartz_block": [
+    "chiseled_blaze_quartz",
+    "chiseled_dark_quartz",
+    "chiseled_elf_quartz",
+    "chiseled_lavender_quartz",
+    "chiseled_mana_quartz",
+    "chiseled_red_quartz",
+    "chiseled_sunny_quartz"
+  ],
+  "minecraft:chiseled_stone_bricks": [
+    "chiseled_livingrock_bricks",
+    "chiseled_metamorphic_desert_bricks",
+    "chiseled_metamorphic_forest_bricks",
+    "chiseled_metamorphic_fungal_bricks",
+    "chiseled_metamorphic_mesa_bricks",
+    "chiseled_metamorphic_mountain_bricks",
+    "chiseled_metamorphic_plains_bricks",
+    "chiseled_metamorphic_swamp_bricks",
+    "chiseled_metamorphic_taiga_bricks"
+  ],
+  "minecraft:cobblestone": [
+    "metamorphic_desert_cobblestone",
+    "metamorphic_forest_cobblestone",
+    "metamorphic_fungal_cobblestone",
+    "metamorphic_mesa_cobblestone",
+    "metamorphic_mountain_cobblestone",
+    "metamorphic_plains_cobblestone",
+    "metamorphic_swamp_cobblestone",
+    "metamorphic_taiga_cobblestone"
+  ],
+  "minecraft:cobblestone_slab": [
+    "metamorphic_desert_cobblestone_slab",
+    "metamorphic_forest_cobblestone_slab",
+    "metamorphic_fungal_cobblestone_slab",
+    "metamorphic_mesa_cobblestone_slab",
+    "metamorphic_mountain_cobblestone_slab",
+    "metamorphic_plains_cobblestone_slab",
+    "metamorphic_swamp_cobblestone_slab",
+    "metamorphic_taiga_cobblestone_slab"
+  ],
+  "minecraft:cobblestone_stairs": [
+    "metamorphic_desert_cobblestone_stairs",
+    "metamorphic_forest_cobblestone_stairs",
+    "metamorphic_fungal_cobblestone_stairs",
+    "metamorphic_mesa_cobblestone_stairs",
+    "metamorphic_mountain_cobblestone_stairs",
+    "metamorphic_plains_cobblestone_stairs",
+    "metamorphic_swamp_cobblestone_stairs",
+    "metamorphic_taiga_cobblestone_stairs"
+  ],
+  "minecraft:cobblestone_wall": [
+    "metamorphic_desert_cobblestone_wall",
+    "metamorphic_forest_cobblestone_wall",
+    "metamorphic_fungal_cobblestone_wall",
+    "metamorphic_mesa_cobblestone_wall",
+    "metamorphic_mountain_cobblestone_wall",
+    "metamorphic_plains_cobblestone_wall",
+    "metamorphic_swamp_cobblestone_wall",
+    "metamorphic_taiga_cobblestone_wall"
+  ],
+  "minecraft:cracked_stone_bricks": [
+    "cracked_livingrock_bricks"
+  ],
+  "minecraft:deepslate_brick_slab": [
+    "corporea_brick_slab",
+    "corporea_slab"
+  ],
+  "minecraft:deepslate_brick_stairs": [
+    "corporea_brick_stairs",
+    "corporea_stairs"
+  ],
+  "minecraft:deepslate_bricks": [
+    "corporea_brick"
+  ],
+  "minecraft:glass_pane": [
+    "bifrost_pane"
+  ],
+  "minecraft:green_concrete": [
+    "green_pavement"
+  ],
+  "minecraft:light_blue_glazed_terracotta": [
+    "azulejo_0",
+    "azulejo_1",
+    "azulejo_10",
+    "azulejo_11",
+    "azulejo_12",
+    "azulejo_13",
+    "azulejo_14",
+    "azulejo_15",
+    "azulejo_2",
+    "azulejo_3",
+    "azulejo_4",
+    "azulejo_5",
+    "azulejo_6",
+    "azulejo_7",
+    "azulejo_8",
+    "azulejo_9"
+  ],
+  "minecraft:light_blue_stained_glass_pane": [
+    "mana_glass_pane"
+  ],
+  "minecraft:mossy_stone_brick_slab": [
+    "mossy_livingrock_bricks_slab"
+  ],
+  "minecraft:mossy_stone_brick_stairs": [
+    "mossy_livingrock_bricks_stairs"
+  ],
+  "minecraft:mossy_stone_bricks": [
+    "mossy_livingrock_bricks"
+  ],
+  "minecraft:oak_fence": [
+    "livingwood_fence"
+  ],
+  "minecraft:oak_fence_gate": [
+    "livingwood_fence_gate"
+  ],
+  "minecraft:oak_slab": [
+    "livingwood_planks_slab",
+    "stripped_livingwood_slab"
+  ],
+  "minecraft:oak_stairs": [
+    "livingwood_planks_stairs",
+    "livingwood_stairs",
+    "stripped_livingwood_stairs"
+  ],
+  "minecraft:pink_stained_glass_pane": [
+    "elf_glass_pane"
+  ],
+  "minecraft:quartz_pillar": [
+    "blaze_quartz_pillar",
+    "dark_quartz_pillar",
+    "elf_quartz_pillar",
+    "lavender_quartz_pillar",
+    "mana_quartz_pillar",
+    "red_quartz_pillar",
+    "sunny_quartz_pillar"
+  ],
+  "minecraft:quartz_slab": [
+    "blaze_quartz_slab",
+    "dark_quartz_slab",
+    "elf_quartz_slab",
+    "lavender_quartz_slab",
+    "mana_quartz_slab",
+    "red_quartz_slab",
+    "sunny_quartz_slab"
+  ],
+  "minecraft:quartz_stairs": [
+    "blaze_quartz_stairs",
+    "dark_quartz_stairs",
+    "elf_quartz_stairs",
+    "lavender_quartz_stairs",
+    "mana_quartz_stairs",
+    "red_quartz_stairs",
+    "sunny_quartz_stairs"
+  ],
+  "minecraft:red_concrete": [
+    "red_pavement"
+  ],
+  "minecraft:smooth_stone": [
+    "livingrock_slate"
+  ],
+  "minecraft:stone": [
+    "metamorphic_desert_stone",
+    "metamorphic_forest_stone",
+    "metamorphic_fungal_stone",
+    "metamorphic_mesa_stone",
+    "metamorphic_mountain_stone",
+    "metamorphic_plains_stone",
+    "metamorphic_swamp_stone",
+    "metamorphic_taiga_stone"
+  ],
+  "minecraft:stone_brick_slab": [
+    "black_pavement_slab",
+    "blue_pavement_slab",
+    "green_pavement_slab",
+    "livingrock_bricks_slab",
+    "metamorphic_desert_bricks_slab",
+    "metamorphic_desert_stone_slab",
+    "metamorphic_forest_bricks_slab",
+    "metamorphic_forest_stone_slab",
+    "metamorphic_fungal_bricks_slab",
+    "metamorphic_fungal_stone_slab",
+    "metamorphic_mesa_bricks_slab",
+    "metamorphic_mesa_stone_slab",
+    "metamorphic_mountain_bricks_slab",
+    "metamorphic_mountain_stone_slab",
+    "metamorphic_plains_bricks_slab",
+    "metamorphic_plains_stone_slab",
+    "metamorphic_swamp_bricks_slab",
+    "metamorphic_swamp_stone_slab",
+    "metamorphic_taiga_bricks_slab",
+    "metamorphic_taiga_stone_slab",
+    "polished_livingrock_slab",
+    "red_pavement_slab",
+    "shimmerrock_slab",
+    "white_pavement_slab",
+    "yellow_pavement_slab"
+  ],
+  "minecraft:stone_brick_stairs": [
+    "black_pavement_stairs",
+    "blue_pavement_stairs",
+    "green_pavement_stairs",
+    "livingrock_bricks_stairs",
+    "livingrock_stairs",
+    "metamorphic_desert_bricks_stairs",
+    "metamorphic_desert_stone_stairs",
+    "metamorphic_forest_bricks_stairs",
+    "metamorphic_forest_stone_stairs",
+    "metamorphic_fungal_bricks_stairs",
+    "metamorphic_fungal_stone_stairs",
+    "metamorphic_mesa_bricks_stairs",
+    "metamorphic_mesa_stone_stairs",
+    "metamorphic_mountain_bricks_stairs",
+    "metamorphic_mountain_stone_stairs",
+    "metamorphic_plains_bricks_stairs",
+    "metamorphic_plains_stone_stairs",
+    "metamorphic_swamp_bricks_stairs",
+    "metamorphic_swamp_stone_stairs",
+    "metamorphic_taiga_bricks_stairs",
+    "metamorphic_taiga_stone_stairs",
+    "polished_livingrock_stairs",
+    "red_pavement_stairs",
+    "shimmerrock_stairs",
+    "white_pavement_stairs",
+    "yellow_pavement_stairs"
+  ],
+  "minecraft:stone_brick_wall": [
+    "corporea_brick_wall",
+    "dreamwood_wall",
+    "livingrock_bricks_wall",
+    "livingrock_wall",
+    "livingwood_wall",
+    "metamorphic_desert_bricks_wall",
+    "metamorphic_desert_stone_wall",
+    "metamorphic_forest_bricks_wall",
+    "metamorphic_forest_stone_wall",
+    "metamorphic_fungal_bricks_wall",
+    "metamorphic_fungal_stone_wall",
+    "metamorphic_mesa_bricks_wall",
+    "metamorphic_mesa_stone_wall",
+    "metamorphic_mountain_bricks_wall",
+    "metamorphic_mountain_stone_wall",
+    "metamorphic_plains_bricks_wall",
+    "metamorphic_plains_stone_wall",
+    "metamorphic_swamp_bricks_wall",
+    "metamorphic_swamp_stone_wall",
+    "metamorphic_taiga_bricks_wall",
+    "metamorphic_taiga_stone_wall",
+    "mossy_livingrock_bricks_wall",
+    "polished_livingrock_wall",
+    "stripped_dreamwood_wall",
+    "stripped_livingwood_wall"
+  ],
+  "minecraft:stone_bricks": [
+    "metamorphic_desert_bricks",
+    "metamorphic_forest_bricks",
+    "metamorphic_fungal_bricks",
+    "metamorphic_mesa_bricks",
+    "metamorphic_mountain_bricks",
+    "metamorphic_plains_bricks",
+    "metamorphic_swamp_bricks",
+    "metamorphic_taiga_bricks"
+  ],
+  "minecraft:white_concrete": [
+    "white_pavement"
+  ],
+  "minecraft:yellow_concrete": [
+    "yellow_pavement"
+  ],
+  "minecraft:air": [
+    "black_buried_petals",
+    "blue_buried_petals",
+    "brown_buried_petals",
+    "cyan_buried_petals",
+    "gray_buried_petals",
+    "green_buried_petals",
+    "light_blue_buried_petals",
+    "light_gray_buried_petals",
+    "lime_buried_petals",
+    "magenta_buried_petals",
+    "orange_buried_petals",
+    "pink_buried_petals",
+    "purple_buried_petals",
+    "red_buried_petals",
+    "white_buried_petals",
+    "yellow_buried_petals"
+  ]
+}

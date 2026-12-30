@@ -7,7 +7,7 @@ from gen_reading_assets import PICTURES, glyph, write_json
 
 def sheets(assets: Path, name, pictures, cell, height, ascent):
     providers = []
-    columns = 4 if name == "recipes" else 16
+    columns = 16 if name == "icons" else 4
     per_sheet = columns * 8
     output = assets / "textures/gui/lexicon"
     output.mkdir(parents=True, exist_ok=True)
@@ -34,10 +34,12 @@ def sheets(assets: Path, name, pictures, cell, height, ascent):
     return providers
 
 
-def write_fonts(assets, diagrams, icons):
+def write_fonts(assets, diagrams, icons, structures, illustrations):
     pictures = [{"type": "bitmap", "file": f"botania:gui/entries/{name}.png",
-                 "height": 96, "ascent": 7, "chars": [glyph(name)]} for name in PICTURES]
+                 "height": 96, "ascent": 7, "chars": [glyph(name)]}
+                for name in PICTURES if glyph(name) in illustrations]
     pictures.extend(sheets(assets, "recipes", diagrams, (108, 70), 70, 7))
+    pictures.extend(sheets(assets, "structures", structures, (108, 70), 70, 7))
     write_json(assets / "font/lexicon.json", {"providers": pictures})
     write_json(assets / "font/lexicon_index.json",
                {"providers": sheets(assets, "icons", icons, (16, 16), 13, 8)})

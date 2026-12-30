@@ -12,6 +12,9 @@ import net.momirealms.craftengine.proxy.minecraft.world.phys.shapes.ShapesProxy;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.List;
 
 public final class MachineShapes implements Listener {
@@ -27,7 +30,29 @@ public final class MachineShapes implements Listener {
                 applyVariant(variant, alongZ ? box(6, 0, 2, 10, 1, 14) : box(2, 0, 6, 14, 1, 10));
             }
         }
-        applyShape("brewery", box(6, .8, 6, 10, 15.2, 10));
+        // The sugar-cane appearance has no client collision. Keep an outline for
+        // interaction, but never push the player out of this passable carrier.
+        var brewery = CraftEngineBlocks.byId(Key.of("botania:brewery"));
+        if (brewery != null) {
+            for (var variant : brewery.variantProvider().states()) {
+                applyVariant(variant, box(6, .8, 6, 10, 15.2, 10), box(0, 0, 0, 0, 0, 0));
+            }
+        }
+        for (String id : List.of("hourglass", "avatar", "animated_torch")) {
+            var device = CraftEngineBlocks.byId(Key.of("botania", id));
+            if (device == null) continue;
+            for (var variant : device.variantProvider().states()) {
+                Object outline = switch (id) {
+                    case "hourglass" -> box(4, 0, 4, 12, 18.4, 12);
+                    case "animated_torch" -> box(0, 0, 0, 16, 4, 16);
+                    default -> switch (variant.get(variant.<net.momirealms.craftengine.core.util.Direction>getProperty("facing"))) {
+                        case EAST, WEST -> box(5, 0, 3.5, 11, 17, 12.5);
+                        default -> box(3.5, 0, 5, 12.5, 17, 11);
+                    };
+                };
+                applyVariant(variant, outline, box(0, 0, 0, 0, 0, 0));
+            }
+        }
         applyShape("mana_pool", basin(8, 2));
         applyShape("fabulous_pool", basin(8, 2));
         applyShape("diluted_pool", basin(6, 1));
@@ -51,31 +76,63 @@ public final class MachineShapes implements Listener {
     }
 
     private static void applyVariant(net.momirealms.craftengine.core.block.ImmutableBlockState variant, Object shape) {
+        applyVariant(variant, shape, shape);
+    }
+
+    private static void applyVariant(net.momirealms.craftengine.core.block.ImmutableBlockState variant,
+                                     Object shape, Object collision) {
         Object state = variant.customBlockState().minecraftState();
         DelegatingBlock block = (DelegatingBlock) BlockStateUtils.getBlockOwner(state);
         var delegate = block.shapeDelegate();
-        delegate.bindValue(withShape(shape, delegate.value()));
+        var original = delegate.value();
+        delegate.bindValue(new MachineShape(shape, collision,
+                original instanceof MachineShape previous ? previous.original() : original));
         // CraftEngine has already cached the carrier's collision by the time it fires this event.
         BlockStateBaseProxy.INSTANCE.initCache(state);
     }
 
-    private static BlockShape withShape(Object shape, BlockShape original) {
-        return new BlockShape() {
-            @Override
-            public Object getShape(Object block, Object[] args) {
-                return shape;
-            }
+    private record MachineShape(Object shape, Object collision, BlockShape original) implements BlockShape {
+        @Override
+        public Object getShape(Object block, Object state, Object level, Object pos, Object context) {
+            return shape;
+        }
 
-            @Override
-            public Object getCollisionShape(Object block, Object[] args) {
-                return shape;
-            }
+        @Override
+        public Object getCollisionShape(Object block, Object state, Object level, Object pos, Object context) {
+            return collision;
+        }
 
-            @Override
-            public Object getSupportShape(Object block, Object[] args) {
-                return original.getSupportShape(block, args);
+        @Override
+        public Object getSupportShape(Object block, Object state, Object level, Object pos) {
+            return original.getSupportShape(block, state, level, pos);
+        }
+
+        // CE 26.9.2 dispatches these three methods with an argument array.
+        public Object getShape(Object block, Object[] args) {
+            return shape;
+        }
+
+        public Object getCollisionShape(Object block, Object[] args) {
+            return collision;
+        }
+
+        public Object getSupportShape(Object block, Object[] args) throws Throwable {
+            return LegacySupport.GET_SUPPORT_SHAPE.invokeExact(original, block, args);
+        }
+    }
+
+    // Resolve the old descriptor only when a legacy server actually calls it.
+    private static final class LegacySupport {
+        static final MethodHandle GET_SUPPORT_SHAPE;
+
+        static {
+            try {
+                GET_SUPPORT_SHAPE = MethodHandles.publicLookup().findVirtual(BlockShape.class, "getSupportShape",
+                        MethodType.methodType(Object.class, Object.class, Object[].class));
+            } catch (ReflectiveOperationException e) {
+                throw new ExceptionInInitializerError(e);
             }
-        };
+        }
     }
 
     // Botania 1.20.x ManaPoolBlock uses the same thickness for the base and walls.

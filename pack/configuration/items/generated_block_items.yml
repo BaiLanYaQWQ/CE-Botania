@@ -72,16 +72,6 @@ items:
     behavior:
       type: block_item
       block: botania:animated_torch
-  botania:apothecary_deepslate:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/apothecary_deepslate
-    data:
-      item_name: '<!i><white><lang:botania.block.apothecary_deepslate>'
-    behavior:
-      type: block_item
-      block: botania:apothecary_deepslate
   botania:apothecary_default:
     material: paper
     model:
@@ -92,106 +82,6 @@ items:
     behavior:
       type: block_item
       block: botania:apothecary_default
-  botania:apothecary_desert:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/apothecary_desert
-    data:
-      item_name: '<!i><white><lang:botania.block.apothecary_desert>'
-    behavior:
-      type: block_item
-      block: botania:apothecary_desert
-  botania:apothecary_forest:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/apothecary_forest
-    data:
-      item_name: '<!i><white><lang:botania.block.apothecary_forest>'
-    behavior:
-      type: block_item
-      block: botania:apothecary_forest
-  botania:apothecary_fungal:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/apothecary_fungal
-    data:
-      item_name: '<!i><white><lang:botania.block.apothecary_fungal>'
-    behavior:
-      type: block_item
-      block: botania:apothecary_fungal
-  botania:apothecary_livingrock:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/apothecary_livingrock
-    data:
-      item_name: '<!i><white><lang:botania.block.apothecary_livingrock>'
-    behavior:
-      type: block_item
-      block: botania:apothecary_livingrock
-  botania:apothecary_mesa:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/apothecary_mesa
-    data:
-      item_name: '<!i><white><lang:botania.block.apothecary_mesa>'
-    behavior:
-      type: block_item
-      block: botania:apothecary_mesa
-  botania:apothecary_mossy:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/apothecary_mossy
-    data:
-      item_name: '<!i><white><lang:botania.block.apothecary_mossy>'
-    behavior:
-      type: block_item
-      block: botania:apothecary_mossy
-  botania:apothecary_mountain:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/apothecary_mountain
-    data:
-      item_name: '<!i><white><lang:botania.block.apothecary_mountain>'
-    behavior:
-      type: block_item
-      block: botania:apothecary_mountain
-  botania:apothecary_plains:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/apothecary_plains
-    data:
-      item_name: '<!i><white><lang:botania.block.apothecary_plains>'
-    behavior:
-      type: block_item
-      block: botania:apothecary_plains
-  botania:apothecary_swamp:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/apothecary_swamp
-    data:
-      item_name: '<!i><white><lang:botania.block.apothecary_swamp>'
-    behavior:
-      type: block_item
-      block: botania:apothecary_swamp
-  botania:apothecary_taiga:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/apothecary_taiga
-    data:
-      item_name: '<!i><white><lang:botania.block.apothecary_taiga>'
-    behavior:
-      type: block_item
-      block: botania:apothecary_taiga
   botania:avatar:
     material: paper
     model:
@@ -202,166 +92,6 @@ items:
     behavior:
       type: block_item
       block: botania:avatar
-  botania:azulejo_0:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_0
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_0>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_0
-  botania:azulejo_1:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_1
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_1>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_1
-  botania:azulejo_10:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_10
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_10>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_10
-  botania:azulejo_11:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_11
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_11>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_11
-  botania:azulejo_12:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_12
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_12>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_12
-  botania:azulejo_13:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_13
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_13>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_13
-  botania:azulejo_14:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_14
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_14>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_14
-  botania:azulejo_15:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_15
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_15>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_15
-  botania:azulejo_2:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_2
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_2>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_2
-  botania:azulejo_3:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_3
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_3>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_3
-  botania:azulejo_4:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_4
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_4>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_4
-  botania:azulejo_5:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_5
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_5>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_5
-  botania:azulejo_6:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_6
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_6>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_6
-  botania:azulejo_7:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_7
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_7>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_7
-  botania:azulejo_8:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_8
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_8>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_8
-  botania:azulejo_9:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/azulejo_9
-    data:
-      item_name: '<!i><white><lang:botania.block.azulejo_9>'
-    behavior:
-      type: block_item
-      block: botania:azulejo_9
   botania:bellethorn:
     material: paper
     model:
@@ -428,16 +158,6 @@ items:
     behavior:
       type: block_item
       block: botania:bifrost
-  botania:bifrost_pane:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/bifrost_pane
-    data:
-      item_name: '<!i><white><lang:botania.block.bifrost_pane>'
-    behavior:
-      type: block_item
-      block: botania:bifrost_pane
   botania:bifrost_perm:
     material: paper
     model:
@@ -448,16 +168,6 @@ items:
     behavior:
       type: block_item
       block: botania:bifrost_perm
-  botania:black_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/black_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.black_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:black_buried_petals
   botania:black_double_flower:
     material: paper
     model:
@@ -466,7 +176,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.black_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:black_double_flower
     settings:
       tags:
@@ -499,36 +209,6 @@ items:
     settings:
       tags:
         - botania:mystical_flowers
-  botania:black_pavement:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/black_pavement
-    data:
-      item_name: '<!i><white><lang:botania.block.black_pavement>'
-    behavior:
-      type: block_item
-      block: botania:black_pavement
-  botania:black_pavement_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/black_pavement_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.black_pavement_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:black_pavement_slab
-  botania:black_pavement_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/black_pavement_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.black_pavement_stairs>'
-    behavior:
-      type: block_item
-      block: botania:black_pavement_stairs
   botania:black_petal_block:
     material: paper
     model:
@@ -569,46 +249,6 @@ items:
     behavior:
       type: block_item
       block: botania:blaze_quartz
-  botania:blaze_quartz_pillar:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/blaze_quartz_pillar
-    data:
-      item_name: '<!i><white><lang:botania.block.blaze_quartz_pillar>'
-    behavior:
-      type: block_item
-      block: botania:blaze_quartz_pillar
-  botania:blaze_quartz_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/blaze_quartz_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.blaze_quartz_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:blaze_quartz_slab
-  botania:blaze_quartz_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/blaze_quartz_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.blaze_quartz_stairs>'
-    behavior:
-      type: block_item
-      block: botania:blaze_quartz_stairs
-  botania:blue_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/blue_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.blue_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:blue_buried_petals
   botania:blue_double_flower:
     material: paper
     model:
@@ -617,7 +257,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.blue_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:blue_double_flower
     settings:
       tags:
@@ -650,36 +290,6 @@ items:
     settings:
       tags:
         - botania:mystical_flowers
-  botania:blue_pavement:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/blue_pavement
-    data:
-      item_name: '<!i><white><lang:botania.block.blue_pavement>'
-    behavior:
-      type: block_item
-      block: botania:blue_pavement
-  botania:blue_pavement_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/blue_pavement_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.blue_pavement_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:blue_pavement_slab
-  botania:blue_pavement_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/blue_pavement_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.blue_pavement_stairs>'
-    behavior:
-      type: block_item
-      block: botania:blue_pavement_stairs
   botania:blue_petal_block:
     material: paper
     model:
@@ -710,16 +320,6 @@ items:
     behavior:
       type: block_item
       block: botania:brewery
-  botania:brown_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/brown_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.brown_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:brown_buried_petals
   botania:brown_double_flower:
     material: paper
     model:
@@ -728,7 +328,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.brown_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:brown_double_flower
     settings:
       tags:
@@ -832,166 +432,6 @@ items:
     behavior:
       type: block_item
       block: botania:cell_block
-  botania:chiseled_blaze_quartz:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_blaze_quartz
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_blaze_quartz>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_blaze_quartz
-  botania:chiseled_dark_quartz:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_dark_quartz
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_dark_quartz>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_dark_quartz
-  botania:chiseled_elf_quartz:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_elf_quartz
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_elf_quartz>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_elf_quartz
-  botania:chiseled_lavender_quartz:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_lavender_quartz
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_lavender_quartz>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_lavender_quartz
-  botania:chiseled_livingrock_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_livingrock_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_livingrock_bricks>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_livingrock_bricks
-  botania:chiseled_mana_quartz:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_mana_quartz
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_mana_quartz>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_mana_quartz
-  botania:chiseled_metamorphic_desert_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_metamorphic_desert_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_metamorphic_desert_bricks>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_metamorphic_desert_bricks
-  botania:chiseled_metamorphic_forest_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_metamorphic_forest_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_metamorphic_forest_bricks>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_metamorphic_forest_bricks
-  botania:chiseled_metamorphic_fungal_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_metamorphic_fungal_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_metamorphic_fungal_bricks>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_metamorphic_fungal_bricks
-  botania:chiseled_metamorphic_mesa_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_metamorphic_mesa_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_metamorphic_mesa_bricks>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_metamorphic_mesa_bricks
-  botania:chiseled_metamorphic_mountain_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_metamorphic_mountain_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_metamorphic_mountain_bricks>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_metamorphic_mountain_bricks
-  botania:chiseled_metamorphic_plains_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_metamorphic_plains_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_metamorphic_plains_bricks>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_metamorphic_plains_bricks
-  botania:chiseled_metamorphic_swamp_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_metamorphic_swamp_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_metamorphic_swamp_bricks>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_metamorphic_swamp_bricks
-  botania:chiseled_metamorphic_taiga_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_metamorphic_taiga_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_metamorphic_taiga_bricks>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_metamorphic_taiga_bricks
-  botania:chiseled_red_quartz:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_red_quartz
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_red_quartz>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_red_quartz
-  botania:chiseled_sunny_quartz:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/chiseled_sunny_quartz
-    data:
-      item_name: '<!i><white><lang:botania.block.chiseled_sunny_quartz>'
-    behavior:
-      type: block_item
-      block: botania:chiseled_sunny_quartz
   botania:clayconia:
     material: paper
     model:
@@ -1053,46 +493,6 @@ items:
     behavior:
       type: block_item
       block: botania:corporea_block
-  botania:corporea_brick:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/corporea_brick
-    data:
-      item_name: '<!i><white><lang:botania.block.corporea_brick>'
-    behavior:
-      type: block_item
-      block: botania:corporea_brick
-  botania:corporea_brick_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/corporea_brick_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.corporea_brick_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:corporea_brick_slab
-  botania:corporea_brick_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/corporea_brick_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.corporea_brick_stairs>'
-    behavior:
-      type: block_item
-      block: botania:corporea_brick_stairs
-  botania:corporea_brick_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/corporea_brick_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.corporea_brick_wall>'
-    behavior:
-      type: block_item
-      block: botania:corporea_brick_wall
   botania:corporea_crystal_cube:
     material: paper
     model:
@@ -1143,36 +543,6 @@ items:
     behavior:
       type: block_item
       block: botania:corporea_retainer
-  botania:corporea_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/corporea_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.corporea_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:corporea_slab
-  botania:corporea_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/corporea_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.corporea_stairs>'
-    behavior:
-      type: block_item
-      block: botania:corporea_stairs
-  botania:cracked_livingrock_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/cracked_livingrock_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.cracked_livingrock_bricks>'
-    behavior:
-      type: block_item
-      block: botania:cracked_livingrock_bricks
   botania:crafty_crate:
     material: paper
     model:
@@ -1193,16 +563,6 @@ items:
     behavior:
       type: block_item
       block: botania:creative_pool
-  botania:cyan_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/cyan_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.cyan_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:cyan_buried_petals
   botania:cyan_double_flower:
     material: paper
     model:
@@ -1211,7 +571,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.cyan_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:cyan_double_flower
     settings:
       tags:
@@ -1304,36 +664,6 @@ items:
     behavior:
       type: block_item
       block: botania:dark_quartz
-  botania:dark_quartz_pillar:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/dark_quartz_pillar
-    data:
-      item_name: '<!i><white><lang:botania.block.dark_quartz_pillar>'
-    behavior:
-      type: block_item
-      block: botania:dark_quartz_pillar
-  botania:dark_quartz_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/dark_quartz_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.dark_quartz_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:dark_quartz_slab
-  botania:dark_quartz_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/dark_quartz_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.dark_quartz_stairs>'
-    behavior:
-      type: block_item
-      block: botania:dark_quartz_stairs
   botania:daybloom_motif:
     material: paper
     model:
@@ -1405,26 +735,6 @@ items:
     settings:
       tags:
         - botania:dreamwood_logs
-  botania:dreamwood_fence:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/dreamwood_fence
-    data:
-      item_name: '<!i><white><lang:botania.block.dreamwood_fence>'
-    behavior:
-      type: block_item
-      block: botania:dreamwood_fence
-  botania:dreamwood_fence_gate:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/dreamwood_fence_gate
-    data:
-      item_name: '<!i><white><lang:botania.block.dreamwood_fence_gate>'
-    behavior:
-      type: block_item
-      block: botania:dreamwood_fence_gate
   botania:dreamwood_log:
     material: paper
     model:
@@ -1448,56 +758,6 @@ items:
     behavior:
       type: block_item
       block: botania:dreamwood_planks
-  botania:dreamwood_planks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/dreamwood_planks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.dreamwood_planks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:dreamwood_planks_slab
-  botania:dreamwood_planks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/dreamwood_planks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.dreamwood_planks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:dreamwood_planks_stairs
-  botania:dreamwood_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/dreamwood_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.dreamwood_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:dreamwood_slab
-  botania:dreamwood_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/dreamwood_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.dreamwood_stairs>'
-    behavior:
-      type: block_item
-      block: botania:dreamwood_stairs
-  botania:dreamwood_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/dreamwood_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.dreamwood_wall>'
-    behavior:
-      type: block_item
-      block: botania:dreamwood_wall
   botania:drum_canopy:
     material: paper
     model:
@@ -1561,16 +821,6 @@ items:
     behavior:
       type: block_item
       block: botania:elf_glass
-  botania:elf_glass_pane:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/elf_glass_pane
-    data:
-      item_name: '<!i><white><lang:botania.block.elf_glass_pane>'
-    behavior:
-      type: block_item
-      block: botania:elf_glass_pane
   botania:elf_quartz:
     material: paper
     model:
@@ -1581,36 +831,6 @@ items:
     behavior:
       type: block_item
       block: botania:elf_quartz
-  botania:elf_quartz_pillar:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/elf_quartz_pillar
-    data:
-      item_name: '<!i><white><lang:botania.block.elf_quartz_pillar>'
-    behavior:
-      type: block_item
-      block: botania:elf_quartz_pillar
-  botania:elf_quartz_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/elf_quartz_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.elf_quartz_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:elf_quartz_slab
-  botania:elf_quartz_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/elf_quartz_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.elf_quartz_stairs>'
-    behavior:
-      type: block_item
-      block: botania:elf_quartz_stairs
   botania:elven_spreader:
     material: paper
     model:
@@ -1958,16 +1178,6 @@ items:
         - botania:contributor_headflowers
         - botania:generating_special_flowers
         - botania:special_flowers
-  botania:gray_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/gray_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.gray_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:gray_buried_petals
   botania:gray_double_flower:
     material: paper
     model:
@@ -1976,7 +1186,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.gray_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:gray_double_flower
     settings:
       tags:
@@ -2029,16 +1239,6 @@ items:
     behavior:
       type: block_item
       block: botania:gray_shiny_flower
-  botania:green_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/green_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.green_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:green_buried_petals
   botania:green_double_flower:
     material: paper
     model:
@@ -2047,7 +1247,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.green_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:green_double_flower
     settings:
       tags:
@@ -2080,36 +1280,6 @@ items:
     settings:
       tags:
         - botania:mystical_flowers
-  botania:green_pavement:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/green_pavement
-    data:
-      item_name: '<!i><white><lang:botania.block.green_pavement>'
-    behavior:
-      type: block_item
-      block: botania:green_pavement
-  botania:green_pavement_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/green_pavement_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.green_pavement_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:green_pavement_slab
-  botania:green_pavement_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/green_pavement_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.green_pavement_stairs>'
-    behavior:
-      type: block_item
-      block: botania:green_pavement_stairs
   botania:green_petal_block:
     material: paper
     model:
@@ -2342,46 +1512,6 @@ items:
     behavior:
       type: block_item
       block: botania:lavender_quartz
-  botania:lavender_quartz_pillar:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/lavender_quartz_pillar
-    data:
-      item_name: '<!i><white><lang:botania.block.lavender_quartz_pillar>'
-    behavior:
-      type: block_item
-      block: botania:lavender_quartz_pillar
-  botania:lavender_quartz_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/lavender_quartz_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.lavender_quartz_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:lavender_quartz_slab
-  botania:lavender_quartz_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/lavender_quartz_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.lavender_quartz_stairs>'
-    behavior:
-      type: block_item
-      block: botania:lavender_quartz_stairs
-  botania:light_blue_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/light_blue_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.light_blue_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:light_blue_buried_petals
   botania:light_blue_double_flower:
     material: paper
     model:
@@ -2390,7 +1520,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.light_blue_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:light_blue_double_flower
     settings:
       tags:
@@ -2443,16 +1573,6 @@ items:
     behavior:
       type: block_item
       block: botania:light_blue_shiny_flower
-  botania:light_gray_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/light_gray_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.light_gray_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:light_gray_buried_petals
   botania:light_gray_double_flower:
     material: paper
     model:
@@ -2461,7 +1581,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.light_gray_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:light_gray_double_flower
     settings:
       tags:
@@ -2534,16 +1654,6 @@ items:
     behavior:
       type: block_item
       block: botania:light_relay
-  botania:lime_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/lime_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.lime_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:lime_buried_petals
   botania:lime_double_flower:
     material: paper
     model:
@@ -2552,7 +1662,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.lime_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:lime_double_flower
     settings:
       tags:
@@ -2625,36 +1735,6 @@ items:
     behavior:
       type: block_item
       block: botania:livingrock_bricks
-  botania:livingrock_bricks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/livingrock_bricks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.livingrock_bricks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:livingrock_bricks_slab
-  botania:livingrock_bricks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/livingrock_bricks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.livingrock_bricks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:livingrock_bricks_stairs
-  botania:livingrock_bricks_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/livingrock_bricks_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.livingrock_bricks_wall>'
-    behavior:
-      type: block_item
-      block: botania:livingrock_bricks_wall
   botania:livingrock_slab:
     material: paper
     model:
@@ -2665,36 +1745,6 @@ items:
     behavior:
       type: botania:slab_item
       block: botania:livingrock_slab
-  botania:livingrock_slate:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/livingrock_slate
-    data:
-      item_name: '<!i><white><lang:botania.block.livingrock_slate>'
-    behavior:
-      type: block_item
-      block: botania:livingrock_slate
-  botania:livingrock_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/livingrock_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.livingrock_stairs>'
-    behavior:
-      type: block_item
-      block: botania:livingrock_stairs
-  botania:livingrock_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/livingrock_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.livingrock_wall>'
-    behavior:
-      type: block_item
-      block: botania:livingrock_wall
   botania:livingwood:
     material: paper
     model:
@@ -2708,26 +1758,6 @@ items:
     settings:
       tags:
         - botania:livingwood_logs
-  botania:livingwood_fence:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/livingwood_fence
-    data:
-      item_name: '<!i><white><lang:botania.block.livingwood_fence>'
-    behavior:
-      type: block_item
-      block: botania:livingwood_fence
-  botania:livingwood_fence_gate:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/livingwood_fence_gate
-    data:
-      item_name: '<!i><white><lang:botania.block.livingwood_fence_gate>'
-    behavior:
-      type: block_item
-      block: botania:livingwood_fence_gate
   botania:livingwood_log:
     material: paper
     model:
@@ -2751,26 +1781,6 @@ items:
     behavior:
       type: block_item
       block: botania:livingwood_planks
-  botania:livingwood_planks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/livingwood_planks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.livingwood_planks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:livingwood_planks_slab
-  botania:livingwood_planks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/livingwood_planks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.livingwood_planks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:livingwood_planks_stairs
   botania:livingwood_slab:
     material: paper
     model:
@@ -2781,26 +1791,6 @@ items:
     behavior:
       type: botania:slab_item
       block: botania:livingwood_slab
-  botania:livingwood_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/livingwood_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.livingwood_stairs>'
-    behavior:
-      type: block_item
-      block: botania:livingwood_stairs
-  botania:livingwood_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/livingwood_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.livingwood_wall>'
-    behavior:
-      type: block_item
-      block: botania:livingwood_wall
   botania:loonium:
     material: paper
     model:
@@ -2816,16 +1806,6 @@ items:
         - botania:contributor_headflowers
         - botania:functional_special_flowers
         - botania:special_flowers
-  botania:magenta_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/magenta_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.magenta_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:magenta_buried_petals
   botania:magenta_double_flower:
     material: paper
     model:
@@ -2834,7 +1814,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.magenta_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:magenta_double_flower
     settings:
       tags:
@@ -2957,16 +1937,6 @@ items:
     behavior:
       type: block_item
       block: botania:mana_glass
-  botania:mana_glass_pane:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/mana_glass_pane
-    data:
-      item_name: '<!i><white><lang:botania.block.mana_glass_pane>'
-    behavior:
-      type: block_item
-      block: botania:mana_glass_pane
   botania:mana_pool:
     material: paper
     model:
@@ -2997,36 +1967,6 @@ items:
     behavior:
       type: block_item
       block: botania:mana_quartz
-  botania:mana_quartz_pillar:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/mana_quartz_pillar
-    data:
-      item_name: '<!i><white><lang:botania.block.mana_quartz_pillar>'
-    behavior:
-      type: block_item
-      block: botania:mana_quartz_pillar
-  botania:mana_quartz_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/mana_quartz_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.mana_quartz_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:mana_quartz_slab
-  botania:mana_quartz_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/mana_quartz_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.mana_quartz_stairs>'
-    behavior:
-      type: block_item
-      block: botania:mana_quartz_stairs
   botania:mana_spreader:
     material: paper
     model:
@@ -3121,1026 +2061,6 @@ items:
         - botania:contributor_headflowers
         - botania:functional_special_flowers
         - botania:special_flowers
-  botania:metamorphic_desert_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_desert_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_desert_bricks>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_desert_bricks
-  botania:metamorphic_desert_bricks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_desert_bricks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_desert_bricks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_desert_bricks_slab
-  botania:metamorphic_desert_bricks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_desert_bricks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_desert_bricks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_desert_bricks_stairs
-  botania:metamorphic_desert_bricks_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_desert_bricks_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_desert_bricks_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_desert_bricks_wall
-  botania:metamorphic_desert_cobblestone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_desert_cobblestone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_desert_cobblestone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_desert_cobblestone
-  botania:metamorphic_desert_cobblestone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_desert_cobblestone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_desert_cobblestone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_desert_cobblestone_slab
-  botania:metamorphic_desert_cobblestone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_desert_cobblestone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_desert_cobblestone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_desert_cobblestone_stairs
-  botania:metamorphic_desert_cobblestone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_desert_cobblestone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_desert_cobblestone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_desert_cobblestone_wall
-  botania:metamorphic_desert_stone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_desert_stone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_desert_stone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_desert_stone
-  botania:metamorphic_desert_stone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_desert_stone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_desert_stone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_desert_stone_slab
-  botania:metamorphic_desert_stone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_desert_stone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_desert_stone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_desert_stone_stairs
-  botania:metamorphic_desert_stone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_desert_stone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_desert_stone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_desert_stone_wall
-  botania:metamorphic_forest_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_forest_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_forest_bricks>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_forest_bricks
-  botania:metamorphic_forest_bricks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_forest_bricks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_forest_bricks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_forest_bricks_slab
-  botania:metamorphic_forest_bricks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_forest_bricks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_forest_bricks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_forest_bricks_stairs
-  botania:metamorphic_forest_bricks_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_forest_bricks_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_forest_bricks_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_forest_bricks_wall
-  botania:metamorphic_forest_cobblestone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_forest_cobblestone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_forest_cobblestone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_forest_cobblestone
-  botania:metamorphic_forest_cobblestone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_forest_cobblestone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_forest_cobblestone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_forest_cobblestone_slab
-  botania:metamorphic_forest_cobblestone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_forest_cobblestone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_forest_cobblestone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_forest_cobblestone_stairs
-  botania:metamorphic_forest_cobblestone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_forest_cobblestone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_forest_cobblestone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_forest_cobblestone_wall
-  botania:metamorphic_forest_stone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_forest_stone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_forest_stone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_forest_stone
-  botania:metamorphic_forest_stone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_forest_stone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_forest_stone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_forest_stone_slab
-  botania:metamorphic_forest_stone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_forest_stone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_forest_stone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_forest_stone_stairs
-  botania:metamorphic_forest_stone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_forest_stone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_forest_stone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_forest_stone_wall
-  botania:metamorphic_fungal_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_fungal_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_fungal_bricks>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_fungal_bricks
-  botania:metamorphic_fungal_bricks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_fungal_bricks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_fungal_bricks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_fungal_bricks_slab
-  botania:metamorphic_fungal_bricks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_fungal_bricks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_fungal_bricks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_fungal_bricks_stairs
-  botania:metamorphic_fungal_bricks_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_fungal_bricks_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_fungal_bricks_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_fungal_bricks_wall
-  botania:metamorphic_fungal_cobblestone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_fungal_cobblestone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_fungal_cobblestone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_fungal_cobblestone
-  botania:metamorphic_fungal_cobblestone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_fungal_cobblestone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_fungal_cobblestone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_fungal_cobblestone_slab
-  botania:metamorphic_fungal_cobblestone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_fungal_cobblestone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_fungal_cobblestone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_fungal_cobblestone_stairs
-  botania:metamorphic_fungal_cobblestone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_fungal_cobblestone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_fungal_cobblestone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_fungal_cobblestone_wall
-  botania:metamorphic_fungal_stone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_fungal_stone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_fungal_stone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_fungal_stone
-  botania:metamorphic_fungal_stone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_fungal_stone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_fungal_stone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_fungal_stone_slab
-  botania:metamorphic_fungal_stone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_fungal_stone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_fungal_stone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_fungal_stone_stairs
-  botania:metamorphic_fungal_stone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_fungal_stone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_fungal_stone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_fungal_stone_wall
-  botania:metamorphic_mesa_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mesa_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mesa_bricks>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mesa_bricks
-  botania:metamorphic_mesa_bricks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mesa_bricks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mesa_bricks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_mesa_bricks_slab
-  botania:metamorphic_mesa_bricks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mesa_bricks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mesa_bricks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mesa_bricks_stairs
-  botania:metamorphic_mesa_bricks_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mesa_bricks_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mesa_bricks_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mesa_bricks_wall
-  botania:metamorphic_mesa_cobblestone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mesa_cobblestone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mesa_cobblestone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mesa_cobblestone
-  botania:metamorphic_mesa_cobblestone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mesa_cobblestone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mesa_cobblestone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_mesa_cobblestone_slab
-  botania:metamorphic_mesa_cobblestone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mesa_cobblestone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mesa_cobblestone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mesa_cobblestone_stairs
-  botania:metamorphic_mesa_cobblestone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mesa_cobblestone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mesa_cobblestone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mesa_cobblestone_wall
-  botania:metamorphic_mesa_stone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mesa_stone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mesa_stone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mesa_stone
-  botania:metamorphic_mesa_stone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mesa_stone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mesa_stone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_mesa_stone_slab
-  botania:metamorphic_mesa_stone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mesa_stone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mesa_stone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mesa_stone_stairs
-  botania:metamorphic_mesa_stone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mesa_stone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mesa_stone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mesa_stone_wall
-  botania:metamorphic_mountain_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mountain_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mountain_bricks>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mountain_bricks
-  botania:metamorphic_mountain_bricks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mountain_bricks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mountain_bricks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_mountain_bricks_slab
-  botania:metamorphic_mountain_bricks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mountain_bricks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mountain_bricks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mountain_bricks_stairs
-  botania:metamorphic_mountain_bricks_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mountain_bricks_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mountain_bricks_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mountain_bricks_wall
-  botania:metamorphic_mountain_cobblestone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mountain_cobblestone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mountain_cobblestone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mountain_cobblestone
-  botania:metamorphic_mountain_cobblestone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mountain_cobblestone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mountain_cobblestone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_mountain_cobblestone_slab
-  botania:metamorphic_mountain_cobblestone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mountain_cobblestone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mountain_cobblestone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mountain_cobblestone_stairs
-  botania:metamorphic_mountain_cobblestone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mountain_cobblestone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mountain_cobblestone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mountain_cobblestone_wall
-  botania:metamorphic_mountain_stone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mountain_stone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mountain_stone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mountain_stone
-  botania:metamorphic_mountain_stone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mountain_stone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mountain_stone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_mountain_stone_slab
-  botania:metamorphic_mountain_stone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mountain_stone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mountain_stone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mountain_stone_stairs
-  botania:metamorphic_mountain_stone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_mountain_stone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_mountain_stone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_mountain_stone_wall
-  botania:metamorphic_plains_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_plains_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_plains_bricks>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_plains_bricks
-  botania:metamorphic_plains_bricks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_plains_bricks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_plains_bricks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_plains_bricks_slab
-  botania:metamorphic_plains_bricks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_plains_bricks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_plains_bricks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_plains_bricks_stairs
-  botania:metamorphic_plains_bricks_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_plains_bricks_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_plains_bricks_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_plains_bricks_wall
-  botania:metamorphic_plains_cobblestone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_plains_cobblestone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_plains_cobblestone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_plains_cobblestone
-  botania:metamorphic_plains_cobblestone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_plains_cobblestone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_plains_cobblestone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_plains_cobblestone_slab
-  botania:metamorphic_plains_cobblestone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_plains_cobblestone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_plains_cobblestone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_plains_cobblestone_stairs
-  botania:metamorphic_plains_cobblestone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_plains_cobblestone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_plains_cobblestone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_plains_cobblestone_wall
-  botania:metamorphic_plains_stone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_plains_stone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_plains_stone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_plains_stone
-  botania:metamorphic_plains_stone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_plains_stone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_plains_stone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_plains_stone_slab
-  botania:metamorphic_plains_stone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_plains_stone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_plains_stone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_plains_stone_stairs
-  botania:metamorphic_plains_stone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_plains_stone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_plains_stone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_plains_stone_wall
-  botania:metamorphic_swamp_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_swamp_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_swamp_bricks>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_swamp_bricks
-  botania:metamorphic_swamp_bricks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_swamp_bricks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_swamp_bricks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_swamp_bricks_slab
-  botania:metamorphic_swamp_bricks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_swamp_bricks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_swamp_bricks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_swamp_bricks_stairs
-  botania:metamorphic_swamp_bricks_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_swamp_bricks_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_swamp_bricks_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_swamp_bricks_wall
-  botania:metamorphic_swamp_cobblestone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_swamp_cobblestone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_swamp_cobblestone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_swamp_cobblestone
-  botania:metamorphic_swamp_cobblestone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_swamp_cobblestone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_swamp_cobblestone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_swamp_cobblestone_slab
-  botania:metamorphic_swamp_cobblestone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_swamp_cobblestone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_swamp_cobblestone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_swamp_cobblestone_stairs
-  botania:metamorphic_swamp_cobblestone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_swamp_cobblestone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_swamp_cobblestone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_swamp_cobblestone_wall
-  botania:metamorphic_swamp_stone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_swamp_stone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_swamp_stone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_swamp_stone
-  botania:metamorphic_swamp_stone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_swamp_stone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_swamp_stone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_swamp_stone_slab
-  botania:metamorphic_swamp_stone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_swamp_stone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_swamp_stone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_swamp_stone_stairs
-  botania:metamorphic_swamp_stone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_swamp_stone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_swamp_stone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_swamp_stone_wall
-  botania:metamorphic_taiga_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_taiga_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_taiga_bricks>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_taiga_bricks
-  botania:metamorphic_taiga_bricks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_taiga_bricks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_taiga_bricks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_taiga_bricks_slab
-  botania:metamorphic_taiga_bricks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_taiga_bricks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_taiga_bricks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_taiga_bricks_stairs
-  botania:metamorphic_taiga_bricks_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_taiga_bricks_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_taiga_bricks_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_taiga_bricks_wall
-  botania:metamorphic_taiga_cobblestone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_taiga_cobblestone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_taiga_cobblestone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_taiga_cobblestone
-  botania:metamorphic_taiga_cobblestone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_taiga_cobblestone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_taiga_cobblestone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_taiga_cobblestone_slab
-  botania:metamorphic_taiga_cobblestone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_taiga_cobblestone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_taiga_cobblestone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_taiga_cobblestone_stairs
-  botania:metamorphic_taiga_cobblestone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_taiga_cobblestone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_taiga_cobblestone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_taiga_cobblestone_wall
-  botania:metamorphic_taiga_stone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_taiga_stone
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_taiga_stone>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_taiga_stone
-  botania:metamorphic_taiga_stone_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_taiga_stone_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_taiga_stone_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:metamorphic_taiga_stone_slab
-  botania:metamorphic_taiga_stone_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_taiga_stone_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_taiga_stone_stairs>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_taiga_stone_stairs
-  botania:metamorphic_taiga_stone_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/metamorphic_taiga_stone_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.metamorphic_taiga_stone_wall>'
-    behavior:
-      type: block_item
-      block: botania:metamorphic_taiga_stone_wall
-  botania:mossy_dreamwood_planks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/mossy_dreamwood_planks
-    data:
-      item_name: '<!i><white><lang:botania.block.mossy_dreamwood_planks>'
-    behavior:
-      type: block_item
-      block: botania:mossy_dreamwood_planks
-  botania:mossy_livingrock_bricks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/mossy_livingrock_bricks
-    data:
-      item_name: '<!i><white><lang:botania.block.mossy_livingrock_bricks>'
-    behavior:
-      type: block_item
-      block: botania:mossy_livingrock_bricks
-  botania:mossy_livingrock_bricks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/mossy_livingrock_bricks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.mossy_livingrock_bricks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:mossy_livingrock_bricks_slab
-  botania:mossy_livingrock_bricks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/mossy_livingrock_bricks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.mossy_livingrock_bricks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:mossy_livingrock_bricks_stairs
-  botania:mossy_livingrock_bricks_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/mossy_livingrock_bricks_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.mossy_livingrock_bricks_wall>'
-    behavior:
-      type: block_item
-      block: botania:mossy_livingrock_bricks_wall
-  botania:mossy_livingwood_planks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/mossy_livingwood_planks
-    data:
-      item_name: '<!i><white><lang:botania.block.mossy_livingwood_planks>'
-    behavior:
-      type: block_item
-      block: botania:mossy_livingwood_planks
   botania:munchdew:
     material: paper
     model:
@@ -4214,16 +2134,6 @@ items:
     behavior:
       type: block_item
       block: botania:open_crate
-  botania:orange_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/orange_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.orange_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:orange_buried_petals
   botania:orange_double_flower:
     material: paper
     model:
@@ -4232,7 +2142,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.orange_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:orange_double_flower
     settings:
       tags:
@@ -4335,16 +2245,6 @@ items:
     behavior:
       type: block_item
       block: botania:pattern_framed_livingwood
-  botania:pink_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/pink_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.pink_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:pink_buried_petals
   botania:pink_double_flower:
     material: paper
     model:
@@ -4353,7 +2253,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.pink_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:pink_double_flower
     settings:
       tags:
@@ -4426,36 +2326,6 @@ items:
     behavior:
       type: block_item
       block: botania:polished_livingrock
-  botania:polished_livingrock_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/polished_livingrock_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.polished_livingrock_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:polished_livingrock_slab
-  botania:polished_livingrock_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/polished_livingrock_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.polished_livingrock_stairs>'
-    behavior:
-      type: block_item
-      block: botania:polished_livingrock_stairs
-  botania:polished_livingrock_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/polished_livingrock_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.polished_livingrock_wall>'
-    behavior:
-      type: block_item
-      block: botania:polished_livingrock_wall
   botania:pollidisiac:
     material: paper
     model:
@@ -4471,66 +2341,6 @@ items:
         - botania:contributor_headflowers
         - botania:functional_special_flowers
         - botania:special_flowers
-  botania:potted_agricarnation:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_agricarnation
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_agricarnation>'
-    behavior:
-      type: block_item
-      block: botania:potted_agricarnation
-  botania:potted_agricarnation_chibi:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_agricarnation_chibi
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_agricarnation_chibi>'
-    behavior:
-      type: block_item
-      block: botania:potted_agricarnation_chibi
-  botania:potted_bellethorn:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_bellethorn
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_bellethorn>'
-    behavior:
-      type: block_item
-      block: botania:potted_bellethorn
-  botania:potted_bellethorn_chibi:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_bellethorn_chibi
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_bellethorn_chibi>'
-    behavior:
-      type: block_item
-      block: botania:potted_bellethorn_chibi
-  botania:potted_bergamute:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_bergamute
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_bergamute>'
-    behavior:
-      type: block_item
-      block: botania:potted_bergamute
-  botania:potted_black_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_black_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_black_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_black_mushroom
   botania:potted_black_mystical_flower:
     material: paper
     model:
@@ -4541,26 +2351,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_black_mystical_flower
-  botania:potted_black_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_black_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_black_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_black_shiny_flower
-  botania:potted_blue_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_blue_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_blue_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_blue_mushroom
   botania:potted_blue_mystical_flower:
     material: paper
     model:
@@ -4571,26 +2361,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_blue_mystical_flower
-  botania:potted_blue_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_blue_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_blue_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_blue_shiny_flower
-  botania:potted_brown_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_brown_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_brown_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_brown_mushroom
   botania:potted_brown_mystical_flower:
     material: paper
     model:
@@ -4601,66 +2371,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_brown_mystical_flower
-  botania:potted_brown_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_brown_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_brown_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_brown_shiny_flower
-  botania:potted_bubbell:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_bubbell
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_bubbell>'
-    behavior:
-      type: block_item
-      block: botania:potted_bubbell
-  botania:potted_bubbell_chibi:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_bubbell_chibi
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_bubbell_chibi>'
-    behavior:
-      type: block_item
-      block: botania:potted_bubbell_chibi
-  botania:potted_clayconia:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_clayconia
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_clayconia>'
-    behavior:
-      type: block_item
-      block: botania:potted_clayconia
-  botania:potted_clayconia_chibi:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_clayconia_chibi
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_clayconia_chibi>'
-    behavior:
-      type: block_item
-      block: botania:potted_clayconia_chibi
-  botania:potted_cyan_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_cyan_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_cyan_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_cyan_mushroom
   botania:potted_cyan_mystical_flower:
     material: paper
     model:
@@ -4671,116 +2381,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_cyan_mystical_flower
-  botania:potted_cyan_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_cyan_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_cyan_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_cyan_shiny_flower
-  botania:potted_daffomill:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_daffomill
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_daffomill>'
-    behavior:
-      type: block_item
-      block: botania:potted_daffomill
-  botania:potted_dandelifeon:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_dandelifeon
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_dandelifeon>'
-    behavior:
-      type: block_item
-      block: botania:potted_dandelifeon
-  botania:potted_daybloom_motif:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_daybloom_motif
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_daybloom_motif>'
-    behavior:
-      type: block_item
-      block: botania:potted_daybloom_motif
-  botania:potted_dreadthorn:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_dreadthorn
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_dreadthorn>'
-    behavior:
-      type: block_item
-      block: botania:potted_dreadthorn
-  botania:potted_endoflame:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_endoflame
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_endoflame>'
-    behavior:
-      type: block_item
-      block: botania:potted_endoflame
-  botania:potted_entropinnyum:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_entropinnyum
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_entropinnyum>'
-    behavior:
-      type: block_item
-      block: botania:potted_entropinnyum
-  botania:potted_exoflame:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_exoflame
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_exoflame>'
-    behavior:
-      type: block_item
-      block: botania:potted_exoflame
-  botania:potted_fallen_kanade:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_fallen_kanade
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_fallen_kanade>'
-    behavior:
-      type: block_item
-      block: botania:potted_fallen_kanade
-  botania:potted_gourmaryllis:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_gourmaryllis
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_gourmaryllis>'
-    behavior:
-      type: block_item
-      block: botania:potted_gourmaryllis
-  botania:potted_gray_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_gray_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_gray_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_gray_mushroom
   botania:potted_gray_mystical_flower:
     material: paper
     model:
@@ -4791,26 +2391,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_gray_mystical_flower
-  botania:potted_gray_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_gray_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_gray_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_gray_shiny_flower
-  botania:potted_green_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_green_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_green_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_green_mushroom
   botania:potted_green_mystical_flower:
     material: paper
     model:
@@ -4821,136 +2401,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_green_mystical_flower
-  botania:potted_green_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_green_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_green_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_green_shiny_flower
-  botania:potted_heisei_dream:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_heisei_dream
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_heisei_dream>'
-    behavior:
-      type: block_item
-      block: botania:potted_heisei_dream
-  botania:potted_hopperhock:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_hopperhock
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_hopperhock>'
-    behavior:
-      type: block_item
-      block: botania:potted_hopperhock
-  botania:potted_hopperhock_chibi:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_hopperhock_chibi
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_hopperhock_chibi>'
-    behavior:
-      type: block_item
-      block: botania:potted_hopperhock_chibi
-  botania:potted_hyacidus:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_hyacidus
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_hyacidus>'
-    behavior:
-      type: block_item
-      block: botania:potted_hyacidus
-  botania:potted_hydroangeas:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_hydroangeas
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_hydroangeas>'
-    behavior:
-      type: block_item
-      block: botania:potted_hydroangeas
-  botania:potted_hydroangeas_motif:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_hydroangeas_motif
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_hydroangeas_motif>'
-    behavior:
-      type: block_item
-      block: botania:potted_hydroangeas_motif
-  botania:potted_jaded_amaranthus:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_jaded_amaranthus
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_jaded_amaranthus>'
-    behavior:
-      type: block_item
-      block: botania:potted_jaded_amaranthus
-  botania:potted_jiyuulia:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_jiyuulia
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_jiyuulia>'
-    behavior:
-      type: block_item
-      block: botania:potted_jiyuulia
-  botania:potted_jiyuulia_chibi:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_jiyuulia_chibi
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_jiyuulia_chibi>'
-    behavior:
-      type: block_item
-      block: botania:potted_jiyuulia_chibi
-  botania:potted_kekimurus:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_kekimurus
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_kekimurus>'
-    behavior:
-      type: block_item
-      block: botania:potted_kekimurus
-  botania:potted_labellia:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_labellia
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_labellia>'
-    behavior:
-      type: block_item
-      block: botania:potted_labellia
-  botania:potted_light_blue_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_light_blue_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_light_blue_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_light_blue_mushroom
   botania:potted_light_blue_mystical_flower:
     material: paper
     model:
@@ -4961,26 +2411,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_light_blue_mystical_flower
-  botania:potted_light_blue_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_light_blue_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_light_blue_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_light_blue_shiny_flower
-  botania:potted_light_gray_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_light_gray_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_light_gray_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_light_gray_mushroom
   botania:potted_light_gray_mystical_flower:
     material: paper
     model:
@@ -4991,26 +2421,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_light_gray_mystical_flower
-  botania:potted_light_gray_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_light_gray_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_light_gray_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_light_gray_shiny_flower
-  botania:potted_lime_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_lime_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_lime_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_lime_mushroom
   botania:potted_lime_mystical_flower:
     material: paper
     model:
@@ -5021,36 +2431,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_lime_mystical_flower
-  botania:potted_lime_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_lime_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_lime_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_lime_shiny_flower
-  botania:potted_loonium:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_loonium
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_loonium>'
-    behavior:
-      type: block_item
-      block: botania:potted_loonium
-  botania:potted_magenta_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_magenta_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_magenta_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_magenta_mushroom
   botania:potted_magenta_mystical_flower:
     material: paper
     model:
@@ -5061,96 +2441,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_magenta_mystical_flower
-  botania:potted_magenta_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_magenta_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_magenta_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_magenta_shiny_flower
-  botania:potted_manastar:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_manastar
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_manastar>'
-    behavior:
-      type: block_item
-      block: botania:potted_manastar
-  botania:potted_marimorphosis:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_marimorphosis
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_marimorphosis>'
-    behavior:
-      type: block_item
-      block: botania:potted_marimorphosis
-  botania:potted_marimorphosis_chibi:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_marimorphosis_chibi
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_marimorphosis_chibi>'
-    behavior:
-      type: block_item
-      block: botania:potted_marimorphosis_chibi
-  botania:potted_medumone:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_medumone
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_medumone>'
-    behavior:
-      type: block_item
-      block: botania:potted_medumone
-  botania:potted_munchdew:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_munchdew
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_munchdew>'
-    behavior:
-      type: block_item
-      block: botania:potted_munchdew
-  botania:potted_narslimmus:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_narslimmus
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_narslimmus>'
-    behavior:
-      type: block_item
-      block: botania:potted_narslimmus
-  botania:potted_nightshade_motif:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_nightshade_motif
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_nightshade_motif>'
-    behavior:
-      type: block_item
-      block: botania:potted_nightshade_motif
-  botania:potted_orange_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_orange_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_orange_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_orange_mushroom
   botania:potted_orange_mystical_flower:
     material: paper
     model:
@@ -5161,46 +2451,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_orange_mystical_flower
-  botania:potted_orange_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_orange_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_orange_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_orange_shiny_flower
-  botania:potted_orechid:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_orechid
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_orechid>'
-    behavior:
-      type: block_item
-      block: botania:potted_orechid
-  botania:potted_orechid_ignem:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_orechid_ignem
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_orechid_ignem>'
-    behavior:
-      type: block_item
-      block: botania:potted_orechid_ignem
-  botania:potted_pink_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_pink_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_pink_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_pink_mushroom
   botania:potted_pink_mystical_flower:
     material: paper
     model:
@@ -5211,46 +2461,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_pink_mystical_flower
-  botania:potted_pink_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_pink_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_pink_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_pink_shiny_flower
-  botania:potted_pollidisiac:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_pollidisiac
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_pollidisiac>'
-    behavior:
-      type: block_item
-      block: botania:potted_pollidisiac
-  botania:potted_pure_daisy:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_pure_daisy
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_pure_daisy>'
-    behavior:
-      type: block_item
-      block: botania:potted_pure_daisy
-  botania:potted_purple_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_purple_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_purple_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_purple_mushroom
   botania:potted_purple_mystical_flower:
     material: paper
     model:
@@ -5261,56 +2471,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_purple_mystical_flower
-  botania:potted_purple_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_purple_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_purple_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_purple_shiny_flower
-  botania:potted_rafflowsia:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_rafflowsia
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_rafflowsia>'
-    behavior:
-      type: block_item
-      block: botania:potted_rafflowsia
-  botania:potted_rannuncarpus:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_rannuncarpus
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_rannuncarpus>'
-    behavior:
-      type: block_item
-      block: botania:potted_rannuncarpus
-  botania:potted_rannuncarpus_chibi:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_rannuncarpus_chibi
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_rannuncarpus_chibi>'
-    behavior:
-      type: block_item
-      block: botania:potted_rannuncarpus_chibi
-  botania:potted_red_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_red_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_red_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_red_mushroom
   botania:potted_red_mystical_flower:
     material: paper
     model:
@@ -5321,136 +2481,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_red_mystical_flower
-  botania:potted_red_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_red_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_red_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_red_shiny_flower
-  botania:potted_rosa_arcana:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_rosa_arcana
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_rosa_arcana>'
-    behavior:
-      type: block_item
-      block: botania:potted_rosa_arcana
-  botania:potted_shulk_me_not:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_shulk_me_not
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_shulk_me_not>'
-    behavior:
-      type: block_item
-      block: botania:potted_shulk_me_not
-  botania:potted_solegnolia:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_solegnolia
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_solegnolia>'
-    behavior:
-      type: block_item
-      block: botania:potted_solegnolia
-  botania:potted_solegnolia_chibi:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_solegnolia_chibi
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_solegnolia_chibi>'
-    behavior:
-      type: block_item
-      block: botania:potted_solegnolia_chibi
-  botania:potted_spectranthemum:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_spectranthemum
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_spectranthemum>'
-    behavior:
-      type: block_item
-      block: botania:potted_spectranthemum
-  botania:potted_spectrolus:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_spectrolus
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_spectrolus>'
-    behavior:
-      type: block_item
-      block: botania:potted_spectrolus
-  botania:potted_tangleberrie:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_tangleberrie
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_tangleberrie>'
-    behavior:
-      type: block_item
-      block: botania:potted_tangleberrie
-  botania:potted_tangleberrie_chibi:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_tangleberrie_chibi
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_tangleberrie_chibi>'
-    behavior:
-      type: block_item
-      block: botania:potted_tangleberrie_chibi
-  botania:potted_thermalily:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_thermalily
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_thermalily>'
-    behavior:
-      type: block_item
-      block: botania:potted_thermalily
-  botania:potted_tigerseye:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_tigerseye
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_tigerseye>'
-    behavior:
-      type: block_item
-      block: botania:potted_tigerseye
-  botania:potted_vinculotus:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_vinculotus
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_vinculotus>'
-    behavior:
-      type: block_item
-      block: botania:potted_vinculotus
-  botania:potted_white_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_white_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_white_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_white_mushroom
   botania:potted_white_mystical_flower:
     material: paper
     model:
@@ -5461,26 +2491,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_white_mystical_flower
-  botania:potted_white_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_white_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_white_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_white_shiny_flower
-  botania:potted_yellow_mushroom:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_yellow_mushroom
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_yellow_mushroom>'
-    behavior:
-      type: block_item
-      block: botania:potted_yellow_mushroom
   botania:potted_yellow_mystical_flower:
     material: paper
     model:
@@ -5491,16 +2501,6 @@ items:
     behavior:
       type: block_item
       block: botania:potted_yellow_mystical_flower
-  botania:potted_yellow_shiny_flower:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/potted_yellow_shiny_flower
-    data:
-      item_name: '<!i><white><lang:botania.block.potted_yellow_shiny_flower>'
-    behavior:
-      type: block_item
-      block: botania:potted_yellow_shiny_flower
   botania:prism:
     material: paper
     model:
@@ -5536,16 +2536,6 @@ items:
         - botania:contributor_headflowers
         - botania:misc_special_flowers
         - botania:special_flowers
-  botania:purple_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/purple_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.purple_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:purple_buried_petals
   botania:purple_double_flower:
     material: paper
     model:
@@ -5554,7 +2544,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.purple_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:purple_double_flower
     settings:
       tags:
@@ -5653,16 +2643,6 @@ items:
         - botania:functional_special_flowers
         - botania:mini_flowers
         - botania:special_flowers
-  botania:red_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/red_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.red_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:red_buried_petals
   botania:red_double_flower:
     material: paper
     model:
@@ -5671,7 +2651,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.red_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:red_double_flower
     settings:
       tags:
@@ -5704,36 +2684,6 @@ items:
     settings:
       tags:
         - botania:mystical_flowers
-  botania:red_pavement:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/red_pavement
-    data:
-      item_name: '<!i><white><lang:botania.block.red_pavement>'
-    behavior:
-      type: block_item
-      block: botania:red_pavement
-  botania:red_pavement_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/red_pavement_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.red_pavement_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:red_pavement_slab
-  botania:red_pavement_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/red_pavement_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.red_pavement_stairs>'
-    behavior:
-      type: block_item
-      block: botania:red_pavement_stairs
   botania:red_petal_block:
     material: paper
     model:
@@ -5754,36 +2704,6 @@ items:
     behavior:
       type: block_item
       block: botania:red_quartz
-  botania:red_quartz_pillar:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/red_quartz_pillar
-    data:
-      item_name: '<!i><white><lang:botania.block.red_quartz_pillar>'
-    behavior:
-      type: block_item
-      block: botania:red_quartz_pillar
-  botania:red_quartz_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/red_quartz_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.red_quartz_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:red_quartz_slab
-  botania:red_quartz_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/red_quartz_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.red_quartz_stairs>'
-    behavior:
-      type: block_item
-      block: botania:red_quartz_stairs
   botania:red_shiny_flower:
     material: paper
     model:
@@ -5919,56 +2839,6 @@ items:
     behavior:
       type: block_item
       block: botania:shimmerrock
-  botania:shimmerrock_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/shimmerrock_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.shimmerrock_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:shimmerrock_slab
-  botania:shimmerrock_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/shimmerrock_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.shimmerrock_stairs>'
-    behavior:
-      type: block_item
-      block: botania:shimmerrock_stairs
-  botania:shimmerwood_planks:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/shimmerwood_planks
-    data:
-      item_name: '<!i><white><lang:botania.block.shimmerwood_planks>'
-    behavior:
-      type: block_item
-      block: botania:shimmerwood_planks
-  botania:shimmerwood_planks_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/shimmerwood_planks_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.shimmerwood_planks_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:shimmerwood_planks_slab
-  botania:shimmerwood_planks_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/shimmerwood_planks_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.shimmerwood_planks_stairs>'
-    behavior:
-      type: block_item
-      block: botania:shimmerwood_planks_stairs
   botania:shulk_me_not:
     material: paper
     model:
@@ -6111,36 +2981,6 @@ items:
     settings:
       tags:
         - botania:dreamwood_logs
-  botania:stripped_dreamwood_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/stripped_dreamwood_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.stripped_dreamwood_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:stripped_dreamwood_slab
-  botania:stripped_dreamwood_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/stripped_dreamwood_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.stripped_dreamwood_stairs>'
-    behavior:
-      type: block_item
-      block: botania:stripped_dreamwood_stairs
-  botania:stripped_dreamwood_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/stripped_dreamwood_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.stripped_dreamwood_wall>'
-    behavior:
-      type: block_item
-      block: botania:stripped_dreamwood_wall
   botania:stripped_livingwood:
     material: paper
     model:
@@ -6167,36 +3007,6 @@ items:
     settings:
       tags:
         - botania:livingwood_logs
-  botania:stripped_livingwood_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/stripped_livingwood_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.stripped_livingwood_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:stripped_livingwood_slab
-  botania:stripped_livingwood_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/stripped_livingwood_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.stripped_livingwood_stairs>'
-    behavior:
-      type: block_item
-      block: botania:stripped_livingwood_stairs
-  botania:stripped_livingwood_wall:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/stripped_livingwood_wall
-    data:
-      item_name: '<!i><white><lang:botania.block.stripped_livingwood_wall>'
-    behavior:
-      type: block_item
-      block: botania:stripped_livingwood_wall
   botania:sunny_quartz:
     material: paper
     model:
@@ -6207,36 +3017,6 @@ items:
     behavior:
       type: block_item
       block: botania:sunny_quartz
-  botania:sunny_quartz_pillar:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/sunny_quartz_pillar
-    data:
-      item_name: '<!i><white><lang:botania.block.sunny_quartz_pillar>'
-    behavior:
-      type: block_item
-      block: botania:sunny_quartz_pillar
-  botania:sunny_quartz_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/sunny_quartz_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.sunny_quartz_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:sunny_quartz_slab
-  botania:sunny_quartz_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/sunny_quartz_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.sunny_quartz_stairs>'
-    behavior:
-      type: block_item
-      block: botania:sunny_quartz_stairs
   botania:tangleberrie:
     material: paper
     model:
@@ -6396,16 +3176,6 @@ items:
     behavior:
       type: block_item
       block: botania:vivid_grass
-  botania:white_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/white_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.white_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:white_buried_petals
   botania:white_double_flower:
     material: paper
     model:
@@ -6414,7 +3184,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.white_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:white_double_flower
     settings:
       tags:
@@ -6447,36 +3217,6 @@ items:
     settings:
       tags:
         - botania:mystical_flowers
-  botania:white_pavement:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/white_pavement
-    data:
-      item_name: '<!i><white><lang:botania.block.white_pavement>'
-    behavior:
-      type: block_item
-      block: botania:white_pavement
-  botania:white_pavement_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/white_pavement_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.white_pavement_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:white_pavement_slab
-  botania:white_pavement_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/white_pavement_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.white_pavement_stairs>'
-    behavior:
-      type: block_item
-      block: botania:white_pavement_stairs
   botania:white_petal_block:
     material: paper
     model:
@@ -6497,16 +3237,6 @@ items:
     behavior:
       type: block_item
       block: botania:white_shiny_flower
-  botania:yellow_buried_petals:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:block/yellow_buried_petals
-    data:
-      item_name: '<!i><white><lang:botania.block.yellow_buried_petals>'
-    behavior:
-      type: block_item
-      block: botania:yellow_buried_petals
   botania:yellow_double_flower:
     material: paper
     model:
@@ -6515,7 +3245,7 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.yellow_double_flower>'
     behavior:
-      type: block_item
+      type: double_high_block_item
       block: botania:yellow_double_flower
     settings:
       tags:
@@ -6548,36 +3278,6 @@ items:
     settings:
       tags:
         - botania:mystical_flowers
-  botania:yellow_pavement:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/yellow_pavement
-    data:
-      item_name: '<!i><white><lang:botania.block.yellow_pavement>'
-    behavior:
-      type: block_item
-      block: botania:yellow_pavement
-  botania:yellow_pavement_slab:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/yellow_pavement_slab
-    data:
-      item_name: '<!i><white><lang:botania.block.yellow_pavement_slab>'
-    behavior:
-      type: botania:slab_item
-      block: botania:yellow_pavement_slab
-  botania:yellow_pavement_stairs:
-    material: paper
-    model:
-      type: minecraft:model
-      path: botania:item/yellow_pavement_stairs
-    data:
-      item_name: '<!i><white><lang:botania.block.yellow_pavement_stairs>'
-    behavior:
-      type: block_item
-      block: botania:yellow_pavement_stairs
   botania:yellow_petal_block:
     material: paper
     model:

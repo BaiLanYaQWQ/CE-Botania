@@ -394,9 +394,9 @@ final class GaiaGuardianChecks {
         require(inventory.firstEmpty() == -1, "满背包用例留有空槽");
         clickDice(killer, EquipmentSlot.HAND);
         var ring = inventory.getItemInMainHand();
-        require(BotaniaItems.isAny(ring, "botania:thor_ring", "botania:odin_ring", "botania:loki_ring")
+        require(RelicDice.isReward(BotaniaItems.idOf(ring))
                         && RelicDice.isOwnedBy(ring, killer),
-                "骰子未在原手位替换为同一所有者的戒指");
+                "骰子未在原手位替换为同一所有者的遗物");
         clickDice(killer, EquipmentSlot.OFF_HAND);
         require(inventory.getItemInOffHand().equals(dice), "同一次交互消耗了两枚骰子");
     }
@@ -411,7 +411,7 @@ final class GaiaGuardianChecks {
         return stack == null || stack.isEmpty();
     }
 
-    private record OnlinePlayer(Player player, Object handle, Object channel, List<Object> online,
+    record OnlinePlayer(Player player, Object handle, Object channel, List<Object> online,
                                 Map<UUID, Object> byId) implements AutoCloseable {
         @SuppressWarnings("unchecked")
         static OnlinePlayer join(Location location) throws ReflectiveOperationException {

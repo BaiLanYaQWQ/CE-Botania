@@ -2,12 +2,17 @@ package acceptance;
 
 import net.bailanya.cebotania.block.AlfheimPortalBehavior;
 import net.bailanya.cebotania.block.AlfheimPortalController;
+import net.bailanya.cebotania.block.ManaPoolController;
+import net.bailanya.cebotania.block.TerrasteelController;
 import net.bailanya.cebotania.platform.BotaniaItems;
+import net.bailanya.cebotania.flower.FlowerType;
+import net.bailanya.cebotania.flower.FunctionalFlowers;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.BlockPos;
-import net.momirealms.craftengine.core.world.CEWorld;
+import net.momirealms.craftengine.bukkit.plugin.user.BukkitServerPlayer;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.Bukkit;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
@@ -37,7 +42,7 @@ public final class AcceptanceProbe extends JavaPlugin {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof ConsoleCommandSender || sender instanceof RemoteConsoleCommandSender)
-                || args.length != 0) {
+                || args.length > 1 || (args.length == 1 && !List.of("seed", "verify", "float-place", "float-remove").contains(args[0]))) {
             return false;
         }
         if (running) {
@@ -52,9 +57,32 @@ public final class AcceptanceProbe extends JavaPlugin {
             return true;
         }
         var world = Bukkit.getWorlds().getFirst();
+        int blockStates = CraftEngineBlocks.loadedBlocks().entrySet().stream()
+                .filter(entry -> "botania".equals(entry.getKey().namespace()))
+                .mapToInt(entry -> entry.getValue().variantProvider().states().size())
+                .sum();
+        getLogger().info("CE_ACCEPT BOTANIA_BLOCK_STATES " + blockStates);
         try {
-            RelicRingChecks.run(this, world, () -> runBlockChecks(world), this::finish);
+            if (args.length == 1 && args[0].startsWith("float-")) {
+                require(blockStates == 353, "Furniture changed CE block state count " + blockStates);
+                FloatingChecks.run(this, world, args[0].equals("float-place"), this::finish);
+                return true;
+            }
+            if (args.length == 1) {
+                if (args[0].equals("verify")) require(blockStates == 353, "Unexpected upgraded registry " + blockStates);
+                DecorationChecks.migration(this, world, args[0].equals("seed"), this::finish);
+                return true;
+            }
+            require(blockStates == 353, "Expected 353 Botania states, found " + blockStates);
+            FloatingChecks.loadSample(this, world);
+            DecorationChecks.registry(this, world);
+            DeviceChecks.run(this, world, () -> {
+                try {
+                    RelicRingChecks.run(this, world, () -> runBlockChecks(world), this::finish);
+                } catch (Exception failure) { finish(failure.toString()); }
+            }, this::finish);
         } catch (Exception e) {
+            getLogger().log(java.util.logging.Level.SEVERE, "Acceptance error", e);
             finish(e.toString());
         }
         return true;
@@ -81,6 +109,7 @@ public final class AcceptanceProbe extends JavaPlugin {
     }
 
     private void checkBrokenSupports(World world) throws ReflectiveOperationException {
+        FloatingChecks.checkRemoved(this, world);
         var player = TabletChecks.createPlayer(world);
         player.setGameMode(org.bukkit.GameMode.SURVIVAL);
         var blocks = new ArrayList<Block>();
@@ -116,9 +145,9 @@ public final class AcceptanceProbe extends JavaPlugin {
         try {
             GaiaGuardianChecks.run(this, world);
             checkSolidMachines(world);
-            checkSwampBricks(world);
+            checkMarimorphosis(world);
             PoolChecks.run(world);
-            getLogger().info("CE_ACCEPT POOLS variants=4 collision=upstream capacities=1000000,1000000,10000,1000000"
+            getLogger().info("CE_ACCEPT POOLS variants=4 collision=upstream outline=height support=cobweb capacities=1000000,1000000,10000,1000000"
                     + " finite_transfer=both diluted_legacy=true creative_full_charge=tablet,both_rings");
             TabletChecks.run(world);
             var lexicon = ((net.bailanya.cebotania.CeBotaniaPlugin) Bukkit.getPluginManager()
@@ -158,22 +187,24 @@ public final class AcceptanceProbe extends JavaPlugin {
             BowChecks.run(world);
             BreweryChecks.run(world);
             getLogger().info("CE_ACCEPT PRODUCTION " + ProductionChecks.run(world));
+            SurvivalSupplyChecks.run(world);
+            getLogger().info("CE_ACCEPT SURVIVAL_SUPPLIES end_bottle=hand,dispenser priority=water,breath tiara=crafted"
+                    + " lotuses=8000,100000,empty,full,diluted,creative spectranthemum=partial,full,complete");
+            HeldRelicChecks.run(world);
+            getLogger().info("CE_ACCEPT HELD_RELICS dice=legacy,six,gifts,player_reload fruit=500/tick,named,legacy"
+                    + " eye=40ticks,dimension,cost,owner key=partial,resume,20,150_each,launch,hit,terrain_intact,cleanup");
             getLogger().info("CE_ACCEPT BREWERY recipes=20 infusable=15 spreader=true vial=4000,4 flask=8000,6 pendant=40000 speed_II=3/tick insufficient=held,expired unequipped=expired saved=true night_vision=385,305,304 feather_feet=2.5 absolution=cleared bloodthirst=daylight emptiness=priority");
             getLogger().info("CE_ACCEPT BOWS charge=20,10 durability=500 crystal=200,infinity=100 normal_arrow=retained special_ammo=preferred,consumed empty,insufficient,cancelled,legacy,twig_repair=ok");
             getLogger().info("CE_ACCEPT PICKAXES durability=720 speed=6.2,1 harvest=diamond migration=true torches=order,cooldown,offhand,wall,creative,cancel drops=normal,sneaking,silk,ore,last_use");
-            getLogger().info("CE_ACCEPT STEPS variants=51+51 states=4386 slabs=bottom,top,double,drops=2"
-                    + " stairs=4directions,2halves,4corners waterlogged=true");
+            getLogger().info("CE_ACCEPT DEVICE_PLACEMENT avatar=4 torch=4 timer=1 wet,dry collision=passable");
+            getLogger().info("CE_ACCEPT STEPS slabs=2 stairs=0 states=12 placement=bottom,top,double drops=2 waterlogged=true");
             var pots = PotChecks.run(world);
-            checkPortal(world, true);
-            checkPortal(world, false);
+            var builder = BreweryChecks.createPlayer(world);
+            checkPortal(world, true, builder);
+            checkPortal(world, false, builder);
+            checkTerrasteelBase(world, builder);
             checkNaturalFlowers(world);
-            ConnectionChecks.run(this, world, summary -> {
-                getLogger().info("CE_ACCEPT CONNECTIONS " + summary);
-                checkPackThenSparks(world, pots);
-            }, failure -> {
-                getLogger().log(Level.WARNING, "Connection check failed", failure);
-                finish(failure.toString());
-            });
+            checkPackThenSparks(world, pots);
         } catch (Exception | LinkageError failure) {
             getLogger().log(Level.WARNING, "Acceptance check failed", failure);
             finish(failure.toString());
@@ -220,7 +251,7 @@ public final class AcceptanceProbe extends JavaPlugin {
         });
     }
 
-    private void checkPortal(World world, boolean alongX) throws ReflectiveOperationException {
+    private void checkPortal(World world, boolean alongX, BukkitServerPlayer builder) {
         String direction = alongX ? "X" : "Z";
         int y = world.getMaxHeight() - 16;
         var core = new BlockPos(PORTAL_X, y, PORTAL_Z);
@@ -233,12 +264,15 @@ public final class AcceptanceProbe extends JavaPlugin {
             for (int side = -2; side <= 2; side++) {
                 for (int height = 0; height <= 4; height++) {
                     if (isFrameBlock(side, height)) {
-                        place(world, portalCell(core, alongX, side, height), "livingwood", blocks);
+                        boolean glimmering = (side == 0 && height == 4)
+                                || (Math.abs(side) == 2 && height == 2);
+                        place(world, portalCell(core, alongX, side, height),
+                                glimmering ? "glimmering_livingwood_log" : "livingwood_log", blocks);
                     }
                 }
             }
 
-            CEWorld storage = BukkitAdaptor.adapt(world).storageWorld();
+            var storage = BukkitAdaptor.adapt(world).storageWorld();
             require(storage != null, "CraftEngine storage world is unavailable");
             var coreEntity = storage.getBlockEntityAtIfLoaded(core);
             var controller = coreEntity == null ? null
@@ -254,13 +288,21 @@ public final class AcceptanceProbe extends JavaPlugin {
                 }
             }
 
-            // Use the production gate placement method without a connected player wielding a wand.
-            var open = AlfheimPortalBehavior.class.getDeclaredMethod(
-                    "openPortal", CEWorld.class, World.class, BlockPos.class, boolean.class);
-            open.setAccessible(true);
-            require(Boolean.TRUE.equals(open.invoke(null, storage, world, core, alongX)),
-                    direction + " portal opening failed");
+            var pools = new ArrayList<ManaPoolController>();
+            for (int offset : List.of(-3, 3)) {
+                var poolPos = portalCell(core, alongX, offset, 0);
+                place(world, poolPos, "mana_pool", blocks);
+                place(world, portalCell(core, alongX, offset, 1), "natura_pylon", blocks);
+                var pool = storage.getBlockEntityAtIfLoaded(poolPos).controller.get(ManaPoolController.class, 0);
+                require(pool != null && pool.insert(150_000) == 150_000, "Portal fixture pool");
+                pools.add(pool);
+            }
             blocks.addAll(interior);
+            require(BreweryChecks.click(builder, coreBlock.getLocation(), BotaniaItems.create(BotaniaItems.WAND))
+                            && controller.isOpen(),
+                    direction + " illustrated portal did not open with the forest wand");
+            require(pools.stream().mapToLong(ManaPoolController::mana).sum() == 100_000,
+                    direction + " portal did not consume 200,000 mana");
 
             for (var block : interior) {
                 var state = CraftEngineBlocks.getCustomBlockState(block);
@@ -272,8 +314,6 @@ public final class AcceptanceProbe extends JavaPlugin {
                 checkCollision(block, false, direction + " portal gate");
             }
 
-            // The public one-argument method leaves orientation unset. The controller must recover it.
-            controller.setOpen(true);
             checkPortalCoreCollision(coreBlock, true);
             var preexistingOutput = findTradeOutput(world, core);
             require(preexistingOutput.isEmpty(), "Portal fixture has preexisting dreamwood drops");
@@ -320,7 +360,7 @@ public final class AcceptanceProbe extends JavaPlugin {
                 drops.addAll(withRemainder);
             }
             getLogger().info("CE_ACCEPT PORTAL_" + direction
-                    + " gates=9 trade=1 elementium_ingot,block=2:1 split,stacked,remainder outside_preserved=true core_collision=closed,open gate_collision=none");
+                    + " wand=true frame=8+3 pools=2_at_distance_3 gates=9 trade=1 elementium_ingot,block=2:1 split,stacked,remainder outside_preserved=true core_collision=closed,open gate_collision=none");
         } finally {
             for (var item : drops) {
                 item.remove();
@@ -329,6 +369,78 @@ public final class AcceptanceProbe extends JavaPlugin {
                 var state = CraftEngineBlocks.getCustomBlockState(block);
                 if (state != null && !state.isEmpty()) {
                     CraftEngineBlocks.remove(block);
+                }
+            }
+        }
+    }
+
+    private void checkTerrasteelBase(World world, BukkitServerPlayer builder) {
+        var plate = new BlockPos(PORTAL_X + 8, world.getMaxHeight() - 16, PORTAL_Z + 8);
+        var blocks = new ArrayList<Block>();
+        var lapis = new ArrayList<Block>();
+        var drops = new ArrayList<Item>();
+        try {
+            place(world, plate, "terra_plate", blocks);
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    var pos = new BlockPos(plate.x() + dx, plate.y() - 1, plate.z() + dz);
+                    if ((dx == 0) == (dz == 0)) {
+                        place(world, pos, "livingrock", blocks);
+                    } else {
+                        var block = blockAt(world, pos);
+                        require(block.getType().isAir(), "Occupied lapis fixture");
+                        block.setType(Material.LAPIS_BLOCK, false);
+                        lapis.add(block);
+                    }
+                }
+            }
+            var storage = BukkitAdaptor.adapt(world).storageWorld();
+            var controller = storage.getBlockEntityAtIfLoaded(plate).controller.get(TerrasteelController.class, 0);
+            require(controller != null && controller.insert(500_000) == 500_000, "Terrasteel fixture mana");
+            var origin = center(world, plate);
+            for (String material : List.of("manasteel_ingot", "mana_diamond", "mana_pearl")) {
+                drops.add(world.dropItem(origin, BotaniaItems.create("botania:" + material)));
+            }
+            var centerBlock = world.getBlockAt(plate.x(), plate.y() - 1, plate.z());
+            var edgeBlock = lapis.getFirst();
+            CraftEngineBlocks.remove(centerBlock, false);
+            edgeBlock.setType(Material.AIR, false);
+            place(world, new BlockPos(edgeBlock.getX(), edgeBlock.getY(), edgeBlock.getZ()), "livingrock", blocks);
+            centerBlock.setType(Material.LAPIS_BLOCK, false);
+            lapis.add(centerBlock);
+
+            var held = new ItemStack(Material.STICK);
+            var site = blockAt(world, plate).getLocation();
+            require(BreweryChecks.click(builder, site, held) && controller.mana() == 500_000
+                            && drops.stream().allMatch(Item::isValid),
+                    "The plate accepted a swapped center and edge");
+
+            centerBlock.setType(Material.AIR, false);
+            lapis.remove(centerBlock);
+            CraftEngineBlocks.remove(edgeBlock, false);
+            edgeBlock.setType(Material.LAPIS_BLOCK, false);
+            place(world, new BlockPos(plate.x(), plate.y() - 1, plate.z()), "livingrock", blocks);
+
+            require(BreweryChecks.click(builder, site, held) && controller.mana() == 0
+                            && drops.stream().noneMatch(Item::isValid),
+                    "The plate rejected the illustrated base");
+            var products = world.getNearbyEntitiesByType(Item.class, origin, 2).stream()
+                    .filter(item -> BotaniaItems.isAny(item.getItemStack(), "botania:terrasteel_ingot")).toList();
+            drops.addAll(products);
+            require(products.size() == 1 && products.getFirst().getItemStack().getAmount() == 1,
+                    "The illustrated base did not produce one terrasteel ingot");
+            getLogger().info("CE_ACCEPT TERRASTEEL_BASE livingrock=5 lapis=4 swapped_center_and_edge=rejected output=1");
+        } finally {
+            drops.forEach(Item::remove);
+            for (var block : blocks.reversed()) {
+                var state = CraftEngineBlocks.getCustomBlockState(block);
+                if (state != null && !state.isEmpty()) {
+                    CraftEngineBlocks.remove(block, false);
+                }
+            }
+            for (var block : lapis) {
+                if (block.getType() == Material.LAPIS_BLOCK) {
+                    block.setType(Material.AIR, false);
                 }
             }
         }
@@ -357,28 +469,29 @@ public final class AcceptanceProbe extends JavaPlugin {
         }
     }
 
-    private void checkSwampBricks(World world) {
-        var fixtures = List.of("metamorphic_swamp_bricks", "chiseled_metamorphic_swamp_bricks");
-        var blocks = new ArrayList<Block>();
+    private void checkMarimorphosis(World world) {
+        var keys = CraftEngineBlocks.loadedBlocks().keySet().stream()
+                .filter(key -> key.namespace().equals("botania"))
+                .map(Key::value).toList();
+        require(keys.stream().noneMatch(id -> id.startsWith("metamorphic_")
+                || id.startsWith("chiseled_metamorphic_")), "Removed stone variants remain registered");
+        require(keys.stream().filter(id -> id.startsWith("apothecary_")).sorted().toList()
+                .equals(List.of("apothecary_default", "apothecary_default_water")), "Apothecary variants remain registered");
+        var flower = world.getBlockAt(PORTAL_X + 20, world.getMaxHeight() - 16, PORTAL_Z);
+        var target = flower.getRelative(1, 0, 0);
+        var outputs = java.util.EnumSet.of(Material.GRANITE, Material.DIORITE, Material.ANDESITE);
         try {
-            for (int i = 0; i < fixtures.size(); i++) {
-                var id = fixtures.get(i);
-                var pos = new BlockPos(PORTAL_X + 20 + i, world.getMaxHeight() - 16, PORTAL_Z);
-                place(world, pos, id, blocks);
-                var block = blockAt(world, pos);
-                var state = CraftEngineBlocks.getCustomBlockState(block);
-                require(state != null && !state.isEmpty() && Key.of("botania", id).equals(state.owner().value().id()),
-                        "Unexpected block at " + block.getLocation());
-                var shape = block.getCollisionShape().getBoundingBoxes();
-                var fullCube = new org.bukkit.util.BoundingBox(0, 0, 0, 1, 1, 1);
-                require(shape.size() == 1 && shape.contains(fullCube), id + " collision: " + shape);
+            for (var input : List.of(Material.STONE, Material.DEEPSLATE)) {
+                target.setType(input);
+                require(FunctionalFlowers.run(world, flower, "marble", FlowerType.byId("marimorphosis")) == 1
+                        && outputs.contains(target.getType()), "Marimorphosis failed to convert " + input);
             }
-            getLogger().info("CE_ACCEPT SWAMP_BRICKS blocks=2 collision=full_cube");
+            require(FunctionalFlowers.run(world, flower, "marble", FlowerType.byId("marimorphosis")) == 0,
+                    "Marimorphosis repeated a conversion without new input");
         } finally {
-            for (var block : blocks) {
-                CraftEngineBlocks.remove(block);
-            }
+            target.setType(Material.AIR);
         }
+        getLogger().info("CE_ACCEPT MARIMORPHOSIS vanilla_stone=true retired_blocks_absent=true");
     }
 
     private static void checkPortalCoreCollision(Block block, boolean open) {
@@ -447,6 +560,7 @@ public final class AcceptanceProbe extends JavaPlugin {
     }
 
     private void finish(String failure) {
+        BreweryChecks.releasePlayers();
         running = false;
         if (failure == null) {
             getLogger().info("CE_ACCEPT PASS");

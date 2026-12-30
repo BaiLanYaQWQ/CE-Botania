@@ -17,8 +17,6 @@ import net.bailanya.cebotania.block.TerrasteelBehavior;
 import net.bailanya.cebotania.block.AlfheimPortalBehavior;
 import net.bailanya.cebotania.block.AlfheimTrade;
 import net.bailanya.cebotania.block.ManaPoolBehavior;
-import net.bailanya.cebotania.block.PaneBehavior;
-import net.bailanya.cebotania.block.WallBehavior;
 import net.bailanya.cebotania.block.SpreaderBehavior;
 import net.bailanya.cebotania.command.BotaniaCommand;
 import net.bailanya.cebotania.recipe.RecipeBook;
@@ -47,13 +45,21 @@ public final class CeBotaniaPlugin extends JavaPlugin {
     private net.bailanya.cebotania.listener.ManaRepair manaRepair;
     private net.bailanya.cebotania.core.TickBus tickBus;
     private net.bailanya.cebotania.boss.GaiaEncounterManager gaiaEncounters;
+    private net.bailanya.cebotania.relic.HeldRelics heldRelics;
 
     public RecipeBook recipes() {
         return this.recipes;
     }
 
     private net.bailanya.cebotania.armor.ArmorEffects armorEffects;
+    private final net.bailanya.cebotania.flower.FloatingFlowers floating = new net.bailanya.cebotania.flower.FloatingFlowers(this);
+    private final net.bailanya.cebotania.flower.BubbleFields bubbles = new net.bailanya.cebotania.flower.BubbleFields();
     private final net.bailanya.cebotania.block.PylonAnimation pylons = new net.bailanya.cebotania.block.PylonAnimation(this);
+
+    @Override
+    public void onLoad() {
+        EmbeddedPack.install(this);
+    }
 
     @Override
     public void onEnable() {
@@ -66,6 +72,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         getLogger().info(this.recipes.summary());
 
         // 2) 方块行为必须在 CE 载包之前注册（config.yml 的 delay-configuration-load 默认开启）
+        net.bailanya.cebotania.block.DeviceBehavior.register();
         BlockBehaviors.register(GroundPlantBehavior.KEY, GroundPlantBehavior.factory());
         BlockBehaviors.register(FlowerBehavior.KEY, FlowerBehavior.flowerFactory());
         BlockBehaviors.register(PureDaisyBehavior.KEY, PureDaisyBehavior.pureDaisyFactory());
@@ -81,8 +88,6 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         BlockBehaviors.register(ManaPoolBehavior.KEY, ManaPoolBehavior.factory(this));
         BlockBehaviors.register(SpreaderBehavior.KEY, SpreaderBehavior.factory());
         BlockBehaviors.register(ApothecaryBehavior.KEY, ApothecaryBehavior.factory(this));
-        BlockBehaviors.register(PaneBehavior.KEY, PaneBehavior.factory(this));
-        BlockBehaviors.register(WallBehavior.KEY, WallBehavior.factory());
         ItemBehaviors.register(net.bailanya.cebotania.listener.TorchPickaxe.KEY, (pack, path, id, section) -> new net.bailanya.cebotania.listener.TorchPickaxe());
         ItemBehaviors.register(SlabItemBehavior.KEY, SlabItemBehavior.factory());
 
@@ -147,6 +152,9 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, aura, 1L, 1L);
         var events = Bukkit.getPluginManager();
         events.registerEvents(new net.bailanya.cebotania.relic.RelicDice(), this);
+        heldRelics = new net.bailanya.cebotania.relic.HeldRelics(equipment);
+        events.registerEvents(heldRelics, this);
+        events.registerEvents(new net.bailanya.cebotania.listener.EnderAirBottling(), this);
         events.registerEvents(odin, this);
         events.registerEvents(equipment.loki(), this);
         events.registerEvents(shatterer, this);
@@ -169,11 +177,16 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         events.registerEvents(new net.bailanya.cebotania.armor.SkiesRod(equipment), this);
         events.registerEvents(new net.bailanya.cebotania.armor.AncientWills(), this);
         Bukkit.getScheduler().runTaskTimer(this, armorEffects, 1L, 1L);
+        events.registerEvents(floating, this);
+        events.registerEvents(bubbles, this);
+        Bukkit.getScheduler().runTaskTimer(this, floating, 1L, 1L);
+        Bukkit.getScheduler().runTaskTimer(this, bubbles, 1L, 10L);
+        for (var world : Bukkit.getWorlds()) for (var chunk : world.getLoadedChunks()) bubbles.recover(chunk);
         events.registerEvents(pylons, this);
         Bukkit.getScheduler().runTaskTimer(this, pylons, 1L, 4L);
         events.registerEvents(new net.bailanya.cebotania.block.ManaPoolInteractions(), this);
         events.registerEvents(new net.bailanya.cebotania.listener.ManaTabletListener(), this);
-        events.registerEvents(new net.bailanya.cebotania.listener.ConnectionUpgrade(this), this);
+        events.registerEvents(new net.bailanya.cebotania.listener.DecorationUpgrade(this), this);
         events.registerEvents(new net.bailanya.cebotania.block.MachineShapes(), this);
         var reach = new net.bailanya.cebotania.bauble.ReachRing(equipment);
         events.registerEvents(reach, this);
@@ -202,11 +215,16 @@ public final class CeBotaniaPlugin extends JavaPlugin {
                 odin.tick(player);
                 shatterer.tick(player);
                 net.bailanya.cebotania.relic.RelicBinding.tick(player);
+                heldRelics.tick(player);
                 if (player.isDead() || player.getGameMode() == org.bukkit.GameMode.SPECTATOR) continue;
                 if (TinyPlanet.wornBy(player, equipment)) planets.add(player.getEyeLocation());
                 ThirdEye.tick(player, equipment);
-                if (scan) Spectator.tick(player, equipment);
+                if (scan) {
+                    Spectator.tick(player, equipment);
+                    net.bailanya.cebotania.block.DeviceBehavior.showWandStatus(player);
+                }
             }
+            heldRelics.tickWeapons();
             tickBus.bursts().tick(planets);
         }, 1L, 1L);
         events.registerEvents(baubleMenu, this);
@@ -236,7 +254,10 @@ public final class CeBotaniaPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (heldRelics != null) heldRelics.close();
         if (gaiaEncounters != null) gaiaEncounters.close();
+        floating.close();
+        bubbles.close();
         pylons.close();
         if (vialMerge != null) vialMerge.close();
         if (armorEffects != null) armorEffects.clearPixies();

@@ -86,6 +86,7 @@ public final class SpreaderController extends ManaBlockController {
     private static final long PULL_PER_TICK = 200L;
     /** 两次发射之间的刻数。 */
     private static final int BURST_INTERVAL = 10;
+    private boolean lastPower = true;
     private int cooldown;
     private int tickDebug;
 
@@ -176,6 +177,7 @@ public final class SpreaderController extends ManaBlockController {
 
     @Override
     protected void saveExtra(CompoundTag tag) {
+        tag.putBoolean("powered", lastPower);
         tag.putInt(COOLDOWN_KEY, this.cooldown);
         if (this.boundFlower != null) {
             tag.putString("bound", this.boundFlower);
@@ -184,6 +186,7 @@ public final class SpreaderController extends ManaBlockController {
 
     @Override
     protected void loadExtra(CompoundTag tag) {
+        lastPower = tag.getBoolean("powered", true);
         this.cooldown = tag.getInt(COOLDOWN_KEY, 0);
         String bound = tag.getString("bound", "");
         this.boundFlower = bound.isEmpty() ? null : bound;
@@ -214,22 +217,25 @@ public final class SpreaderController extends ManaBlockController {
         if (room() > 0) {
             pullFromFlowers(ceWorld, pos);
         }
-        // 2) 攒着就往朝向方向送
-        if (this.mana > 0 && this.cooldown <= 0) {
-            Variant variant = variant();
-            // 红石发射器：必须有红石信号才发射
-            if (variant.needsRedstone && !hasRedstoneSignal(ceWorld, pos)) {
-                return;
-            }
+        // A pulse spreader can fire into open space, including at hourglasses and torches.
+        Variant variant = variant();
+        boolean powered = hasRedstoneSignal(ceWorld, pos);
+        boolean enabled = variant.needsRedstone ? powered && !lastPower : !powered;
+        if (variant.needsRedstone && powered != lastPower) {
+            lastPower = powered;
+            markChanged();
+        }
+        if (enabled && this.mana >= (variant.needsRedstone ? variant.burst : 1) && this.cooldown <= 0) {
             var bus = BotaniaRuntime.tickBus();
             var bukkit = Platform.bukkit(ceWorld);
             if (bus == null || bukkit == null || bus.bursts().inFlight(bukkit, pos)) return;
             var dir = facingDir();
             var direction = new Vector(dir.stepX(), dir.stepY(), dir.stepZ());
             var start = new Location(bukkit, pos.x() + 0.5, pos.y() + (0.5 - 1.0 / 1024), pos.z() + 0.5);
-            var target = targetAhead(ceWorld, pos, start, direction);
-            if (target != null) {
-                long sent = Math.min(Math.min(this.mana, variant.burst), target.room());
+            var target = variant.needsRedstone ? null : targetAhead(ceWorld, pos, start, direction);
+            if (variant.needsRedstone || target != null) {
+                long sent = Math.min(this.mana, variant.burst);
+                if (target != null) sent = Math.min(sent, target.room());
                 if (sent > 0 && bus.bursts().launch(start, pos, direction, variant, sent)) {
                     extract(sent);
                     this.cooldown = BURST_INTERVAL;
@@ -248,7 +254,9 @@ public final class SpreaderController extends ManaBlockController {
                     pos.z() + (int) direction.getZ() * step);
             if (probe.y() < world.getMinHeight() || probe.y() >= world.getMaxHeight()
                     || !world.isChunkLoaded(probe.x() >> 4, probe.z() >> 4)) return null;
-            var receiver = ManaBursts.receiver(ceWorld.getBlockEntityAtIfLoaded(probe));
+            var entity = ceWorld.getBlockEntityAtIfLoaded(probe);
+            if (ManaBursts.trigger(entity) != null) return null;
+            var receiver = ManaBursts.receiver(entity);
             if (receiver != null) {
                 if (receiver.room() <= 0) return null;
                 if (receiver instanceof RunicAltarController altar && !altar.wantsMana()) return null;
@@ -321,6 +329,9 @@ public final class SpreaderController extends ManaBlockController {
             if (entity.controller.get(ManaPoolController.class, 0) != null) {
                 return true;
             }
+            var avatar = entity.controller.get(AvatarController.class, 0);
+            if (avatar != null) return avatar.room() > 0;
+            if (ManaBursts.trigger(entity) != null) return false;
             var brewery = entity.controller.get(BreweryController.class, 0);
             if (brewery != null && brewery.room() > 0) return true;
             if (entity.controller.get(RunicAltarController.class, 0) != null) {

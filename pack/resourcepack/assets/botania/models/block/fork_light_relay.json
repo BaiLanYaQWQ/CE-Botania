@@ -1,5 +1,93 @@
 {
+  "ambientocclusion": false,
   "textures": {
-    "particle": "botania:block/fork_light_relay"
-  }
+    "icon": "botania:block/fork_light_relay",
+    "particle": "#icon"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        1.7999999999999998,
+        8
+      ],
+      "to": [
+        14,
+        13.8,
+        8
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#icon",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#icon",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        1.7999999999999998,
+        2
+      ],
+      "to": [
+        8,
+        13.8,
+        14
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "shade": false,
+      "faces": {
+        "east": {
+          "texture": "#icon",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#icon",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        }
+      }
+    }
+  ]
 }

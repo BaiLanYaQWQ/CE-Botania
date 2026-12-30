@@ -41,18 +41,15 @@ final class BreweryChecks {
     static void run(World world) throws Exception {
         var site = new Location(world, 649, world.getMaxHeight() - 16, 640);
         world.getChunkAt(site);
-        var player = TabletChecks.createPlayer(world);
-        player.setGameMode(GameMode.SURVIVAL);
-        var channel = Class.forName("io.netty.channel.Channel", false, BukkitServerPlayer.class.getClassLoader());
-        var ce = BukkitServerPlayer.class.getConstructor(BukkitCraftEngine.class, channel)
-                .newInstance(BukkitCraftEngine.instance(), null);
-        ce.setPlayer(player);
+        var ce = createPlayer(world);
+        var player = ce.platformPlayer();
         var origin = site.clone().add(0, 0, 3);
         var def = CraftEngineBlocks.byId(Key.of("botania", "mana_spreader"));
         var north = def.variantProvider().states().stream()
                 .filter(s -> s.get(def.getProperty("facing")) == Direction.NORTH).findFirst().orElseThrow();
         check(CraftEngineBlocks.place(site, Key.of("botania", "brewery"), false), "place brewery");
         try {
+            check(site.getBlock().getCollisionShape().getBoundingBoxes().isEmpty(), "Brewery obstructs player");
             check(CraftEngineBlocks.place(origin, north, false), "place spreader");
             var storage = BukkitAdaptor.adapt(world).storageWorld();
             var entity = storage.getBlockEntityAtIfLoaded(pos(site));
@@ -114,6 +111,21 @@ final class BreweryChecks {
             CraftEngineBlocks.remove(site.getBlock(), false);
             world.getNearbyEntitiesByType(Item.class, site, 3).forEach(Item::remove);
         }
+    }
+
+    // CE holds the player weakly. An unconnected test player has no server roster entry.
+    private static final List<Player> fixtures = new java.util.ArrayList<>();
+    static void releasePlayers() { fixtures.clear(); }
+
+    static BukkitServerPlayer createPlayer(World world) throws ReflectiveOperationException {
+        var player = TabletChecks.createPlayer(world);
+        player.setGameMode(GameMode.SURVIVAL);
+        var channel = Class.forName("io.netty.channel.Channel", false, BukkitServerPlayer.class.getClassLoader());
+        var ce = BukkitServerPlayer.class.getConstructor(BukkitCraftEngine.class, channel)
+                .newInstance(BukkitCraftEngine.instance(), null);
+        ce.setPlayer(player);
+        fixtures.add(player);
+        return ce;
     }
 
     private static BlockPos pos(Location spot) {
@@ -277,6 +289,30 @@ final class BreweryChecks {
     }
 
     static void checkModels(Path root) throws Exception {
+        // CE writes transparent carriers as empty models. Each glass needs its own display item.
+        for (String glass : List.of("elf_glass", "mana_glass", "bifrost", "bifrost_perm")) {
+            var path = root.resolve("assets/botania/items/render/" + glass + ".json");
+            check(Files.readString(path).contains("botania:block/" + glass), "Invisible glass " + glass);
+        }
+        var modelDir = root.resolve("assets/botania/models");
+        for (var expected : java.util.Map.of("brewery", 9, "avatar", 6, "bellows", 4,
+                "hourglass", 5, "teru_teru_bozu", 3).entrySet()) {
+            var id = expected.getKey();
+            var model = JsonParser.parseString(Files.readString(modelDir.resolve("block/" + id + ".json"))).getAsJsonObject();
+            var elements = model.getAsJsonArray("elements");
+            check(elements.size() == expected.getValue(), "Missing geometry " + id);
+            check(Files.readString(modelDir.resolve("item/" + id + ".json")).contains("botania:block/" + id), "Flat icon " + id);
+            for (var element : elements) {
+                var box = element.getAsJsonObject();
+                check(box.getAsJsonArray("from").get(1).getAsDouble() >= 0, "Buried geometry " + id);
+                check(box.getAsJsonObject("faces").size() == 6, "Open geometry " + id);
+                for (var face : box.getAsJsonObject("faces").entrySet()) {
+                    for (var uv : face.getValue().getAsJsonObject().getAsJsonArray("uv")) {
+                        check(uv.getAsDouble() >= 0 && uv.getAsDouble() <= 16, "Invalid UV " + id);
+                    }
+                }
+            }
+        }
         Path items = root.resolve("assets/botania/items");
         for (String id : List.of("brew_vial", "brew_flask", "blood_pendant", "incense_stick")) {
             var model = JsonParser.parseString(Files.readString(items.resolve(id + ".json")))

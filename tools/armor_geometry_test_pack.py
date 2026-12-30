@@ -221,29 +221,25 @@ def fit_boot(image, texture, boot, panel, scale):
 
 
 def configure_items(text, material):
-    for suffix, context, model in (("helmet","head","helmet"), ("chestplate","fixed","set")):
-        name = f"{material}_{suffix}"
-        start = text.index(f"\n  botania:{name}:\n")
-        end = text.find("\n  botania:", start + 1)
-        end = len(text) if end < 0 else end
-        section = text[start:end]
-        old = f"      type: minecraft:model\n      path: botania:item/{name}\n"
-        new = (f"      type: minecraft:select\n      property: minecraft:display_context\n"
-               f"      cases:\n        - when: {context}\n          model:\n"
-               f"            type: minecraft:model\n            path: botania:item/extracted/{material}_{model}\n"
-               f"      fallback:\n        type: minecraft:model\n        path: botania:item/{name}\n")
-        if new in section:
-            continue
-        if section.count(old) != 1:
-            raise ValueError(f"unexpected original model: {name}")
-        section = section.replace(old, new)
-        if suffix == "helmet":
-            key = f"        asset_id: botania:{material}\n"
-            if section.count(key) != 1:
-                raise ValueError(f"unexpected helmet asset: {name}")
-            section = section.replace(key, "")
-        text = text[:start] + section + text[end:]
-    return text
+    name = f"{material}_helmet"
+    start = text.index(f"\n  botania:{name}:\n")
+    end = text.find("\n  botania:", start + 1)
+    end = len(text) if end < 0 else end
+    section = text[start:end]
+    old = f"      type: minecraft:model\n      path: botania:item/{name}\n"
+    new = ("      type: minecraft:select\n      property: minecraft:display_context\n"
+           "      cases:\n        - when: head\n          model:\n"
+           f"            type: minecraft:model\n            path: botania:item/extracted/{name}\n"
+           f"      fallback:\n        type: minecraft:model\n        path: botania:item/{name}\n")
+    if new in section:
+        return text
+    if section.count(old) != 1:
+        raise ValueError(f"unexpected original model: {name}")
+    key = f"        asset_id: botania:{material}\n"
+    if section.count(key) != 1:
+        raise ValueError(f"unexpected helmet asset: {name}")
+    section = section.replace(old, new).replace(key, "")
+    return text[:start] + section + text[end:]
 
 
 def bake_set(assets, name, data, texture):

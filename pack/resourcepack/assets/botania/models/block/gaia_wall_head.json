@@ -1,5 +1,77 @@
 {
+  "ambientocclusion": false,
   "textures": {
-    "particle": "minecraft:block/soul_sand"
-  }
+    "particle": "#head",
+    "head": "botania:item/gaia_head"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        8
+      ],
+      "to": [
+        12,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#head",
+          "uv": [
+            3.5,
+            4,
+            12.5,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#head",
+          "uv": [
+            3.5,
+            4,
+            12.5,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#head",
+          "uv": [
+            3.5,
+            4,
+            12.5,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#head",
+          "uv": [
+            3.5,
+            4,
+            12.5,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#head",
+          "uv": [
+            3.5,
+            4,
+            12.5,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#head",
+          "uv": [
+            3.5,
+            4,
+            12.5,
+            13
+          ]
+        }
+      }
+    }
+  ]
 }

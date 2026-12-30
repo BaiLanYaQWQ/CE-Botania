@@ -1,5 +1,6 @@
 package net.bailanya.cebotania.flower;
 
+import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -38,6 +39,20 @@ public final class FunctionalFlowers {
             Material.SWEET_BERRY_BUSH, Material.TORCHFLOWER_CROP, Material.PITCHER_CROP
     );
 
+    /** Shared by a planted controller and a CE furniture anchor. */
+    public static void pulse(Block block, FlowerType type) {
+        var bus = net.bailanya.cebotania.core.BotaniaRuntime.tickBus();
+        if (bus == null || block.getBlockPower() > 0) return;
+        var pool = type.manaPerAction > 0 ? bus.flowerPool(block, type.manaPerAction) : null;
+        if (type.manaPerAction > 0 && pool == null) return;
+        if (type.logic.equals("bubble") || type.logic.equals("bubble_chibi")) {
+            BubbleFields.maintain(block, type.logic.endsWith("_chibi") ? 6 : 12);
+        } else if (run(block.getWorld(), block, type.logic, type) <= 0) {
+            return;
+        }
+        if (pool != null) pool.extract(type.manaPerAction);
+    }
+
     private FunctionalFlowers() {
     }
 
@@ -48,6 +63,15 @@ public final class FunctionalFlowers {
      */
     public static long run(World world, Block self, String logic, FlowerType type) {
         return switch (logic) {
+            case "grow_chibi" -> growCrops(world, self, 2);
+            case "thorn_chibi" -> damageMobs(world, self, 1, 3.0);
+            case "clay_chibi" -> sandToClay(world, self, 2);
+            case "collect_chibi" -> collectItems(world, self, 2);
+            case "levitate_chibi" -> levitateMobs(world, self, 3);
+            case "marble_chibi" -> marbleStone(world, self, 2);
+            case "place_chibi" -> placeBlocks(world, self, 3);
+            case "tangle_chibi" -> tangleMobs(world, self, 3);
+            case "rename" -> rename(world, self);
             case "grow" -> growCrops(world, self, 4);
             case "heal" -> healNearby(world, self, 4);
             case "bloom" -> bloomFlowers(world, self, 3);
@@ -77,6 +101,40 @@ public final class FunctionalFlowers {
     }
 
     // —— 农业花：给附近作物催熟（相当于骨粉）——
+    private static long rename(World world, Block self) {
+        var center = self.getLocation().add(.5, .5, .5);
+        for (var tag : world.getNearbyEntitiesByType(Item.class, center, .5, .5, .5)) {
+            var stack = tag.getItemStack();
+            if (stack.getType() != Material.NAME_TAG || tag.getTicksLived() < 5) continue;
+            var name = stack.getItemMeta().customName();
+            if (name == null) continue;
+            boolean changed = false;
+            for (Entity e : world.getNearbyEntities(center, 2.5, .5, 2.5)) {
+                if (e == tag || e instanceof Player || !e.isValid()) continue;
+                if (e instanceof LivingEntity living && !name.equals(living.customName())) {
+                    living.customName(name);
+                    if (living instanceof org.bukkit.entity.Mob mob) mob.setRemoveWhenFarAway(false);
+                    changed = true;
+                } else if (e instanceof Item item) {
+                    var target = item.getItemStack();
+                    if (name.equals(target.getItemMeta().customName())) continue;
+                    target.editMeta(meta -> meta.customName(name));
+                    item.setItemStack(target);
+                    changed = true;
+                }
+            }
+            if (changed) {
+                if (stack.getAmount() == 1) tag.remove();
+                else {
+                    stack.setAmount(stack.getAmount() - 1);
+                    tag.setItemStack(stack);
+                }
+                return 1;
+            }
+        }
+        return 0;
+    }
+
     private static long growCrops(World world, Block self, int radius) {
         for (Block block : nearbyBlocks(self, radius)) {
             BlockData data = block.getBlockData();
@@ -486,16 +544,17 @@ public final class FunctionalFlowers {
         return 0;
     }
 
-    /** 大理石花（marimorphosis）：把石头变成 8 种变质岩之一。 */
-    private static final String[] METAMORPHIC = {
-            "desert", "forest", "fungal", "mesa", "mountain", "plains", "swamp", "taiga"
+    /** 异构花（marimorphosis）：把石头转换为原版建筑石材。 */
+    private static final Material[] METAMORPHIC = {
+            Material.GRANITE, Material.DIORITE, Material.ANDESITE
     };
 
     private static long marbleStone(World world, Block self, int radius) {
         var random = ThreadLocalRandom.current();
         java.util.List<Block> stones = new java.util.ArrayList<>();
         for (Block block : nearbyBlocks(self, radius)) {
-            if (block.getType() == Material.STONE || block.getType() == Material.DEEPSLATE) {
+            if ((block.getType() == Material.STONE || block.getType() == Material.DEEPSLATE)
+                    && !CraftEngineBlocks.isCustomBlock(block)) {
                 stones.add(block);
             }
         }
@@ -503,19 +562,7 @@ public final class FunctionalFlowers {
             return 0;
         }
         Block target = stones.get(random.nextInt(stones.size()));
-        String biome = METAMORPHIC[random.nextInt(METAMORPHIC.length)];
-        try {
-            boolean ok = net.momirealms.craftengine.bukkit.api.CraftEngineBlocks.place(
-                    target.getLocation(),
-                    net.momirealms.craftengine.core.util.Key.of(
-                            "botania:metamorphic_" + biome + "_stone"),
-                    true);
-            if (!ok) {
-                return 0;
-            }
-        } catch (Throwable ignored) {
-            return 0;
-        }
+        target.setType(METAMORPHIC[random.nextInt(METAMORPHIC.length)]);
         spawn(world, target.getLocation().add(0.5, 0.5, 0.5),
                 org.bukkit.Particle.WAX_ON, 5);
         return 1;
@@ -586,12 +633,12 @@ public final class FunctionalFlowers {
                     continue;
                 }
                 var leftovers = container.getInventory().addItem(stack.clone());
-                if (leftovers.isEmpty()) {
-                    item.remove();
-                    spawn(world, block.getLocation().add(0.5, 1.0, 0.5),
-                            org.bukkit.Particle.PORTAL, 8);
-                    return 1;
-                }
+                ItemStack remainder = leftovers.get(0);
+                if (remainder != null && remainder.getAmount() == stack.getAmount()) continue;
+                if (remainder == null) item.remove();
+                else item.setItemStack(remainder);
+                spawn(world, block.getLocation().add(0.5, 1.0, 0.5), org.bukkit.Particle.PORTAL, 8);
+                return 1;
             }
         }
         return 0;

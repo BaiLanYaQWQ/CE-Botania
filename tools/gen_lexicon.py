@@ -20,10 +20,12 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from decorative_blocks import is_removed_block
 from gen_reading_assets import ASSETS, glyph
 from lexicon_atlas import write_fonts
 import lexicon_crafting as crafting
 import lexicon_stations as stations
+import lexicon_structures as structures
 from lexicon_sprites import SpriteLibrary
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -205,7 +207,7 @@ class RecipeBook:
             label = "工作台" if recipe["shaped"] else "无序合成"
             lines = crafting.legend(recipe, name)
         if not recipe["_server"]:
-            lines.insert(0, "上游参考")
+            lines.insert(0, "需浮空花扩展" if recipe.get("optional") else "上游参考")
         title = heading or self.name_of(recipe)
         if len(wrap_lines(title)) > 1:
             lines.insert(0, title)
@@ -252,10 +254,41 @@ class RecipeBook:
 
 
 def convert_page(page: dict, lang: dict[str, str], book) -> list[dict]:
-    """上游一页 → 插件侧的一到多条渲染指令。"""
+    """Convert a Patchouli page into one or more in-game pages."""
+    text_key = page.get("text", "")
+    if text_key == "botania.page.decorativeBlocks10":
+        return [{"type": "text", "text": text} for text in split_pages(
+            "四颗同种石英能合成一个对应的石英块。将石英块投入下方装有炼金催化器的魔力池，可以拆回石英。"
+        )]
+    if text_key == "botania.page.gIntroPotted":
+        return [{"type": "text", "text": "16 色神秘花盆栽可用于装饰。"}]
+    if page.get("heading") == "botania.page.shinyFlowers5":
+        page = {**page, "text": ""}
+    if text_key == "botania.page.shinyFlowers0":
+        return [{"type": "text", "text": text} for text in split_pages(
+            "用两份荧石粉和一朵神秘花，可合成同色荧光花。荧光花保留原有颜色，浮空花只提供功能花。"
+        )]
+    if text_key == "botania.page.shinyFlowers3":
+        return [{"type": "text", "text": text} for text in split_pages(
+            "安装浮空花扩展后，在工作台自上而下放入功能花、草地之种和泥土。放置后可移走下方支撑，花仍会浮动并发挥原有作用。"
+        )]
+    if text_key == "botania.page.marimorphosis0":
+        return [{"type": "text", "text": text} for text in split_pages(
+            "异构花消耗魔力，将附近的石头或深板岩随机转化为原版花岗岩、闪长岩或安山岩。"
+        )]
+    if text_key in {"botania.page.marimorphosis05", "botania.page.marimorphosis1",
+                    "botania.page.marimorphosis3"}:
+        return []
     kind = page.get("type", "text")
 
+    if kind == "multiblock" and page.get("multiblock_id") in structures.PAGES:
+        return [structures.page(key, char) for key, char in structures.PAGES[page["multiblock_id"]]]
+
     if kind == "text":
+        if page.get("text") == "botania.page.terrasteel2":
+            return [structures.page("terra_operation")]
+        if page.get("text") == "botania.page.aIntro5":
+            return [structures.page("portal_activation"), structures.page("portal_compatibility")]
         raw = lang.get(page.get("text", ""), "")
         text = clean_patchouli(raw)
         if not text:
@@ -284,8 +317,17 @@ def convert_page(page: dict, lang: dict[str, str], book) -> list[dict]:
 
     if kind in ("crafting", "botania:crafting_multi"):
         recipes = crafting.page_recipes(page, book.workbench)
+        if not recipes:
+            return []
     elif kind in STATION_PAGES:
         recipes = stations.page_recipes(page, book.stations)
+        if recipes:
+            recipes = [recipe for recipe in recipes if not any(
+                is_removed_block(node if isinstance(node, str) else node.get("item") or node.get("block"))
+                for node in stations.outputs(recipe)
+            )]
+            if not recipes:
+                return []
     else:
         recipes = None
     if recipes is not None:
@@ -352,6 +394,8 @@ def main() -> int:
     total_pages = 0
     for path in sorted(entries_dir.rglob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
+        if is_removed_block(data.get("icon", "")):
+            continue
         raw_category = strip_ns(data.get("category", ""))
         category = categories.get(raw_category)
         if category is None:
@@ -396,7 +440,10 @@ def main() -> int:
         c["iconGlyph"] = icons[c["icon"]]
         for e in c["entries"]:
             e["iconGlyph"] = icons[e["icon"]]
-    write_fonts(ASSETS, list(book.diagrams.values()), [(icons[k], book.sprite(k)) for k in icon_ids])
+    illustrations = {page["glyph"] for category in ordered for entry in category["entries"]
+                     for page in entry["pages"] if page["type"] == "image"}
+    write_fonts(ASSETS, list(book.diagrams.values()), [(icons[k], book.sprite(k)) for k in icon_ids],
+                structures.render(book.sprite, ASSETS), illustrations)
     payload = {"categories": ordered, "catalog": catalog, "catalogIcon": icons["minecraft:crafting_table"]}
     print(f"配方图 {len(book.diagrams)} 张，目录图标 {len(icons)} 个")
     (OUT / "lexicon.json").write_text(

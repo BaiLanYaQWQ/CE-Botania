@@ -28,5 +28,12 @@
   "effect.botania.emptiness": "Emptiness",
   "effect.botania.bloodthirst": "Bloodthirst",
   "effect.botania.clear": "Absolution",
-  "botania.subtitle.incensePlateIgnite": "Incense Plate is lit"
+  "botania.subtitle.incensePlateIgnite": "Incense Plate is lit",
+  "botania.lexicon.structure.portal_frame": "Front view (X or Z)\nW Livingwood Log ×8\nG Glimmering Log ×3\nC Core, bottom center\n. Air  - Optional",
+  "botania.lexicon.structure.portal_power": "Power, in same plane\nP Natura Pylon\nM Mana Pool  C Core\nP directly on each M\nAt least two pairs",
+  "botania.lexicon.structure.portal_activation": "Place each pool within 5 blocks of the core on each axis (X, Y and Z). Store 200,000 mana across the pools, then use a Wand of the Forest on the core.",
+  "botania.lexicon.structure.portal_compatibility": "Upstream requires the 3 glimmering logs and checks the Natura Pylons' positions. Here all 11 logs can be ordinary Livingwood Logs in any orientation. The server checks pool positions and also accepts other pylons.",
+  "botania.lexicon.structure.terra_operation": "Put a Spark on the Mana Pool and another on the plate. Let the pool fill the plate with 500,000 mana. Drop one Manasteel Ingot, one Mana Diamond and one Mana Pearl on the plate. Right-click the plate to make one Terrasteel Ingot.",
+  "botania.lexicon.structure.terra_compatibility": "Use plain Livingrock and vanilla Lapis Lazuli Blocks for the base on this server. Upstream also allows Shimmerrock in place of Livingrock.",
+  "botania.lexicon.structure.terra_plate": "Top views, any angle\nT Plate over center\nR Livingrock ×5\nL Lapis Block ×4\n. No block needed"
 }

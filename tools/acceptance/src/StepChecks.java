@@ -31,8 +31,6 @@ import java.util.Set;
 /** Exercises the registered CraftEngine item behavior with a Leaves server-side player. */
 final class StepChecks {
     private static final String SLAB = "botania:livingrock_slab";
-    private static final String STAIRS = "botania:livingrock_stairs";
-    private static final String BRICK_STAIRS = "botania:livingrock_bricks_stairs";
 
     static void run(World world) throws ReflectiveOperationException {
         int y = world.getMaxHeight() - 18;
@@ -56,7 +54,7 @@ final class StepChecks {
             var checks = new StepChecks(world, y, player, cePlayer);
             try {
                 checks.checkSlabs();
-                checks.checkStairs();
+                checks.checkDevices();
             } finally {
                 checks.clear();
             }
@@ -69,29 +67,22 @@ final class StepChecks {
     private static void checkVariantCollisions(Location spot) {
         var vanillaShapes = new HashMap<String, Set<BoundingBox>>();
         int slabs = 0;
-        int stairs = 0;
         for (var entry : CraftEngineBlocks.loadedBlocks().entrySet()) {
             var key = entry.getKey();
             if (!key.namespace().equals("botania")) {
                 continue;
             }
-            String material;
-            int expectedStates;
-            if (key.value().endsWith("_slab")) {
-                material = "minecraft:stone_slab";
-                slabs++;
-                expectedStates = 6;
-            } else if (key.value().endsWith("_stairs")) {
-                material = "minecraft:stone_stairs";
-                stairs++;
-                expectedStates = 80;
-            } else {
+            require(!key.value().endsWith("_stairs"), "Unexpected stairs " + key);
+            if (!key.value().endsWith("_slab")) {
                 continue;
             }
+            slabs++;
+            require(key.value().equals("livingrock_slab") || key.value().equals("livingwood_slab"),
+                    "Unexpected slab " + key);
             var states = entry.getValue().variantProvider().states();
-            require(states.size() == expectedStates, key + " has " + states.size() + " states");
+            require(states.size() == 6, key + " has " + states.size() + " states");
             for (var state : states) {
-                String data = material + "[" + state.getPropertiesAsString() + "]";
+                String data = "minecraft:stone_slab[" + state.getPropertiesAsString() + "]";
                 var expectedBoxes = vanillaShapes.computeIfAbsent(data, keyData ->
                         new HashSet<>(Bukkit.createBlockData(keyData).getCollisionShape(spot).getBoundingBoxes()));
                 var actual = CraftEngineBlocks.getBukkitBlockData(state);
@@ -100,7 +91,7 @@ final class StepChecks {
                 require(expectedBoxes.equals(actualBoxes), state + " collision mismatch for " + data);
             }
         }
-        require(slabs == 51 && stairs == 51, "expected 51 slab and stair materials, got " + slabs + " and " + stairs);
+        require(slabs == 2, "expected 2 slabs, got " + slabs);
     }
 
     private final World world;
@@ -114,6 +105,27 @@ final class StepChecks {
         this.y = y;
         this.player = player;
         this.cePlayer = cePlayer;
+    }
+
+    private void checkDevices() {
+        int row = 0;
+        for (var id : java.util.List.of("botania:avatar", "botania:animated_torch", "botania:hourglass")) {
+            int column = 0;
+            for (var facing : java.util.List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)) {
+                for (boolean wet : new boolean[]{false, true}) {
+                    var block = world.getBlockAt(609 + 2 * column++, y, 616 + row * 3);
+                    place(id, block, Direction.UP, facing, wet);
+                    if (id.equals("botania:hourglass")) {
+                        expect(block, id, "air", "waterlogged", Boolean.toString(wet));
+                    } else {
+                        expect(block, id, "air", "waterlogged", Boolean.toString(wet),
+                                "facing", facing.opposite().toString().toLowerCase(Locale.ROOT));
+                    }
+                }
+                if (id.equals("botania:hourglass")) break;
+            }
+            row++;
+        }
     }
 
     private void checkSlabs() {
@@ -136,41 +148,6 @@ final class StepChecks {
                 "type", "bottom", "waterlogged", "true");
         use(SLAB, wet, Direction.UP, 0.5, Direction.NORTH);
         expect(wet, SLAB, "stone_slab[type=double]", "type", "double", "waterlogged", "false");
-    }
-
-    private void checkStairs() {
-        int x = 612;
-        for (var direction : new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
-            var bottom = world.getBlockAt(x, y, 617);
-            place(STAIRS, bottom, Direction.UP, direction);
-            expectStairs(bottom, direction, "bottom", "straight");
-            var top = world.getBlockAt(x, y, 620);
-            place(STAIRS, top, Direction.DOWN, direction);
-            expectStairs(top, direction, "top", "straight");
-            x += 3;
-        }
-
-        checkCorner(612, -1, Direction.WEST, "outer_left", STAIRS);
-        checkCorner(615, -1, Direction.EAST, "outer_right", BRICK_STAIRS);
-        checkCorner(618, 1, Direction.WEST, "inner_left", STAIRS);
-        checkCorner(621, 1, Direction.EAST, "inner_right", BRICK_STAIRS);
-
-        var wet = world.getBlockAt(624, y, 620);
-        place(STAIRS, wet, Direction.UP, Direction.EAST, true);
-        expect(wet, STAIRS, "stone_stairs[facing=east,half=bottom,shape=straight,waterlogged=true]",
-                "facing", "east", "half", "bottom", "shape", "straight", "waterlogged", "true");
-    }
-
-    private void checkCorner(int x, int neighborZ, Direction neighborFacing, String shape, String neighborId) {
-        // The north neighbour lies in the adjacent chunk.
-        var middle = world.getBlockAt(x, y, 624);
-        var neighbor = world.getBlockAt(x, y, 624 + neighborZ);
-        place(STAIRS, middle, Direction.UP, Direction.NORTH);
-        expectStairs(middle, Direction.NORTH, "bottom", "straight");
-        place(neighborId, neighbor, Direction.UP, neighborFacing);
-        expectStairs(middle, Direction.NORTH, "bottom", shape);
-        require(CraftEngineBlocks.remove(neighbor), "could not remove the stair corner neighbor");
-        expectStairs(middle, Direction.NORTH, "bottom", "straight");
     }
 
     private void place(String id, Block target, Direction face, Direction facing) {
@@ -223,12 +200,6 @@ final class StepChecks {
                 BukkitAdaptor.adapt(player.getInventory().getItemInMainHand()), hit);
         var result = definition.behavior().useOnBlock(context);
         require(result.success(), id + " useOnBlock " + result + " at " + clicked.getLocation());
-    }
-
-    private void expectStairs(Block block, Direction facing, String half, String shape) {
-        String direction = facing.name().toLowerCase(Locale.ROOT);
-        expect(block, STAIRS, "stone_stairs[facing=" + direction + ",half=" + half + ",shape=" + shape + "]",
-                "facing", direction, "half", half, "shape", shape);
     }
 
     private void expect(Block block, String id, String vanillaData, String... properties) {

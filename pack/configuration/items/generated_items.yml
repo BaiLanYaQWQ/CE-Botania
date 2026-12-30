@@ -904,16 +904,8 @@ items:
   botania:elementium_chestplate:
     material: iron_chestplate
     model:
-      type: minecraft:select
-      property: minecraft:display_context
-      cases:
-        - when: fixed
-          model:
-            type: minecraft:model
-            path: botania:item/extracted/elementium_set
-      fallback:
-        type: minecraft:model
-        path: botania:item/elementium_chestplate
+      type: minecraft:model
+      path: botania:item/elementium_chestplate
     data:
       item_name: '<!i><white><lang:botania.item.elementium_chestplate>'
       max_damage: 288
@@ -1216,6 +1208,13 @@ items:
       path: botania:item/flugel_eye
     data:
       item_name: '<!i><white><lang:botania.item.flugel_eye>'
+      components:
+        minecraft:consumable:
+          consume_seconds: 2
+          animation: bow
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+      max_stack_size: 1
     settings:
       tags:
         - botania:mana_using_items
@@ -1399,6 +1398,13 @@ items:
       path: botania:item/infinite_fruit
     data:
       item_name: '<!i><white><lang:botania.item.infinite_fruit>'
+      components:
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+      max_stack_size: 1
     settings:
       tags:
         - botania:mana_using_items
@@ -1443,6 +1449,13 @@ items:
       path: botania:item/king_key
     data:
       item_name: '<!i><white><lang:botania.item.king_key>'
+      components:
+        minecraft:consumable:
+          consume_seconds: 3600
+          animation: bow
+          sound: minecraft:intentionally_empty
+          has_consume_particles: false
+      max_stack_size: 1
     settings:
       tags:
         - botania:mana_using_items
@@ -2341,16 +2354,8 @@ items:
   botania:manasteel_chestplate:
     material: iron_chestplate
     model:
-      type: minecraft:select
-      property: minecraft:display_context
-      cases:
-        - when: fixed
-          model:
-            type: minecraft:model
-            path: botania:item/extracted/manasteel_set
-      fallback:
-        type: minecraft:model
-        path: botania:item/manasteel_chestplate
+      type: minecraft:model
+      path: botania:item/manasteel_chestplate
     data:
       item_name: '<!i><white><lang:botania.item.manasteel_chestplate>'
       max_damage: 256
@@ -2573,16 +2578,8 @@ items:
   botania:manaweave_chestplate:
     material: iron_chestplate
     model:
-      type: minecraft:select
-      property: minecraft:display_context
-      cases:
-        - when: fixed
-          model:
-            type: minecraft:model
-            path: botania:item/extracted/manaweave_set
-      fallback:
-        type: minecraft:model
-        path: botania:item/manaweave_chestplate
+      type: minecraft:model
+      path: botania:item/manaweave_chestplate
     data:
       item_name: '<!i><white><lang:botania.item.manaweave_chestplate>'
       max_damage: 80
@@ -3481,16 +3478,8 @@ items:
   botania:terrasteel_chestplate:
     material: golden_chestplate
     model:
-      type: minecraft:select
-      property: minecraft:display_context
-      cases:
-        - when: fixed
-          model:
-            type: minecraft:model
-            path: botania:item/extracted/terrasteel_set
-      fallback:
-        type: minecraft:model
-        path: botania:item/terrasteel_chestplate
+      type: minecraft:model
+      path: botania:item/terrasteel_chestplate
     data:
       item_name: '<!i><white><lang:botania.item.terrasteel_chestplate>'
       max_damage: 544

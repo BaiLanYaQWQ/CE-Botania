@@ -1,7 +1,33 @@
-使用 Java 25、Leaves 26.3 或兼容的 Paper 26.3，以及 CraftEngine 26.9.2。停服并备份世界及旧包，移走旧 CeBotania JAR，将总包中的新版 `CE-Botania-<版本号>.jar` 放入 `plugins/`。将内层 `CE-Botania-pack.zip` 解压至 `plugins/CraftEngine/resources/botania/`，使该目录直接包含 `pack.yml`。
+CE-Botania 1.0.8
 
-在 CraftEngine 的 `config.yml` 中设置 `misc.delay-configuration-load: true`。本项目测试服使用 `block.serverside-blocks: 18000`，如有其他资源包需额外预留容量。重启后接受更新的客户端资源包。
+安装前请停服，备份世界、玩家数据、旧插件和整个 CraftEngine 目录。使用 Java 25、Leaves 26.3 或兼容的 Paper 服务端以及 CraftEngine。本版在 Leaves 26.3 和 CE 26.9.2 上验收。保留 CraftEngine/cache/ 中的状态映射。在 CraftEngine/config.yml 启用 misc.delay-configuration-load，确保 block.serverside-blocks 容量覆盖本包的 353 个状态及服内其他包。
 
-Use Java 25, Leaves 26.3 or a compatible Paper 26.3 server, and CraftEngine 26.9.2. Stop the server and back up the world and existing pack. Replace the old CeBotania JAR in `plugins/` with `CE-Botania-<version>.jar` from the release ZIP. Extract the inner `CE-Botania-pack.zip` into `plugins/CraftEngine/resources/botania/` so that it directly contains `pack.yml`.
+只选一种版本安装，plugins/ 里只能有一个 CeBotania JAR。
 
-Set `misc.delay-configuration-load: true` in CraftEngine’s `config.yml`. The test server uses `block.serverside-blocks: 18000`. Allow additional capacity for other packs. Restart the server and accept the updated client resource pack.
+普通版
+放入 CE-Botania-1.0.8.jar。把旧 botania/ 目录移出 resources，再将 CE-Botania-pack.zip 解压到 plugins/CraftEngine/resources/botania/。确认 botania/ 下直接包含 pack.yml、configuration/、resourcepack/ 和 blueprint/。
+
+自解压版 AutoPack
+放入 CE-Botania-1.0.8-AutoPack.jar。首次启动时会将内置 CE 包解压到上述目录。后续升级会先备份未修改的托管包，再整目录替换。发现手动安装的包或本地改动时保留原目录，控制台会显示 AutoPack PRESERVED。首次从旧版或普通版切换，请先把旧 botania/ 目录移出 resources，重启后对照备份合并自己的修改。保留 plugins/CeBotania/ 中的管理记录和备份。
+
+可选包
+两版都附带 CE-Botania-floating-furniture.zip。要启用 36 种功能浮空花，另行解压至 plugins/CraftEngine/resources/botania_floating/，确保 pack.yml 位于该目录根部。更新前移走旧版浮空花试验包。
+
+启动后执行 ce workflow default，重新生成并分发客户端资源包。客户端需接受新包。升级旧存档后，下架的装饰会在区块或物品加载时迁移。回退时请完整还原升级前的备份。
+
+English
+
+Stop the server and back up worlds, player data, the plugin and CraftEngine. Use Java 25 and a compatible Paper server with CraftEngine. Tested on Leaves 26.3 with CraftEngine 26.9.2. Keep CraftEngine/cache/ and set misc.delay-configuration-load to true in CraftEngine/config.yml. Allow 353 Botania states plus all other packs in block.serverside-blocks.
+
+Install only one CeBotania JAR in plugins/.
+
+Manual
+Install CE-Botania-1.0.8.jar. Move the old botania directory outside resources, then extract CE-Botania-pack.zip to plugins/CraftEngine/resources/botania/. It must directly contain pack.yml, configuration/, resourcepack/ and blueprint/.
+
+AutoPack
+Install CE-Botania-1.0.8-AutoPack.jar. It extracts the embedded pack at startup and backs up unmodified managed packs before replacing them on upgrade. AutoPack PRESERVED means that a manual installation or local edits were left untouched. When switching from an older or manual build, move the old botania directory out of resources before starting, then reapply your changes. Keep the management record and backups in plugins/CeBotania/.
+
+Optional
+Both editions include CE-Botania-floating-furniture.zip. To enable the 36 functional floating flowers, remove any earlier trial pack and extract the ZIP separately into plugins/CraftEngine/resources/botania_floating/ with pack.yml at the root.
+
+Run ce workflow default after startup. Distribute the regenerated client resource pack and let players accept it. Retired decorations migrate as chunks and items load. Restore the full backup to roll back.

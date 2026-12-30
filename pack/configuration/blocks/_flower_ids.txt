@@ -1,8 +1,12 @@
 agricarnation
+agricarnation_chibi
 bellethorn
+bellethorn_chibi
 bergamute
 bubbell
+bubbell_chibi
 clayconia
+clayconia_chibi
 daffomill
 dandelifeon
 dreadthorn
@@ -14,15 +18,18 @@ fluid_generator
 gourmaryllis
 heisei_dream
 hopperhock
+hopperhock_chibi
 hyacidus
 hydroangeas
 jaded_amaranthus
 jiyuulia
+jiyuulia_chibi
 kekimurus
 labellia
 loonium
 manastar
 marimorphosis
+marimorphosis_chibi
 medumone
 munchdew
 narslimmus
@@ -32,6 +39,7 @@ pollidisiac
 pure_daisy
 rafflowsia
 rannuncarpus
+rannuncarpus_chibi
 rosa_arcana
 shulk_me_not
 solegnolia
@@ -39,6 +47,7 @@ solegnolia_chibi
 spectranthemum
 spectrolus
 tangleberrie
+tangleberrie_chibi
 thermalily
 tigerseye
 vinculotus

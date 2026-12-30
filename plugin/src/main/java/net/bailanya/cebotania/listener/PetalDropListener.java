@@ -74,9 +74,6 @@ public final class PetalDropListener implements Listener {
                 if (path.endsWith("_shiny_flower")) {
                     return path.substring(0, path.length() - "_shiny_flower".length());
                 }
-                if (path.endsWith("_double_flower")) {
-                    return path.substring(0, path.length() - "_double_flower".length());
-                }
                 if (path.endsWith("_mushroom")) {
                     return path.substring(0, path.length() - "_mushroom".length());
                 }

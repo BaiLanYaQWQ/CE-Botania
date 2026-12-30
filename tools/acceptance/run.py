@@ -9,13 +9,14 @@ import shutil
 import subprocess
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 
-def prepare(template, server, plugin, probe):
+def prepare(template, server, plugin, probe, engine=None, pack=None, *, auto_pack=False):
     if not (template / "eula.txt").is_file() or "eula=true" not in (
         template / "eula.txt"
     ).read_text().splitlines():
@@ -27,8 +28,11 @@ def prepare(template, server, plugin, probe):
         shutil.copytree(template / name, server / name)
     plugins = server / "plugins"
     plugins.mkdir()
-    engines = list((template / "plugins").glob("CraftEngine*.jar"))
-    engine, = [p for p in engines if "bridge" not in p.name.lower()]
+    if engine is None:
+        engines = (template / "plugins").glob("*.jar")
+        engine, = [p for p in engines if p.name.lower().startswith(("craftengine", "craft-engine-paper-plugin-"))
+                   and "bridge" not in p.name.lower()]
+    print(f"CraftEngine JAR {engine.name}", flush=True)
     shutil.copy2(engine, plugins)
     shutil.copy2(plugin, plugins)
     shutil.copy2(probe, plugins)
@@ -37,8 +41,13 @@ def prepare(template, server, plugin, probe):
     shutil.copytree(original / "libs", ce / "libs")
     shutil.copy2(original / "config.yml", ce)
     shutil.copytree(original / "resources", ce / "resources",
-                    ignore=lambda path, names: ["botania"] if Path(path) == original / "resources" else [])
-    shutil.copytree(ROOT / "pack", ce / "resources/botania")
+                    ignore=lambda path, names: ["botania", "botania_floating"]
+                    if Path(path) == original / "resources" else [])
+    if not auto_pack:
+        if pack is None:
+            shutil.copytree(ROOT / "pack", ce / "resources/botania")
+        else:
+            install_pack(server, pack)
     terrain = {"biome": "minecraft:plains", "layers": [
         {"block": "minecraft:bedrock", "height": 1},
         {"block": "minecraft:dirt", "height": 2},
@@ -53,7 +62,17 @@ def prepare(template, server, plugin, probe):
     )
 
 
-def exercise(server, java, log):
+def install_pack(server, pack, directory="botania"):
+    target = server / "plugins/CraftEngine/resources" / directory
+    if target.is_dir():
+        shutil.rmtree(target)
+    with zipfile.ZipFile(pack) as archive:
+        if "pack.yml" not in archive.namelist():
+            raise ValueError(f"Missing pack.yml in {pack}")
+        archive.extractall(target)
+
+
+def exercise(server, java, log, command="ceaccept"):
     with log.open("w") as writer, log.open(errors="replace") as reader:
         proc = subprocess.Popen([java, "-Xms512m", "-Xmx2G", "-jar", "server.jar", "nogui"],
                                 cwd=server, stdin=subprocess.PIPE, stdout=writer,
@@ -71,7 +90,7 @@ def exercise(server, java, log):
                 if "Failed to run canSurvive" in line:
                     raise RuntimeError(line.strip())
                 if not started and re.search(r'\bDone \([\d.]+s\)!', line):
-                    proc.stdin.write("ceaccept\n")
+                    proc.stdin.write(command + "\n")
                     proc.stdin.flush()
                     started = True
                 if started and "CE_ACCEPT" in line:
@@ -79,8 +98,9 @@ def exercise(server, java, log):
                     if "CE_ACCEPT FAIL" in line:
                         raise RuntimeError("probe failed")
                     if line.rstrip().endswith("CE_ACCEPT PASS"):
-                        return
-            raise TimeoutError("server startup or acceptance checks timed out")
+                        break
+            else:
+                raise TimeoutError("server startup or acceptance checks timed out")
         finally:
             if proc.poll() is None:
                 try:
@@ -91,31 +111,98 @@ def exercise(server, java, log):
                     proc.kill()
                     proc.wait()
             proc.stdin.close()
+    if proc.returncode != 0:
+        raise RuntimeError(f"Unclean shutdown ({proc.returncode}): {log}")
+    for line in log.read_text(errors="replace").splitlines():
+        if "Failed to run canSurvive" in line or re.search(
+            r"java\.lang\.(?:AbstractMethod|NoSuchMethod|NoSuchField|NoClassDefFound|IncompatibleClassChange)Error:"
+            r"|Could not pass event .* to (?:CeBotania|CraftEngine)"
+            r"|Task .* for (?:CeBotania|CraftEngine).*generated an exception"
+            r"|\[CeBotania\] Could not migrate ", line
+        ):
+            raise RuntimeError(f"{log}: {line.strip()}")
+
+
+def check_upgrade(template, server, previous, plugin, probe, engine, pack, java, run):
+    if previous.is_dir():
+        baseline = previous
+    else:
+        baseline = server.parent / "previous"
+        with zipfile.ZipFile(previous) as old:
+            old.extractall(baseline)
+    old_plugin, = baseline.glob("CE-Botania-*.jar")
+    prepare(template, server, old_plugin, probe, engine, baseline / "CE-Botania-pack.zip")
+    exercise(server, java, run / "legacy.log", "ceaccept seed")
+    (server / "plugins" / old_plugin.name).unlink()
+    shutil.copy2(plugin, server / "plugins")
+    install_pack(server, pack)
+    exercise(server, java, run / "upgrade.log", "ceaccept verify")
+    exercise(server, java, run / "restart.log", "ceaccept verify")
+
+
+def verify_pack(server, pack, auto_pack, run):
+    directory = server / "plugins/CraftEngine/resources/botania"
+    with zipfile.ZipFile(pack) as archive:
+        files = {item.filename for item in archive.infolist() if not item.is_dir()}
+        installed = {p.relative_to(directory).as_posix() for p in directory.rglob("*") if p.is_file()}
+        if files != installed:
+            raise RuntimeError(f"CE directory mismatch: {files ^ installed}")
+        for path in files:
+            if archive.read(path) != (directory / path).read_bytes():
+                raise RuntimeError(f"CE file mismatch: {path}")
+    marker = server / "plugins/CeBotania/autopack.sha256"
+    if marker.exists() != auto_pack:
+        raise RuntimeError("Unexpected AutoPack marker state")
+    if auto_pack:
+        if marker.read_text().splitlines()[0] != hashlib.sha256(pack.read_bytes()).hexdigest():
+            raise RuntimeError("AutoPack embedded ZIP differs from the manual distribution")
+    result = f"AutoPack={auto_pack} verified {len(files)} installed CE files"
+    print(result, flush=True)
+    (run / "pack-check.txt").write_text(result + "\n")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server-template", type=Path, default=ROOT / "Server")
+    parser.add_argument("--craftengine", type=Path, help="use this CraftEngine Paper JAR in the disposable server")
     parser.add_argument("--offline", action="store_true", help="use cached Gradle dependencies")
+    parser.add_argument("--upgrade-from", type=Path, help="test a previous distribution ZIP or directory before the full suite")
+    parser.add_argument("--floating", type=Path, help="test an optional floating flower furniture ZIP on a second cold start")
+    parser.add_argument("--auto-pack", action="store_true", help="start with only the AutoPack JAR and no botania directory")
     args = parser.parse_args()
+    if args.auto_pack and args.upgrade_from:
+        parser.error("Use the manual distribution for --upgrade-from and --auto-pack for a fresh install")
     project = ROOT / "plugin"
     subprocess.run([str(project / "gradlew"), *(["--offline"] if args.offline else []),
-                    "build", "acceptanceProbe"], cwd=project, check=True)
+                    "build", "acceptanceProbe", "craftEnginePack"], cwd=project, check=True)
     version, = re.findall(r'^version = "([^"]+)"$', (project / "build.gradle.kts").read_text(), re.M)
-    plugin = project / "build/libs" / f"CE-Botania-{version}.jar"
+    suffix = "-AutoPack" if args.auto_pack else ""
+    plugin = project / "build/libs" / f"CE-Botania-{version}{suffix}.jar"
+    pack = project / "build/libs/CE-Botania-pack.zip"
     output = project / "build/acceptance"
     run = Path(tempfile.mkdtemp(prefix="run-", dir=output))
     log = run / "server.log"
     digest = hashlib.sha256(plugin.read_bytes()).hexdigest()
     (run / "plugin.sha256").write_text(f"{digest}  {plugin.name}\n")
+    (run / "pack.sha256").write_text(f"{hashlib.sha256(pack.read_bytes()).hexdigest()}  {pack.name}\n")
     print(f"Plugin SHA-256 {digest}\nServer log {log}", flush=True)
     java = str(Path(os.environ["JAVA_HOME"]) / "bin/java") if "JAVA_HOME" in os.environ else "java"
+    if args.upgrade_from:
+        with tempfile.TemporaryDirectory(prefix="ce-upgrade-") as tmp:
+            check_upgrade(args.server_template.resolve(), Path(tmp) / "server", args.upgrade_from.resolve(),
+                          plugin, output / "CeBotaniaAcceptance.jar", args.craftengine, pack, java, run)
     with tempfile.TemporaryDirectory(prefix="ce-acceptance-") as tmp:
         server = Path(tmp) / "server"
-        prepare(args.server_template.resolve(), server, plugin, output / "CeBotaniaAcceptance.jar")
+        prepare(args.server_template.resolve(), server, plugin, output / "CeBotaniaAcceptance.jar", args.craftengine, pack,
+                auto_pack=args.auto_pack)
+        if args.floating:
+            install_pack(server, args.floating, "botania_floating")
+            (run / "floating.sha256").write_text(f"{hashlib.sha256(args.floating.read_bytes()).hexdigest()}  {args.floating.name}\n")
+            exercise(server, java, run / "float-place.log", "ceaccept float-place")
+            exercise(server, java, run / "float-remove.log", "ceaccept float-remove")
         exercise(server, java, log)
-    if "Failed to run canSurvive" in log.read_text(errors="replace"):
-        raise RuntimeError("plant survival error in server log")
+        verify_pack(server, pack, args.auto_pack, run)
+        shutil.copy2(server / "cebotania-blocks.json", run / "cebotania-blocks.json")
 
 
 if __name__ == "__main__":
