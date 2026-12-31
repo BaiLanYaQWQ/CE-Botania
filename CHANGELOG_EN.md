@@ -2,6 +2,14 @@
 
 [中文](CHANGELOG.md)
 
+## 1.0.9 · December 31, 2026
+
+[Manual](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9/CE-Botania-1.0.9.zip) · [AutoPack](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9/CE-Botania-1.0.9-AutoPack.zip) · [Full changelog](docs/CHANGELOG-2026-12-31-EN.md)
+
+- Added the Drums of the Wild, Canopy and Gathering, the Eye of the Ancients, Ender Overseer and Life Imbuer. Five waterlogged variants bring the core pack to 358 states.
+- Added mana detection, distribution, Manastars, Open and Crafty Crates and Spreader Turntables. Narslimmus, Shulk Me Not and Dandelifeon now generate mana. Cellular Blocks save their generation and ownership.
+- The four spreaders and cobblestone apothecary now use CE furniture. Added free aiming, rising-edge shots, short burst trails, flower effects and collision for 14 devices. Update both the plugin and the core pack and regenerate the client pack.
+
 ## 1.0.8 · December 30, 2026
 
 [Manual](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.8/CE-Botania-1.0.8.zip) · [AutoPack](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.8/CE-Botania-1.0.8-AutoPack.zip) · [Full changelog](docs/CHANGELOG-2026-12-30-EN.md)

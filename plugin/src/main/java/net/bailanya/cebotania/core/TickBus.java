@@ -1,7 +1,14 @@
 package net.bailanya.cebotania.core;
 
 import net.bailanya.cebotania.block.ManaBlockController;
+import net.bailanya.cebotania.block.MachineController;
+import net.bailanya.cebotania.block.FlowerController;
+import net.bailanya.cebotania.block.CellController;
+import net.bailanya.cebotania.block.ApothecaryController;
 import net.bailanya.cebotania.block.ManaBursts;
+import net.bailanya.cebotania.block.SpreaderController;
+import net.momirealms.craftengine.core.world.BlockPos;
+import net.momirealms.craftengine.core.world.CEWorld;
 import net.bailanya.cebotania.flower.SolegnoliaIndex;
 import net.bailanya.cebotania.block.ManaPoolController;
 import org.bukkit.Bukkit;
@@ -27,10 +34,16 @@ public final class TickBus {
 
     private final JavaPlugin plugin;
     private final Set<ManaBlockController> controllers = ConcurrentHashMap.newKeySet();
+    private final ConcurrentHashMap<CEWorld, ConcurrentHashMap<BlockPos, SpreaderController>> spreaders = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Block, ApothecaryController> apothecaries = new ConcurrentHashMap<>();
+    private final Set<CellController> pendingCells = ConcurrentHashMap.newKeySet();
+    public void scheduleCell(CellController cell) { pendingCells.add(cell); }
+
     private final ManaBursts bursts = new ManaBursts();
     private final net.bailanya.cebotania.block.AvatarEffects avatarEffects = new net.bailanya.cebotania.block.AvatarEffects();
     public net.bailanya.cebotania.block.AvatarEffects avatarEffects() { return avatarEffects; }
     private final Set<ManaPoolController> pools = ConcurrentHashMap.newKeySet();
+    private final ConcurrentHashMap<Object, Block> bergamutes = new ConcurrentHashMap<>();
     private final SolegnoliaIndex solegnolias = new SolegnoliaIndex();
     private int taskId = -1;
 
@@ -46,9 +59,25 @@ public final class TickBus {
     public void unregister(ManaBlockController controller) {
         synchronized (this.solegnolias) {
             this.controllers.remove(controller);
+            if (controller instanceof MachineController machine) machine.clearBody();
+            if (controller instanceof FlowerController flower) flower.clearParticles();
             if (controller instanceof ManaPoolController pool) pools.remove(pool);
             this.solegnolias.remove(controller);
+            bergamutes.remove(controller);
         }
+    }
+
+    public void bergamute(Object source, Block block) {
+        if (block == null) bergamutes.remove(source);
+        else bergamutes.putIfAbsent(source, block);
+    }
+
+    // Resolve redstone once per pulse, not once for every harvestable block.
+    public java.util.List<Location> activeBergamutes(Block drum) {
+        return bergamutes.values().stream().filter(b -> b.getWorld() == drum.getWorld()
+                && Math.abs(b.getX() - drum.getX()) <= 17 && Math.abs(b.getZ() - drum.getZ()) <= 17
+                && b.getWorld().isChunkLoaded(b.getX() >> 4, b.getZ() >> 4) && b.getBlockPower() == 0)
+                .map(b -> b.getLocation().toCenterLocation()).toList();
     }
 
     public void updateSolegnolia(ManaBlockController controller, Block block, int range) {
@@ -103,6 +132,26 @@ public final class TickBus {
         return bursts;
     }
 
+    public void register(Block block, ApothecaryController table) { apothecaries.put(block, table); }
+    public void unregister(Block block, ApothecaryController table) { apothecaries.remove(block, table); }
+    public ApothecaryController apothecary(Block block) { return apothecaries.get(block); }
+
+    public void register(SpreaderController device) {
+        spreaders.computeIfAbsent(device.storage(), ignored -> new ConcurrentHashMap<>()).put(device.position(), device);
+    }
+
+    public void unregister(SpreaderController device) {
+        var loaded = spreaders.get(device.storage());
+        if (loaded == null) return;
+        loaded.remove(device.position(), device);
+        if (loaded.isEmpty()) spreaders.remove(device.storage(), loaded);
+    }
+
+    public SpreaderController spreader(CEWorld world, BlockPos pos) {
+        var loaded = spreaders.get(world);
+        return loaded == null ? null : loaded.get(pos);
+    }
+
     public int size() {
         return this.controllers.size();
     }
@@ -148,19 +197,63 @@ public final class TickBus {
         synchronized (this.solegnolias) {
             this.bursts.clear();
             avatarEffects.clear();
+            spreaders.values().forEach(group -> group.values().forEach(SpreaderController::clearModel));
+            spreaders.clear();
+            apothecaries.clear();
+            pendingCells.clear();
+            for (var controller : controllers) {
+                if (controller instanceof MachineController machine) machine.clearBody();
+                if (controller instanceof FlowerController flower) flower.clearParticles();
+            }
             this.controllers.clear();
+            bergamutes.clear();
             pools.clear();
             this.solegnolias.clear();
         }
     }
 
     private void pump() {
+        for (var cell : pendingCells) {
+            try {
+                if (cell.applyPending()) pendingCells.remove(cell);
+            } catch (RuntimeException failure) {
+                pendingCells.remove(cell);
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "细胞方块结算失败", failure);
+            }
+        }
         try {
             avatarEffects.tick();
         } catch (RuntimeException failure) {
             plugin.getLogger().log(java.util.logging.Level.WARNING, "活木化身效果更新失败", failure);
         }
+        // CE changed its furniture ticker interface between 26.9 and 26.12.
+        // Both versions supply the same onLoad/onUnload hooks for our main-thread scheduler.
+        for (var table : apothecaries.values()) {
+            try {
+                table.serverTick();
+            } catch (RuntimeException failure) {
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "花药台 tick 失败", failure);
+                table.onUnload();
+            }
+        }
+        for (var loaded : spreaders.values()) {
+            for (var spreader : loaded.values()) {
+                try {
+                    spreader.serverTick();
+                } catch (RuntimeException failure) {
+                    plugin.getLogger().log(java.util.logging.Level.WARNING, "发射器家具 tick 失败", failure);
+                    unregister(spreader);
+                }
+            }
+        }
         for (ManaBlockController controller : this.controllers) {
+            if (controller instanceof MachineController machine) {
+                try {
+                    machine.syncBody();
+                } catch (RuntimeException failure) {
+                    plugin.getLogger().log(java.util.logging.Level.WARNING, "机器家具更新失败 " + machine.position(), failure);
+                }
+            }
             try {
                 controller.serverTick();
             } catch (Throwable throwable) {

@@ -30,27 +30,27 @@ public final class MachineShapes implements Listener {
                 applyVariant(variant, alongZ ? box(6, 0, 2, 10, 1, 14) : box(2, 0, 6, 14, 1, 10));
             }
         }
-        // The sugar-cane appearance has no client collision. Keep an outline for
-        // interaction, but never push the player out of this passable carrier.
-        var brewery = CraftEngineBlocks.byId(Key.of("botania:brewery"));
-        if (brewery != null) {
-            for (var variant : brewery.variantProvider().states()) {
-                applyVariant(variant, box(6, .8, 6, 10, 15.2, 10), box(0, 0, 0, 0, 0, 0));
-            }
+        // The furniture supplies client movement. Items and mobs need exact server geometry.
+        for (String drum : List.of("drum_wild", "drum_canopy", "drum_gathering")) {
+            applyShape(drum, box(3, 1, 3, 13, 15, 13));
         }
+        applyShape("forest_eye", box(4, 4, 4, 12, 12, 12));
+        applyShape("spawner_claw", box(2, 0, 2, 14, 2, 14));
+        applyShape("brewery", box(6, .8, 6, 10, 15.2, 10));
+        applyShape("runic_altar", ShapesProxy.INSTANCE.or(box(2, 0, 2, 14, 6, 14), box(0, 6, 0, 16, 12, 16)));
         for (String id : List.of("hourglass", "avatar", "animated_torch")) {
             var device = CraftEngineBlocks.byId(Key.of("botania", id));
             if (device == null) continue;
             for (var variant : device.variantProvider().states()) {
                 Object outline = switch (id) {
                     case "hourglass" -> box(4, 0, 4, 12, 18.4, 12);
-                    case "animated_torch" -> box(0, 0, 0, 16, 4, 16);
+                    case "animated_torch" -> box(0, 0, 0, 16, 6, 16);
                     default -> switch (variant.get(variant.<net.momirealms.craftengine.core.util.Direction>getProperty("facing"))) {
                         case EAST, WEST -> box(5, 0, 3.5, 11, 17, 12.5);
                         default -> box(3.5, 0, 5, 12.5, 17, 11);
                     };
                 };
-                applyVariant(variant, outline, box(0, 0, 0, 0, 0, 0));
+                applyVariant(variant, outline);
             }
         }
         applyShape("mana_pool", basin(8, 2));
@@ -76,22 +76,17 @@ public final class MachineShapes implements Listener {
     }
 
     private static void applyVariant(net.momirealms.craftengine.core.block.ImmutableBlockState variant, Object shape) {
-        applyVariant(variant, shape, shape);
-    }
-
-    private static void applyVariant(net.momirealms.craftengine.core.block.ImmutableBlockState variant,
-                                     Object shape, Object collision) {
         Object state = variant.customBlockState().minecraftState();
         DelegatingBlock block = (DelegatingBlock) BlockStateUtils.getBlockOwner(state);
         var delegate = block.shapeDelegate();
         var original = delegate.value();
-        delegate.bindValue(new MachineShape(shape, collision,
+        delegate.bindValue(new MachineShape(shape,
                 original instanceof MachineShape previous ? previous.original() : original));
         // CraftEngine has already cached the carrier's collision by the time it fires this event.
         BlockStateBaseProxy.INSTANCE.initCache(state);
     }
 
-    private record MachineShape(Object shape, Object collision, BlockShape original) implements BlockShape {
+    private record MachineShape(Object shape, BlockShape original) implements BlockShape {
         @Override
         public Object getShape(Object block, Object state, Object level, Object pos, Object context) {
             return shape;
@@ -99,7 +94,7 @@ public final class MachineShapes implements Listener {
 
         @Override
         public Object getCollisionShape(Object block, Object state, Object level, Object pos, Object context) {
-            return collision;
+            return shape;
         }
 
         @Override
@@ -113,7 +108,7 @@ public final class MachineShapes implements Listener {
         }
 
         public Object getCollisionShape(Object block, Object[] args) {
-            return collision;
+            return shape;
         }
 
         public Object getSupportShape(Object block, Object[] args) throws Throwable {

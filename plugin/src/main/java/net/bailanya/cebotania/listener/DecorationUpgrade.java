@@ -1,6 +1,9 @@
 package net.bailanya.cebotania.listener;
 
 import com.google.gson.JsonParser;
+import net.bailanya.cebotania.block.ApothecaryController;
+import net.bailanya.cebotania.block.LegacyFurniture;
+import net.bailanya.cebotania.block.SpreaderController;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.bailanya.cebotania.platform.BotaniaItems;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
@@ -82,8 +85,11 @@ public final class DecorationUpgrade implements Listener {
         if (retired(state)) return true;
         var key = state.owner().value().id();
         if (!key.namespace().equals("botania")) return false;
+        if (SpreaderController.isSpreader(key) || ApothecaryController.isLegacy(key)) return true;
         return switch (key.value()) {
-            case "hourglass", "avatar", "animated_torch" -> true;
+            case "drum_wild", "drum_canopy", "drum_gathering", "forest_eye", "ender_eye_block", "spawner_claw",
+                    "cell_block", "hourglass", "avatar", "animated_torch", "mana_detector", "mana_distributor", "mana_void",
+                    "turntable", "open_crate", "crafty_crate" -> true;
             default -> GroundPlantSupport.tallBase(state);
         };
     }
@@ -101,6 +107,13 @@ public final class DecorationUpgrade implements Listener {
                 var pos = new BlockPos(x * 16 + (index & 15), section.sectionY() * 16 + (index >> 8),
                         z * 16 + ((index >> 4) & 15));
                 var block = world.getBlockAt(pos.x(), pos.y(), pos.z());
+                var key = state.owner().value().id();
+                if (SpreaderController.isSpreader(key) || ApothecaryController.isLegacy(key)) {
+                    if (!LegacyFurniture.migrate(block, state, storage.getBlockEntityAtIfLoaded(pos))) {
+                        plugin.getLogger().warning("Could not migrate " + key + " at " + block.getLocation());
+                    }
+                    continue;
+                }
                 if (!retired(state)) {
                     if (GroundPlantSupport.tallBase(state)) {
                         // Single-height saves may have a player's block immediately above the flower.

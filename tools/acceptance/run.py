@@ -72,6 +72,18 @@ def install_pack(server, pack, directory="botania"):
         archive.extractall(target)
 
 
+def enable_local_pack_check(server):
+    """Generate and validate the client ZIP in the disposable copy, without uploading it."""
+    import yaml
+    path = server / "plugins/CraftEngine/config.yml"
+    config = yaml.safe_load(path.read_text())
+    config["resource-pack"]["workflows"]["default"]["steps"] = [
+        {"type": "generate"}, {"type": "validate"},
+        {"type": "zip", "path": "./generated/resource_pack.zip", "store-png": False},
+    ]
+    path.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False))
+
+
 def exercise(server, java, log, command="ceaccept"):
     with log.open("w") as writer, log.open(errors="replace") as reader:
         proc = subprocess.Popen([java, "-Xms512m", "-Xmx2G", "-jar", "server.jar", "nogui"],
@@ -118,7 +130,7 @@ def exercise(server, java, log, command="ceaccept"):
             r"java\.lang\.(?:AbstractMethod|NoSuchMethod|NoSuchField|NoClassDefFound|IncompatibleClassChange)Error:"
             r"|Could not pass event .* to (?:CeBotania|CraftEngine)"
             r"|Task .* for (?:CeBotania|CraftEngine).*generated an exception"
-            r"|\[CeBotania\] Could not migrate ", line
+            r"|\[CeBotania\] (?:Could not migrate |方块实体 tick 失败|发射器家具 tick 失败)", line
         ):
             raise RuntimeError(f"{log}: {line.strip()}")
 
@@ -169,6 +181,7 @@ def main():
     parser.add_argument("--upgrade-from", type=Path, help="test a previous distribution ZIP or directory before the full suite")
     parser.add_argument("--floating", type=Path, help="test an optional floating flower furniture ZIP on a second cold start")
     parser.add_argument("--auto-pack", action="store_true", help="start with only the AutoPack JAR and no botania directory")
+    parser.add_argument("--client-pack", action="store_true", help="generate and retain a local client ZIP and carrier map")
     args = parser.parse_args()
     if args.auto_pack and args.upgrade_from:
         parser.error("Use the manual distribution for --upgrade-from and --auto-pack for a fresh install")
@@ -200,9 +213,15 @@ def main():
             (run / "floating.sha256").write_text(f"{hashlib.sha256(args.floating.read_bytes()).hexdigest()}  {args.floating.name}\n")
             exercise(server, java, run / "float-place.log", "ceaccept float-place")
             exercise(server, java, run / "float-remove.log", "ceaccept float-remove")
-        exercise(server, java, log)
+        if args.client_pack:
+            enable_local_pack_check(server)
+        exercise(server, java, log, "ce workflow default\nceaccept" if args.client_pack else "ceaccept")
         verify_pack(server, pack, args.auto_pack, run)
         shutil.copy2(server / "cebotania-blocks.json", run / "cebotania-blocks.json")
+        if args.client_pack:
+            ce = server / "plugins/CraftEngine"
+            shutil.copy2(ce / "generated/resource_pack.zip", run / "resource_pack.zip")
+            shutil.copy2(ce / "cache/visual_block_states.json", run / "visual_block_states.json")
 
 
 if __name__ == "__main__":

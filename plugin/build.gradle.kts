@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "net.bailanya"
-version = "1.0.8"
+version = "1.0.9"
 
 // 编译期依赖全部 compileOnly：运行时由 CraftEngine 插件与 Paper 提供。
 val craftEngineVersion = "26.12.1"
@@ -34,6 +34,10 @@ java {
         languageVersion = JavaLanguageVersion.of(25)
     }
 }
+
+// Only method/field signatures for the 26.3 native spawner bridge. Neither JAR ships these stubs.
+val spawnerApi = sourceSets.create("spawnerApi")
+sourceSets.main.get().compileClasspath += spawnerApi.output
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"

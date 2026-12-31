@@ -77,6 +77,10 @@ public final class ManaPoolBehavior extends BukkitBlockBehavior implements Entit
         if (!(player.platformPlayer() instanceof org.bukkit.entity.Player bukkit)) {
             return InteractionResult.PASS;
         }
+        return use(bukkit, pool);
+    }
+
+    InteractionResult use(org.bukkit.entity.Player bukkit, ManaPoolController pool) {
         ItemStack held = bukkit.getInventory().getItemInMainHand();
         if (BotaniaItems.holdingWand(bukkit)) {
             showStatus(bukkit, pool);

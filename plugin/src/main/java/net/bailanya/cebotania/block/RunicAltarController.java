@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** 配方决定可收魔力，材料物品保留组件直到放入活石并用法杖完成。 */
-public final class RunicAltarController extends ManaBlockController {
+public final class RunicAltarController extends MachineController {
 
     private static final String ROOT = "cebotania:runic_altar";
     private static final String ITEMS_KEY = "items";
@@ -28,6 +28,10 @@ public final class RunicAltarController extends ManaBlockController {
 
     /** 环绕在祭坛上方的物品展示实体（每个投料一个）。 */
     private final List<org.bukkit.entity.ItemDisplay> displays = new ArrayList<>();
+
+    @Override String bodyVariant() {
+        return "runic_altar";
+    }
 
     public RunicAltarController(BlockEntity blockEntity) {
         super(blockEntity, Integer.MAX_VALUE);
@@ -130,6 +134,12 @@ public final class RunicAltarController extends ManaBlockController {
     }
 
     @Override
+    public void serverTick() {
+        // CE may restore slots before Bukkit can spawn entities for the chunk.
+        if (displays.size() != slots.size()) refreshDisplays();
+    }
+
+    @Override
     public void onUnload() {
         clearDisplays();
         super.onUnload();
@@ -162,6 +172,17 @@ public final class RunicAltarController extends ManaBlockController {
     @Override
     public void onRemove() {
         dropSpark();
+        var block = net.bailanya.cebotania.platform.Platform.blockAt(world(), position());
+        if (block != null && (!slots.isEmpty() || hasLivingrock)) {
+            var at = block.getLocation().add(.5, .8, .5);
+            var remaining = new ArrayList<>(slots);
+            if (hasLivingrock) remaining.add(BotaniaItems.create("botania:livingrock"));
+            slots.clear();
+            hasLivingrock = false;
+            for (var stack : remaining) {
+                if (stack != null) block.getWorld().dropItem(at, stack);
+            }
+        }
         clearDisplays();
         super.onRemove();
     }

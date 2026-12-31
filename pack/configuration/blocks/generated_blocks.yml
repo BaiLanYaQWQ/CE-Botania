@@ -1478,19 +1478,21 @@ blocks:
             - type: item
               item: botania:cacophonium_block
   botania:cell_block:
+    behavior:
+      type: botania:cell_block
     state:
       auto_state: solid
       model: botania:block/cell_block
     settings:
-      support_shape: cobweb
+      push_reaction: destroy
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+      hardness: 0.0
+      resistance: 0.0
       require_correct_tools: false
       item: botania:cell_block
     loot:
@@ -1499,6 +1501,9 @@ blocks:
           entries:
             - type: item
               item: botania:cell_block
+              conditions:
+                - type: enchantment
+                  predicate: minecraft:silk_touch>=1
   botania:clayconia:
     behavior:
       type: botania:flower
@@ -1803,17 +1808,19 @@ blocks:
             - type: item
               item: botania:corporea_retainer
   botania:crafty_crate:
+    behavior:
+      type: botania:crafty_crate
     state:
       auto_state: solid
-      model: botania:block/crafty_crate_1_1
+      model: botania:block/crafty_crate
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
       hardness: 1.5
       resistance: 3.0
       require_correct_tools: false
@@ -2346,29 +2353,54 @@ blocks:
             - type: item
               item: botania:dreamwood_planks
   botania:drum_canopy:
-    state:
-      auto_state:
-        type: sugar_cane
-        id: transparent
-      transparent: true
-      entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/drum_canopy
-        display_transform: none
-        scale: 1.0
-        translation: '0,0,0'
-        rotation: '0,180,0'
+    behavior:
+      type: botania:drum_canopy
+    states:
+      properties:
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'waterlogged=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/drum_canopy
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/drum_canopy
+            display_transform: none
+            rotation: '0,180,0'
+      variants:
+        'waterlogged=false':
+          appearance: 'waterlogged=false'
+          settings:
+            fluid_state: false
+        'waterlogged=true':
+          appearance: 'waterlogged=true'
+          settings:
+            fluid_state: water
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+      hardness: 2.0
+      resistance: 2.0
       require_correct_tools: false
       can_occlude: false
       is_suffocating: false
@@ -2382,29 +2414,54 @@ blocks:
             - type: item
               item: botania:drum_canopy
   botania:drum_gathering:
-    state:
-      auto_state:
-        type: sugar_cane
-        id: transparent
-      transparent: true
-      entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/drum_gathering
-        display_transform: none
-        scale: 1.0
-        translation: '0,0,0'
-        rotation: '0,180,0'
+    behavior:
+      type: botania:drum_gathering
+    states:
+      properties:
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'waterlogged=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/drum_gathering
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/drum_gathering
+            display_transform: none
+            rotation: '0,180,0'
+      variants:
+        'waterlogged=false':
+          appearance: 'waterlogged=false'
+          settings:
+            fluid_state: false
+        'waterlogged=true':
+          appearance: 'waterlogged=true'
+          settings:
+            fluid_state: water
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+      hardness: 2.0
+      resistance: 2.0
       require_correct_tools: false
       can_occlude: false
       is_suffocating: false
@@ -2418,29 +2475,54 @@ blocks:
             - type: item
               item: botania:drum_gathering
   botania:drum_wild:
-    state:
-      auto_state:
-        type: sugar_cane
-        id: transparent
-      transparent: true
-      entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/drum_wild
-        display_transform: none
-        scale: 1.0
-        translation: '0,0,0'
-        rotation: '0,180,0'
+    behavior:
+      type: botania:drum_wild
+    states:
+      properties:
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'waterlogged=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/drum_wild
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/drum_wild
+            display_transform: none
+            rotation: '0,180,0'
+      variants:
+        'waterlogged=false':
+          appearance: 'waterlogged=false'
+          settings:
+            fluid_state: false
+        'waterlogged=true':
+          appearance: 'waterlogged=true'
+          settings:
+            fluid_state: water
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+      hardness: 2.0
+      resistance: 2.0
       require_correct_tools: false
       can_occlude: false
       is_suffocating: false
@@ -2605,6 +2687,8 @@ blocks:
             - type: item
               item: botania:enchanter
   botania:ender_eye_block:
+    behavior:
+      type: botania:ender_eye_block
     state:
       auto_state: solid
       model: botania:block/ender_eye_block
@@ -2867,19 +2951,44 @@ blocks:
             - type: item
               item: botania:fel_pumpkin
   botania:forest_eye:
-    state:
-      auto_state:
-        type: sugar_cane
-        id: transparent
-      transparent: true
-      entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/forest_eye
-        display_transform: none
-        scale: 1.0
-        translation: '0,0,0'
-        rotation: '0,180,0'
+    behavior:
+      type: botania:forest_eye
+    states:
+      properties:
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'waterlogged=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/forest_eye
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/forest_eye
+            display_transform: none
+            rotation: '0,180,0'
+      variants:
+        'waterlogged=false':
+          appearance: 'waterlogged=false'
+          settings:
+            fluid_state: false
+        'waterlogged=true':
+          appearance: 'waterlogged=true'
+          settings:
+            fluid_state: water
     settings:
       support_shape: cobweb
       sounds:
@@ -2888,8 +2997,8 @@ blocks:
         place: minecraft:block.stone.place
         hit: minecraft:block.stone.hit
         fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
+      hardness: 2.0
+      resistance: 2.0
       require_correct_tools: false
       can_occlude: false
       is_suffocating: false
@@ -5503,6 +5612,8 @@ blocks:
             - type: item
               item: botania:mana_bomb
   botania:mana_detector:
+    behavior:
+      type: botania:mana_detector
     state:
       auto_state: solid
       model: botania:block/mana_detector
@@ -5547,6 +5658,8 @@ blocks:
             - type: item
               item: botania:mana_diamond_block
   botania:mana_distributor:
+    behavior:
+      type: botania:mana_distributor
     state:
       auto_state:
         type: sugar_cane
@@ -5736,6 +5849,8 @@ blocks:
             - type: item
               item: botania:mana_quartz
   botania:mana_void:
+    behavior:
+      type: botania:mana_void
     state:
       auto_state: solid
       model: botania:block/mana_void
@@ -6132,17 +6247,19 @@ blocks:
             - type: item
               item: botania:nightshade_motif
   botania:open_crate:
+    behavior:
+      type: botania:open_crate
     state:
       auto_state: solid
       model: botania:block/open_crate
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
       hardness: 1.5
       resistance: 3.0
       require_correct_tools: false
@@ -8366,29 +8483,54 @@ blocks:
             - type: item
               item: botania:spark_changer
   botania:spawner_claw:
-    state:
-      auto_state:
-        type: sugar_cane
-        id: transparent
-      transparent: true
-      entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/spawner_claw
-        display_transform: none
-        scale: 1.0
-        translation: '0,0,0'
-        rotation: '0,180,0'
+    behavior:
+      type: botania:spawner_claw
+    states:
+      properties:
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'waterlogged=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/spawner_claw
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/spawner_claw
+            display_transform: none
+            rotation: '0,180,0'
+      variants:
+        'waterlogged=false':
+          appearance: 'waterlogged=false'
+          settings:
+            fluid_state: false
+        'waterlogged=true':
+          appearance: 'waterlogged=true'
+          settings:
+            fluid_state: water
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
+        break: minecraft:block.metal.break
+        step: minecraft:block.metal.step
+        place: minecraft:block.metal.place
+        hit: minecraft:block.metal.hit
+        fall: minecraft:block.metal.fall
+      hardness: 2.0
+      resistance: 2.0
       require_correct_tools: false
       can_occlude: false
       is_suffocating: false
@@ -9037,17 +9179,19 @@ blocks:
             - type: item
               item: botania:toggle_light_relay
   botania:turntable:
+    behavior:
+      type: botania:turntable
     state:
       auto_state: solid
       model: botania:block/turntable
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
       hardness: 1.5
       resistance: 3.0
       require_correct_tools: false

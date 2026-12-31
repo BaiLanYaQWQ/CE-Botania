@@ -43,6 +43,20 @@ public final class FlowerLogic {
             Material.SWEET_BERRIES, Material.BAKED_POTATO, Material.COOKIE, Material.CAKE
     );
 
+    private static final org.bukkit.NamespacedKey CRATE_START =
+            new org.bukkit.NamespacedKey("cebotania", "crate_start");
+
+    /** Only flowers use this lifetime. Players and vanilla hoppers can still collect the item. */
+    public static void fromCrate(Item item, boolean powered) {
+        item.getPersistentDataContainer().set(CRATE_START, org.bukkit.persistence.PersistentDataType.LONG,
+                item.getWorld().getGameTime() + (powered ? 200 : 0));
+    }
+
+    static boolean available(Item item, int delay) {
+        Long start = item.getPersistentDataContainer().get(CRATE_START, org.bukkit.persistence.PersistentDataType.LONG);
+        return start == null || item.getWorld().getGameTime() - start > delay;
+    }
+
     private FlowerLogic() {
     }
 
@@ -50,7 +64,7 @@ public final class FlowerLogic {
     public static Item findFuelItem(World world, Block self, double radius) {
         var center = center(self);
         for (Entity entity : world.getNearbyEntities(center, radius, radius, radius)) {
-            if (entity instanceof Item item) {
+            if (entity instanceof Item item && available(item, 59)) {
                 ItemStack stack = item.getItemStack();
                 if (stack != null && FUELS.contains(stack.getType())) {
                     return item;
@@ -154,7 +168,7 @@ public final class FlowerLogic {
     private static boolean eatDropped(World world, Block self, Consumed consumed,
                                       java.util.function.Predicate<Material> test, double radius) {
         for (Entity entity : world.getNearbyEntities(center(self), radius, radius, radius)) {
-            if (!(entity instanceof Item item)) {
+            if (!(entity instanceof Item item) || !available(item, 0)) {
                 continue;
             }
             ItemStack stack = item.getItemStack();

@@ -45,12 +45,13 @@ final class DeviceChecks {
         var ce = BreweryChecks.createPlayer(world);
         var at = new Location(world, X, world.getMaxHeight() - 28, Z);
         world.getChunkAt(at);
+        GardenChecks.loot(plugin, ce.platformPlayer(), at.clone().add(5, 0, 4));
         hourglass(plugin, ce, at);
         avatar(plugin, ce, at.clone().add(0, 0, 9));
-        flowers(plugin, ce, at.clone().add(10, 0, 0), next, failure);
+        AutomationChecks.run(plugin, ce, world, () -> flowers(plugin, ce, at.clone().add(10, 0, 0), next, failure), failure);
     }
 
-    private static <T extends ManaBlockController> T place(Location site, String id, Class<T> type) {
+    static <T extends ManaBlockController> T place(Location site, String id, Class<T> type) {
         check(CraftEngineBlocks.place(site, Key.of("botania:" + id), false), "place " + id);
         var entity = BukkitAdaptor.adapt(site.getWorld()).storageWorld().getBlockEntityAtIfLoaded(pos(site));
         check(entity != null, "no entity " + id);
@@ -103,7 +104,7 @@ final class DeviceChecks {
         fly();
         check(timer.moving(), "pulse resume");
         power.setType(Material.AIR);
-        CraftEngineBlocks.remove(spreaderAt.getBlock());
+        removeSpreader(spreaderAt);
         for (Material type : List.of(Material.RED_SAND, Material.SOUL_SAND)) {
             int period = type == Material.RED_SAND ? 400 : 2400;
             check(click(ce, at, ItemStack.empty()) && click(ce, at, new ItemStack(type, 2)), "switch sand");
@@ -149,32 +150,42 @@ final class DeviceChecks {
         plugin.getLogger().info("CE_ACCEPT HOURGLASS sand=20 red=2x200 soul=2x1200 powder=2 wire=15x4 lock pause resume torch=180 hopper=in,out drop=sand");
     }
 
-    private static int dropCount(Location at, String id) {
+    static int dropCount(Location at, String id) {
         return at.getWorld().getNearbyEntitiesByType(Item.class, at, 2).stream()
                 .map(Item::getItemStack).filter(stack -> BotaniaItems.isAny(stack, id)).mapToInt(ItemStack::getAmount).sum();
     }
 
-    private static int power(Block wire) { return ((AnaloguePowerable) wire.getBlockData()).getPower(); }
-    private static void ticks(ManaBlockController controller, int count) {
+    static int power(Block wire) { return ((AnaloguePowerable) wire.getBlockData()).getPower(); }
+    static void ticks(ManaBlockController controller, int count) {
         for (int i = 0; i < count; i++) controller.serverTick();
     }
-    private static void fly() {
+    static void fly() {
         for (int i = 0; i < 30; i++) BotaniaRuntime.tickBus().bursts().tick(List.of());
     }
-    private static void burst(Location at) {
+    static void burst(Location at) {
         var origin = at.clone().add(.5, .5, 3.5);
         check(BotaniaRuntime.tickBus().bursts().launch(origin, pos(origin), new Vector(0, 0, -1),
                 SpreaderController.Variant.REDSTONE, 160), "launch");
         fly();
     }
-    private static SpreaderController spreader(Location at, String name) {
-        var def = CraftEngineBlocks.byId(Key.of("botania:" + name));
-        var north = def.variantProvider().states().stream().filter(s -> s.get(def.getProperty("facing")) == Direction.NORTH)
-                .findFirst().orElseThrow();
-        check(CraftEngineBlocks.place(at, north, false), "place " + name);
-        return BukkitAdaptor.adapt(at.getWorld()).storageWorld().getBlockEntityAtIfLoaded(pos(at))
-                .controller.get(SpreaderController.class, 0);
+    static SpreaderController spreader(Location at, String name) {
+        var device = SpreaderController.place(at, Key.of("botania", name), Direction.NORTH);
+        check(device != null && at.getBlock().isEmpty() && placedSpreader(at) == device, "place furniture " + name);
+        return device;
     }
+    static SpreaderController placedSpreader(Location at) {
+        return SpreaderController.at(BukkitAdaptor.adapt(at.getWorld()).storageWorld(), pos(at));
+    }
+    static void removeSpreader(Location at) {
+        var device = placedSpreader(at);
+        check(device != null, "missing spreader at " + at);
+        net.momirealms.craftengine.bukkit.api.CraftEngineFurniture.remove(device.furniture(), false, false);
+        check(placedSpreader(at) == null, "spreader still registered");
+    }
+    static void ticks(SpreaderController device, int count) {
+        for (int i = 0; i < count; i++) device.serverTick();
+    }
+
     private static BlockPos pos(Location at) { return new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ()); }
 
     private static void avatar(JavaPlugin plugin, BukkitServerPlayer ce, Location at) throws Exception {
@@ -217,7 +228,7 @@ final class DeviceChecks {
         check(spreader.mana() == 160, "full avatar requested mana");
         burst(at);
         check(avatar.mana() == 6560 && avatar.insert(20000) == 12640 && avatar.mana() == 19200, "in-flight cap");
-        CraftEngineBlocks.remove(origin.getBlock());
+        removeSpreader(origin);
         var saved = new CompoundTag();
         avatar.saveCustomData(saved);
         check(click(ce, at, ItemStack.empty()), "second removal");

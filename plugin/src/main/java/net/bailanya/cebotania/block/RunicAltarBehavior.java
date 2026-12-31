@@ -56,6 +56,10 @@ public final class RunicAltarBehavior extends BukkitBlockBehavior implements Ent
         }
         var hand = context.getHand() == net.momirealms.craftengine.core.entity.player.InteractionHand.MAIN_HAND
                 ? org.bukkit.inventory.EquipmentSlot.HAND : org.bukkit.inventory.EquipmentSlot.OFF_HAND;
+        return use(bukkit, hand, altar);
+    }
+
+    InteractionResult use(org.bukkit.entity.Player bukkit, org.bukkit.inventory.EquipmentSlot hand, RunicAltarController altar) {
         ItemStack held = bukkit.getInventory().getItem(hand);
         boolean creative = bukkit.getGameMode() == org.bukkit.GameMode.CREATIVE;
 
@@ -87,8 +91,8 @@ public final class RunicAltarBehavior extends BukkitBlockBehavior implements Ent
                 Platform.send(bukkit, "<gray>祭坛上已经有火花了");
                 return InteractionResult.SUCCESS_AND_CANCEL;
             }
-            var sparkWorld = Platform.bukkit(context.getLevel());
-            var sparkPos = context.getClickedPos();
+            var sparkWorld = Platform.bukkit(altar.world());
+            var sparkPos = altar.position();
             if (sparkWorld != null) {
                 SparkNetwork.spawn(sparkWorld, sparkPos.x(), sparkPos.y(), sparkPos.z(),
                         "符文祭坛 " + sparkPos.x() + "," + sparkPos.y() + "," + sparkPos.z());

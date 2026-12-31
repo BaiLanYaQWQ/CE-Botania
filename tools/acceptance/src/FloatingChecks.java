@@ -43,7 +43,7 @@ final class FloatingChecks {
 
     private static void readRegistry() {
         names = CraftEngineFurniture.loadedFurniture().keySet().stream()
-                .filter(k -> k.namespace().equals("botania")).map(Key::value).sorted().toList();
+                .filter(k -> k.namespace().equals("botania") && k.value().startsWith("floating_")).map(Key::value).sorted().toList();
         for (var dye : DyeColor.values()) {
             var stem = dye.name().toLowerCase(java.util.Locale.ROOT);
             for (var retired : List.of(stem + "_floating_flower", stem + "_buried_petals")) {
@@ -80,7 +80,7 @@ final class FloatingChecks {
                         check(BotaniaRuntime.tickBus().suppressesMagnets(site(world, "floating_solegnolia")),
                                 "Floating solegnolia is inactive");
                         verify(world, !place);
-                        plugin.getLogger().info("CE_ACCEPT FLOATING functions=36 states=353 hitbox=0.8 "
+                        plugin.getLogger().info("CE_ACCEPT FLOATING functions=36 states=358 hitbox=0.8 "
                                 + (place ? "craft=true place=true support_removed=true" : "restart=true drops=36"));
                         if (place) checkAction(plugin, world, finish);
                         else Bukkit.getScheduler().runTaskLater(plugin, () -> {

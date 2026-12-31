@@ -1,135 +1,107 @@
 package net.bailanya.cebotania.block;
 
-import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.bailanya.cebotania.core.BotaniaRuntime;
+import net.momirealms.craftengine.bukkit.api.CraftEngineFurniture;
+import net.momirealms.craftengine.bukkit.entity.furniture.BukkitFurniture;
+import net.momirealms.craftengine.core.entity.furniture.Furniture;
+import net.momirealms.craftengine.core.entity.furniture.behavior.FurnitureController;
+import net.momirealms.craftengine.core.entity.player.Player;
+import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.block.Block;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 花药台：注水 → 投花瓣和种子 → 出锅成一朵花。
- *
- * <p>上游是把东西丢进去，这里两种都认（手持右键投物 / 掉落物自动收），
- * 但状态只有两样：有没有水、投进去了哪些物品 id。</p>
- */
-public final class ApothecaryController extends ManaBlockController {
-
+/** The basin and water surface are two native CE variants of the same persistent furniture. */
+public final class ApothecaryController extends FurnitureController {
+    public static final Key ID = Key.of("botania", "apothecary_default");
+    private static final Key WET_BLOCK = Key.of("botania", "apothecary_default_water");
     private static final String ROOT = "cebotania:apothecary";
-    private static final String WATER_KEY = "water";
-    private static final String ITEMS_KEY = "items";
-
-    private boolean water;
     private final List<String> items = new ArrayList<>();
-    private final boolean waterVariant;
-
-    public ApothecaryController(BlockEntity blockEntity) {
-        super(blockEntity, 0L);
-        // 有水的花药台是另一个方块 id（apothecary_default_water），
-        // 一放下来就该显示有水
-        var state = blockEntity.blockState();
-        this.waterVariant = state != null
-                && state.owner().value().id().asString().endsWith("_water");
-    }
-
-    /** 这个方块是不是"有水"的那个变体。 */
-    public boolean isWaterVariant() {
-        return this.waterVariant;
-    }
-
-    @Override
-    protected String rootKey() {
-        return ROOT;
-    }
-
-    public boolean hasWater() {
-        return this.water;
-    }
-
-    public void setWater(boolean value) {
-        this.water = value;
-        markChanged();
-    }
-
-    /** 换方块之后，新控制器按变体决定初始有没有水。 */
-    public void applyVariantDefaults() {
-        if (this.waterVariant) {
-            this.water = true;
-        }
-    }
-
+    private Block block;
     private int bubbleTick;
 
-    @Override
+    ApothecaryController(Furniture furniture) { super(furniture); }
+
+    public static boolean isLegacy(Key key) { return ID.equals(key) || WET_BLOCK.equals(key); }
+
+    public static ApothecaryController at(Block block) {
+        var bus = BotaniaRuntime.tickBus();
+        return bus == null ? null : bus.apothecary(block);
+    }
+
+    public static ApothecaryController place(Location site, boolean wet) {
+        var block = site.getBlock();
+        if (at(block) != null) return null;
+        var placed = CraftEngineFurniture.place(block.getLocation().add(.5, 0, .5), ID, wet ? "water" : "ground", false);
+        if (placed == null) return null;
+        var result = placed.controller.get(ApothecaryController.class, 0);
+        if (result == null) CraftEngineFurniture.remove(placed, false, false);
+        return result;
+    }
+
+    @Override public void onLoad() {
+        block = ((BukkitFurniture) furniture).location().getBlock();
+        var bus = BotaniaRuntime.tickBus();
+        if (bus != null) bus.register(block, this);
+    }
+
+    @Override public void onUnload() {
+        var bus = BotaniaRuntime.tickBus();
+        if (bus != null && block != null) bus.unregister(block, this);
+    }
+
+    @Override public void postRemove(Player player) { onUnload(); }
+
+    public boolean hasWater() { return "water".equals(furniture.currentVariant().name()); }
+    public List<String> items() { return List.copyOf(items); }
+    Location center() { return block.getLocation().add(.5, .8, .5); }
+
+    boolean water(boolean wet) {
+        if (hasWater() != wet && !furniture.setVariant(wet ? "water" : "ground")) return false;
+        if (!wet) items.clear();
+        furniture.setUnsaved();
+        return true;
+    }
+
+    void addItem(String id) {
+        items.add(id);
+        furniture.setUnsaved();
+    }
+
+    String popItem() {
+        if (items.isEmpty()) return null;
+        furniture.setUnsaved();
+        return items.removeLast();
+    }
+
     public void serverTick() {
-        if (!this.water) {
+        if (!furniture.isValid()) {
+            onUnload();
             return;
         }
-        if (++this.bubbleTick % 15 != 0) {
-            return;
-        }
-        var world = world();
-        var pos = position();
-        if (world == null || pos == null) {
-            return;
-        }
-        org.bukkit.World bukkit = net.bailanya.cebotania.platform.Platform.bukkit(world);
-        if (bukkit == null) {
-            return;
-        }
-        var center = new org.bukkit.Location(bukkit,
-                pos.x() + 0.5, pos.y() + 0.85, pos.z() + 0.5);
-        try {
-            bukkit.spawnParticle(org.bukkit.Particle.BUBBLE_POP, center, 2,
-                    0.25, 0.05, 0.25, 0.005);
-        } catch (Throwable ignored) {
-            // 同上
+        if (hasWater() && ++bubbleTick % 15 == 0) {
+            block.getWorld().spawnParticle(Particle.BUBBLE_POP, center(), 2, .16, .025, .16, .005);
         }
     }
 
-
-
-    public List<String> items() {
-        return this.items;
+    @Override public void saveCustomData(CompoundTag root) {
+        var tag = new CompoundTag();
+        tag.putByte("water", (byte) (hasWater() ? 1 : 0));
+        tag.putString("items", String.join(",", items));
+        root.put(ROOT, tag);
     }
 
-    public void addItem(String id) {
-        this.items.add(id);
-        markChanged();
-    }
-
-    /** 取回最后投入的一件（防止放错东西）。 */
-    public String popItem() {
-        if (this.items.isEmpty()) {
-            return null;
-        }
-        String removed = this.items.remove(this.items.size() - 1);
-        markChanged();
-        return removed;
-    }
-
-    public void clear() {
-        this.items.clear();
-        this.water = false;
-        markChanged();
-    }
-
-    @Override
-    protected void saveExtra(CompoundTag tag) {
-        tag.putByte(WATER_KEY, (byte) (this.water ? 1 : 0));
-        tag.putString(ITEMS_KEY, String.join(",", this.items));
-    }
-
-    @Override
-    protected void loadExtra(CompoundTag tag) {
-        this.water = tag.getByte(WATER_KEY) != 0;
-        this.items.clear();
-        String joined = tag.getString(ITEMS_KEY, "");
-        if (!joined.isEmpty()) {
-            for (String part : joined.split(",")) {
-                if (!part.isBlank()) {
-                    this.items.add(part.trim());
-                }
-            }
+    @Override public void loadCustomData(CompoundTag root) {
+        var tag = root.getCompound(ROOT);
+        if (tag == null) return;
+        // CE persists the variant. LegacyFurniture selects it from the old block and NBT before placement.
+        items.clear();
+        for (String part : tag.getString("items", "").split(",")) {
+            if (!part.isBlank()) items.add(part.trim());
         }
     }
 }

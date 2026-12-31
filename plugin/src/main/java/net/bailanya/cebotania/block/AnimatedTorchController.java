@@ -22,6 +22,10 @@ public final class AnimatedTorchController extends DeviceController {
     private int side = -1, mode, turns, remaining;
     private boolean initialized;
 
+    @Override String bodyVariant() {
+        return "animated_torch";
+    }
+
     public AnimatedTorchController(BlockEntity entity) { super(entity, 0, 1); }
 
     @Override protected String rootKey() { return "cebotania:animated_torch"; }

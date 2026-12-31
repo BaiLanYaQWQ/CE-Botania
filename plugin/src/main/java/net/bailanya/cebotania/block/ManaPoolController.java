@@ -16,7 +16,7 @@ import org.bukkit.util.BoundingBox;
  * <p>它是整条产线的终点，也是灌注配方的工作台 —— 由 {@link ManaPoolBehavior}
  * 负责右键交互，这里处理魔力存储和便携魔力容器的传输。</p>
  */
-public final class ManaPoolController extends ManaBlockController {
+public final class ManaPoolController extends MachineController {
 
     /** 上游 TilePool 的容量：一个满池 = 1,000,000 mana。 */
     public static final long CAPACITY = 1_000_000L;
@@ -35,17 +35,14 @@ public final class ManaPoolController extends ManaBlockController {
     private org.bukkit.entity.ItemDisplay sparkDisplay;
     private static int SPARK_COUNTER = 1;
 
-    /** 自管的显示实体。 */
-    private org.bukkit.entity.ItemDisplay display;
-    private boolean displayFull;
-
     private final boolean creative;
-    private final boolean managedDisplay;
+    private final String poolId, filledId;
 
     public ManaPoolController(BlockEntity blockEntity, String poolId) {
         super(blockEntity, "diluted_pool".equals(poolId) ? 10_000L : CAPACITY);
         this.creative = "creative_pool".equals(poolId);
-        this.managedDisplay = "mana_pool".equals(poolId);
+        this.poolId = poolId;
+        this.filledId = poolId + "_full";
         if (creative) {
             this.mana = capacity();
         }
@@ -59,9 +56,8 @@ public final class ManaPoolController extends ManaBlockController {
     @Override
     public void onLoad() {
         super.onLoad();
-        // 加载后重建显示实体（火花 + 池子外观）
+        // 池体由 MachineController 在下一刻重建。
         restoreSparkDisplay();
-        syncAppearance();
     }
 
     @Override
@@ -73,96 +69,21 @@ public final class ManaPoolController extends ManaBlockController {
     @Override
     public long insert(long amount) {
         long accepted = super.insert(Math.min(amount, super.room()));
-        if (accepted > 0) {
-            syncAppearance();
-        }
         return amount > accepted && ManaPoolModifiers.hasManaVoid(world(), position()) ? amount : accepted;
     }
 
     @Override
     public long extract(long amount) {
-        if (creative) {
-            return Math.clamp(amount, 0L, capacity());
-        }
-        long taken = super.extract(amount);
-        if (taken > 0) {
-            syncAppearance();
-        }
-        return taken;
+        return creative ? Math.clamp(amount, 0L, capacity()) : super.extract(amount);
     }
 
-    /**
-     * 同步"空 / 满"外观。
-     *
-     * <p>CE 的 {@code entity_renderer} 在方块状态切换时不会重建实体，所以这里
-     * 由插件自己维护一个 item_display：状态变化时销毁旧的、按新状态重建。</p>
-     */
-    private void syncAppearance() {
-        BlockEntity entity = blockEntity();
-        if (entity != null) {
-            BlockStates.setFilled(entity, this.mana > 0);
-        }
-        refreshDisplay();
-    }
-
-    /** 重建 display 实体（魔力从 0 变有 / 从有变 0 时切换模型）。 */
-    private void refreshDisplay() {
-        if (!managedDisplay) {
-            return; // 其他三种池由 CraftEngine 绘制自己的模型。
-        }
-        boolean wantFull = this.mana > 0;
-        if (this.display != null && wantFull == this.displayFull) {
-            return;   // 状态没变
-        }
-        removeDisplay();
-        var world = net.bailanya.cebotania.platform.Platform.bukkit(world());
-        var pos = position();
-        if (world == null || pos == null) {
-            return;
-        }
-        String renderItem = wantFull ? "botania:render/mana_pool_full" : "botania:render/mana_pool";
-        var stack = net.bailanya.cebotania.platform.BotaniaItems.create(renderItem, 1);
-        if (stack == null) {
-            return;
-        }
-        try {
-            var raw = world.spawnEntity(
-                    new org.bukkit.Location(world, pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5),
-                    org.bukkit.entity.EntityType.ITEM_DISPLAY);
-            if (raw instanceof org.bukkit.entity.ItemDisplay display) {
-                display.setItemStack(stack);
-                display.setBillboard(org.bukkit.entity.Display.Billboard.FIXED);
-                display.setItemDisplayTransform(
-                        org.bukkit.entity.ItemDisplay.ItemDisplayTransform.NONE);
-                display.setInvulnerable(true);
-                display.setPersistent(false);
-                display.setShadowRadius(0f);
-                display.setShadowStrength(0f);
-                this.display = display;
-                this.displayFull = wantFull;
-            }
-        } catch (Throwable ignored) {
-            // 实体创建失败就退回方块自带的渲染
-        }
-    }
-
-    private void removeDisplay() {
-        if (this.display != null) {
-            try {
-                if (this.display.isValid()) {
-                    this.display.remove();
-                }
-            } catch (Throwable ignored) {
-                // 忽略
-            }
-            this.display = null;
-        }
+    @Override String bodyVariant() {
+        return mana() > 0 ? filledId : poolId;
     }
 
     @Override
     public void onUnload() {
         removeSparkDisplay();
-        removeDisplay();
         super.onUnload();
     }
 
@@ -194,7 +115,6 @@ public final class ManaPoolController extends ManaBlockController {
     public void onRemove() {
         dropSpark();
         removeSparkDisplay();
-        removeDisplay();
         super.onRemove();
     }
 
@@ -205,7 +125,6 @@ public final class ManaPoolController extends ManaBlockController {
 
     public void setMana(long value) {
         this.mana = creative ? capacity() : Math.clamp(value, 0L, capacity());
-        syncAppearance();
         markChanged();
     }
 
@@ -412,16 +331,14 @@ public final class ManaPoolController extends ManaBlockController {
                 for (int dz = -6; dz <= 6 && budget > 0; dz++) {
                     var probe = new net.momirealms.craftengine.core.world.BlockPos(
                             pos.x() + dx, pos.y() + dy, pos.z() + dz);
-                    var entity = ceWorld.getBlockEntityAtIfLoaded(probe);
-                    if (entity == null) {
-                        continue;
-                    }
-                    ManaBlockController target = null;
-                    var spreader = entity.controller.get(SpreaderController.class, 0);
+                    ManaReceiver target = null;
+                    var spreader = SpreaderController.at(ceWorld, probe);
                     if (spreader != null && spreader.room() > 0) {
                         target = spreader;
                     }
                     if (target == null) {
+                        var entity = ceWorld.getBlockEntityAtIfLoaded(probe);
+                        if (entity == null) continue;
                         var altar = entity.controller.get(RunicAltarController.class, 0);
                         if (altar != null && altar.room() > 0) {
                             target = altar;

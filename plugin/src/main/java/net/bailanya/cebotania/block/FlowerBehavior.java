@@ -67,6 +67,7 @@ public final class FlowerBehavior extends GroundPlantBehavior implements EntityB
         if (!(player.platformPlayer() instanceof org.bukkit.entity.Player bukkit)) {
             return InteractionResult.PASS;
         }
+        if (controller.flowerId().equals("manastar")) return useWithoutItem(context, state);
         if (BotaniaItems.holdingWand(bukkit)) {
             // 森林法杖：看魔力 / 潜行选中
             if (bukkit.isSneaking()) {
@@ -115,6 +116,15 @@ public final class FlowerBehavior extends GroundPlantBehavior implements EntityB
             // 只有手持森林法杖才报魔力，空手点就是普通右键
             if (!BotaniaItems.holdingWand(bukkit)) {
                 return InteractionResult.PASS;
+            }
+            if (controller.flowerId().equals("manastar")) {
+                String trend = switch (controller.manaTrend()) {
+                    case 1 -> "<blue>增加";
+                    case -1 -> "<red>减少";
+                    default -> "<gray>稳定";
+                };
+                Platform.send(bukkit, "<green>魔力星 · 相邻魔力池总量 " + trend);
+                return InteractionResult.SUCCESS_AND_CANCEL;
             }
             if (bukkit.isSneaking()) {
                 // 潜行 + 森林法杖：把这朵花选为绑定目标

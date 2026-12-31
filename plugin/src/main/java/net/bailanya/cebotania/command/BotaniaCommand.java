@@ -96,8 +96,8 @@ public final class BotaniaCommand implements CommandExecutor, TabCompleter {
                 + I18n.displayName("botania:white_petal")
                 + " / " + I18n.displayName("botania:twig_wand"));
         boolean pool = CraftEngineBlocks.byId(Key.of("botania:mana_pool")) != null;
-        boolean apothecary = CraftEngineBlocks.byId(Key.of("botania:apothecary_default")) != null;
-        boolean spreader = CraftEngineBlocks.byId(Key.of("botania:mana_spreader")) != null;
+        boolean apothecary = net.momirealms.craftengine.bukkit.api.CraftEngineFurniture.byId(Key.of("botania:apothecary_default")) != null;
+        boolean spreader = net.momirealms.craftengine.bukkit.api.CraftEngineFurniture.byId(Key.of("botania:mana_spreader")) != null;
         sender.sendMessage("§7关键方块：§f魔力池 " + (pool ? "§a✓" : "§c✗")
                 + "§f 花药台 " + (apothecary ? "§a✓" : "§c✗")
                 + "§f 发射器 " + (spreader ? "§a✓" : "§c✗"));

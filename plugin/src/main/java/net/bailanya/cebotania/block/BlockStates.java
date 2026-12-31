@@ -5,19 +5,13 @@ import net.momirealms.craftengine.core.block.UpdateFlags;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.block.property.Property;
 
-/**
- * 方块状态切换：把方块在"空 / 有内容"两个外观之间换。
- *
- * <p>魔力池里有没有魔力、花药台里有没有水，都是靠这个把方块换到另一个
- * appearance（另一个原版载体 + 另一套模型）。CE 里同一时刻方块只能有一个外观，
- * 所以必须整体换状态而不是叠加图层。</p>
- */
+/** 精灵门核心开关和门面方向。魔力池与花药台由家具变体显示。 */
 public final class BlockStates {
 
     private BlockStates() {
     }
 
-    /** 方块状态里表示"有内容"的属性名。 */
+    /** 为使用旧版方块状态的扩展保留。 */
     public static final String FILLED = "filled";
 
     /** 精灵门核心的开启属性名。 */
@@ -26,12 +20,6 @@ public final class BlockStates {
     /** 精灵门通道的薄片朝向属性名。 */
     public static final String ALONG_X = "along_x";
 
-    /**
-     * 把方块的 {@code filled} 属性设成指定值。
-     *
-     * @return 真的改了才返回 true
-     */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     /** 精灵门通道：切换薄片朝向（true = 沿 x 平面，南北框架用）。 */
     public static boolean setAlongX(BlockEntity entity, boolean alongX) {
         return setBoolean(entity, ALONG_X, alongX);
@@ -71,25 +59,7 @@ public final class BlockStates {
     }
 
     public static boolean setFilled(BlockEntity entity, boolean filled) {
-        if (entity == null || entity.world == null || entity.pos == null) {
-            return false;
-        }
-        ImmutableBlockState state = entity.blockState();
-        if (state == null) {
-            return false;
-        }
-        Property property = state.getProperty(FILLED);
-        if (property == null) {
-            return false;
-        }
-        Object current = state.get(property);
-        if (Boolean.valueOf(filled).equals(current)) {
-            return false;
-        }
-        ImmutableBlockState next = ImmutableBlockState.with(state, property, filled);
-        entity.world.setBlockStateAtIfLoaded(entity.pos, next);
-        entity.setBlockState(next);
-        return true;
+        return setBoolean(entity, FILLED, filled);
     }
 
     /** 通用：把某个布尔属性设成指定值。 */

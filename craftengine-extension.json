@@ -1,0 +1,13 @@
+{
+  "name": {
+    "en": "CE-Botania",
+    "zh-Hans": "CE-Botania · 植物魔法"
+  },
+  "author": "BaiLanYaQWQ",
+  "description": {
+    "en": "Brings Botania’s mana, flowers and elven trading to CraftEngine servers.",
+    "zh-Hans": "用 CraftEngine 还原植物魔法的魔力网络、功能花、精灵交易与辞典。"
+  },
+  "accent": "#449333",
+  "icon": "assets/readme/icon.png"
+}

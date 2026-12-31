@@ -20,39 +20,30 @@ JAVA = ROOT / "plugin/src/main/java/net/bailanya/cebotania"
 LIBS = ROOT / "plugin/build/libs"
 PREFIX = "assets/botania/"
 PYLONS = {"gaia_pylon", "natura_pylon", "mana_pylon"}
+POOLS = {"mana_pool", "diluted_pool", "fabulous_pool", "creative_pool"}
+MACHINE_MODELS = POOLS | {"runic_altar"}
+MACHINE_COLLISIONS = {"hourglass", "avatar", "animated_torch", "brewery", "drum_wild",
+                      "drum_canopy", "drum_gathering", "forest_eye", "spawner_claw"}
 GLASS = {"elf_glass", "mana_glass", "bifrost", "bifrost_perm"}
 # A CE behavior is not sufficient evidence of gameplay. Cross-check flower dispatch
 # and explicitly review blocks driven by event listeners, controllers and recipes.
 GAPS = {
     "teru_teru_bozu": "天气交互与表情切换",
-    "mana_detector": "检测魔力脉冲并输出红石信号",
-    "mana_distributor": "将魔力分配给相邻魔力池",
     "mana_fluxfield": "魔力与外部能量的转换",
     "pump": "魔力池矿车与魔力池间的搬运",
     "mana_bomb": "魔力爆炸与引爆判定",
     "mana_flame": "魔力闪光的生成、着色及光照",
     "prism": "透镜作用与脉冲变换",
     "spark_changer": "红石控制火花升级交换",
-    "turntable": "旋转上方方块与朝向控制",
     "piston_relay": "绑定和传递活塞移动",
     "enchanter": "魔力附魔多方块与附魔书流程",
-    "open_crate": "容器输入与向下抛物",
-    "crafty_crate": "配方排列与自动合成",
-    "spawner_claw": "刷怪笼控制",
     "tiny_planet_block": "偏转魔力脉冲",
     "tiny_potato": "交互、持物与动作",
     "cocoon": "孵化及投喂",
     "fel_pumpkin": "召唤结构和生成判定",
     "starfield": "星空效果及交互",
-    "cell_block": "与生命游戏花的状态联动",
-    "forest_eye": "检测与红石信号",
-    "ender_eye_block": "感知与信号输出",
     "cacophonium_block": "记录和播放声音",
     "light_launcher": "光束发射",
-    "manastar": "读取并显示魔力池收支",
-    "dandelifeon": "生命游戏和细胞产魔",
-    "narslimmus": "吞食史莱姆产魔",
-    "shulk_me_not": "潜影贝产魔",
 }
 for group, detail in [
     ("corporea_index corporea_funnel corporea_interceptor corporea_retainer corporea_crystal_cube",
@@ -60,7 +51,6 @@ for group, detail in [
     ("red_string_comparator red_string_container red_string_dispenser red_string_fertilizer red_string_interceptor red_string_relay",
      "红线绑定与远程代理"),
     ("light_relay detector_light_relay fork_light_relay toggle_light_relay", "光路绑定和中继"),
-    ("drum_canopy drum_wild drum_gathering", "脉冲触发与范围动作"),
     ("abstruse_platform infrangible_platform spectral_platform", "伪装及按条件通行"),
 ]:
     GAPS.update(dict.fromkeys(group.split(), detail))
@@ -68,7 +58,6 @@ for group, detail in [
 PARTIAL = {
     "bellows": "BellowsBehavior、ManaPoolModifiers 处理朝向与池侧加速，缺风囊动作与完整交互",
     "brewery": "BreweryController 已接酿造和灌注，托盘为静态模型，不显示材料动画",
-    "mana_void": "ManaPoolModifiers 处理池底溢出，未见独立接收脉冲",
     "gaia_head": "GaiaEncounter 有奖励物品，外观使用盖亚头像贴图",
     "bergamute": "muteNearby 播放低音量音效，没有拦截原音",
     "spectranthemum": "teleportItems 找附近容器，缺上游目标绑定",
@@ -97,6 +86,18 @@ def classify(name, config, implementations):
         return "部分实现", PARTIAL.get(name, PARTIAL.get(base))
     if name in GAPS:
         return "缺玩法", "未发现专属实现，待补" + GAPS[name]
+    if name in {"drum_wild", "drum_canopy", "drum_gathering", "forest_eye", "ender_eye_block", "spawner_claw"}:
+        if behavior != "botania:" + name:
+            raise ValueError("Missing device behavior " + name)
+        if name.startswith("drum_"):
+            return "已接入", "DrumController 真实魔力脉冲、消音柑与范围动作"
+        return "已接入", {
+            "forest_eye": "ForestEyeController 三种动物计数模式与比较器",
+            "ender_eye_block": "EnderOverseerController 64 格视线与红石",
+            "spawner_claw": "LifeImbuerController 刷怪笼与耗魔、ImbuedMobs 延缓消失",
+        }[name]
+    if behavior == "botania:cell_block":
+        return "已接入", "CellController 与启命英分代演算，保存归属，精准采集掉落"
     if behavior == "botania:flower":
         if name not in implementations:
             raise ValueError("Unreviewed flower " + name)
@@ -262,10 +263,34 @@ class ClientPack:
                 rendered.add(state["model"])
                 if state.get("auto_state") == "solid":
                     solid = True
-            if state.get("transparent") and not renderer and name not in {"mana_pool", "hourglass", "animated_torch"}:
+            if (state.get("transparent") and not renderer and not name.endswith("_spreader")
+                    and name not in MACHINE_MODELS | {"hourglass", "animated_torch"}):
                 issues.add("透明载体无显示物")
-        if name in {"hourglass", "animated_torch"}:
+        if name in {"hourglass", "animated_torch"} or name.endswith("_spreader"):
             item("render/" + name, rendered)
+        if name == "apothecary_default":
+            item("render/apothecary_default_water", rendered)
+        if name.endswith("_spreader") or name == "endoflame":
+            try:
+                glyphs = self.read("font/mana_burst")["providers"]
+                glyph = glyphs[0]
+                if (glyph["file"] != "botania:particle/wisp.png" or glyph["chars"] != ["\ue000"]
+                        or glyph["height"] != 8 or glyph["ascent"] != 7):
+                    issues.add("脉冲光点字体不符")
+                self.texture("botania:particle/wisp", issues)
+                for i in range(4):
+                    glyph = glyphs[i + 1]
+                    ref = f"botania:particle/sparkle_{i}"
+                    if glyph["file"] != ref + ".png" or glyph["chars"] != [chr(0xe001 + i)]:
+                        issues.add("产魔花星光字体不符")
+                    self.texture(ref, issues)
+            except (KeyError, IndexError):
+                issues.add("缺脉冲光点字体")
+        if name in {"mana_detector", "ender_eye_block"}:
+            item("render/" + name + "_powered", rendered)
+        if name == "crafty_crate":
+            for pattern in ("1_1", "1_2", "1_3", "2_1", "2_2", "2_3", "3_1", "3_2", "donut"):
+                item("render/crafty_crate_" + pattern, rendered)
         if name == "hourglass":
             for material in ("sand", "red_sand", "soul_sand", "mana_powder"):
                 item("render/hourglass_" + material, rendered)
@@ -276,9 +301,10 @@ class ClientPack:
         if name in PYLONS:
             for suffix in ("_ring", "_crystal"):
                 item("render/" + name + suffix, rendered)
-        if name == "mana_pool":
-            for suffix in ("", "_full"):
-                item("render/mana_pool" + suffix, rendered)
+        if name in MACHINE_MODELS:
+            item("render/" + name, rendered)
+            if name in POOLS:
+                item("render/" + name + "_full", rendered)
         if name.startswith("floating_"):
             rendered.update(held)
         if solid:
@@ -323,9 +349,9 @@ RESTING_POSES = {
 
 def missing_variants(name, states):
     source = ROOT / "pack/resourcepack/assets/botania/blockstates" / (name + ".json")
-    if not source.exists() or name == "alfheim_portal":
+    if not source.exists() or name in {"alfheim_portal", "mana_detector", "ender_eye_block", "crafty_crate"}:
         return ""
-    # The portal maps two axes through its separate portal block.
+    # The portal uses a separate block, detector and crate variants use transient overlays.
     variants = json.loads(source.read_text()).get("variants", {})
     if len(states) >= len(variants):
         return ""
@@ -342,6 +368,32 @@ def main():
     cli.add_argument("--output", type=Path, default=ROOT / "docs/方块功能与模型排查.csv")
     args = cli.parse_args()
     blocks = read_pack(LIBS / "CE-Botania-pack.zip", "blocks")
+    core_furniture = read_pack(LIBS / "CE-Botania-pack.zip", "furniture")
+    ids = {"botania:" + prefix + "_spreader" for prefix in ("mana", "redstone", "elven", "gaia")}
+    ids.add("botania:apothecary_default")
+    bodies = core_furniture.pop("botania:machine_body")["variants"]
+    models = MACHINE_MODELS | {pool + "_full" for pool in POOLS}
+    expected = models | (MACHINE_COLLISIONS - {"avatar"}) | {"avatar_x", "avatar_z"}
+    if set(bodies) != expected:
+        raise ValueError(f"Unexpected machine variants {bodies.keys() ^ expected}")
+    for name, body in bodies.items():
+        if [e.get("item") for e in body["elements"]] != (["botania:render/" + name] if name in models else []):
+            raise ValueError("Machine model " + name)
+        if not body["hitboxes"] or not all(box["type"] == "shulker" and box.get("interaction_entity")
+                                           and box.get("interactive") for box in body["hitboxes"]):
+            raise ValueError("Machine collider " + name)
+    if set(core_furniture) != ids:
+        raise ValueError(f"Unexpected core furniture {core_furniture.keys() ^ ids}")
+    table = core_furniture["botania:apothecary_default"]["variants"]
+    for variant, suffix in (("ground", ""), ("water", "_water")):
+        if table[variant]["elements"][0]["item"] != "botania:render/apothecary_default" + suffix:
+            raise ValueError("Apothecary variant " + variant)
+    with zipfile.ZipFile(LIBS / "CE-Botania-pack.zip") as core:
+        items = yaml.safe_load(core.read("configuration/items/generated_block_items.yml"))["items"]
+        for key in ids:
+            item = items[key]["behavior"]
+            if item.get("type") != "furniture_item" or item.get("furniture") != key:
+                raise ValueError("Invalid furniture item " + key)
     furniture = read_pack(LIBS / "CE-Botania-floating-furniture.zip", "furniture") if (args.run / "floating.sha256").exists() else {}
     registry = json.loads((args.run / "cebotania-blocks.json").read_text())
     if registry.keys() != blocks.keys():
@@ -393,7 +445,18 @@ def main():
             result = "资源异常" if issues else ("缺变体" if variant else ("静态替代" if note else "静态通过"))
             if name == "fake_air":
                 note = "保留的透明内部方块，不需要可见模型"
-            rows.append([key, lang.get("block.botania." + name, name), "家具" if floating else "方块",
+            if name in MACHINE_MODELS | MACHINE_COLLISIONS:
+                if not states or any(not state.startswith(("minecraft:sugar_cane", "minecraft:glow_lichen")) for state in states):
+                    issues.add("家具载体会阻碍玩家")
+                    result = "资源异常"
+                evidence += "，CE 家具" + ("模型和碰撞" if name in MACHINE_MODELS else "碰撞")
+            if name == "apothecary_default":
+                evidence = "ApothecaryController → CE 家具，空台和有水共用同一件家具"
+            elif name == "apothecary_default_water":
+                evidence = "用于旧档迁移，水面由 CE 家具变体显示"
+            elif key in core_furniture:
+                evidence = "SpreaderController → CE 家具，6 个方块状态仅用于旧档迁移"
+            rows.append([key, lang.get("block.botania." + name, name), "家具" if floating or key in core_furniture else ("迁移" if name == "apothecary_default_water" else "方块"),
                          len(states), kind, evidence, result, " / ".join(sorted(issues)), variant, note,
                          " / ".join(sorted(rendered)), " / ".join(sorted(held)), " / ".join(sorted(set(states)))])
         print("Models", len(pack.models), "textures", len(pack.textures), "vanilla references", len(pack.vanilla))

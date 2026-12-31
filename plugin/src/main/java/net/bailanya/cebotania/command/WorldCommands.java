@@ -1,6 +1,7 @@
 package net.bailanya.cebotania.command;
 
 import net.bailanya.cebotania.block.SpreaderController;
+import net.bailanya.cebotania.block.ApothecaryController;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.util.Key;
@@ -66,27 +67,11 @@ final class WorldCommands {
             }
         }
         boolean ok = true;
-        ok &= CraftEngineBlocks.place(new Location(world, x, y, z), Key.of("botania:petal_apothecary_default"), true)
-                || CraftEngineBlocks.place(new Location(world, x, y, z), Key.of("botania:apothecary_default"), true);
+        ok &= ApothecaryController.place(new Location(world, x, y, z), false) != null;
         ok &= CraftEngineBlocks.place(new Location(world, x + 1, y, z), Key.of("botania:endoflame"), true);
-        ok &= CraftEngineBlocks.place(new Location(world, x + 2, y, z), Key.of("botania:mana_spreader"), true);
+        ok &= SpreaderController.place(new Location(world, x + 2, y, z), Key.of("botania:mana_spreader"),
+                net.momirealms.craftengine.core.util.Direction.EAST) != null;
         ok &= CraftEngineBlocks.place(new Location(world, x + 3, y, z), Key.of("botania:mana_pool"), true);
-        // 发射器朝东（池子方向）——它是方向性的，默认朝北打不到
-        var demoWorld = BukkitAdaptor
-                .adapt(world).storageWorld();
-        if (demoWorld != null) {
-            var entity = demoWorld.getBlockEntityAtIfLoaded(
-                    new BlockPos(x + 2, y, z));
-            if (entity != null) {
-                var spreader = entity.controller.get(
-                        SpreaderController.class, 0);
-                if (spreader != null) {
-                    for (int i = 0; i < 4 && !"东".equals(spreader.facingName()); i++) {
-                        spreader.rotate();
-                    }
-                }
-            }
-        }
         // 给花一块煤当燃料
         world.dropItem(new Location(world, x + 1, y + 1, z),
                 new ItemStack(Material.COAL, 8));

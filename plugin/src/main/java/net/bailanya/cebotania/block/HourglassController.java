@@ -28,6 +28,10 @@ public final class HourglassController extends DeviceController {
     private boolean dust, flipped, locked, moving = true;
     private String material = "";
 
+    @Override String bodyVariant() {
+        return "hourglass";
+    }
+
     public HourglassController(BlockEntity entity) {
         super(entity, 0, 3);
         var holder = new WorldlyContainerHolder(player -> {}, () -> new WorldPosition(world().world,

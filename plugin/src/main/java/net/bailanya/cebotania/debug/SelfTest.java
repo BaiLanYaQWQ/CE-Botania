@@ -60,9 +60,11 @@ public final class SelfTest {
         world.getBlockAt(x + 2, y - 1, z).setType(Material.GRASS_BLOCK, false);
         world.getBlockAt(x + 3, y - 1, z).setType(Material.GRASS_BLOCK, false);
 
-        boolean apothecary = PLACE_TEST_BLOCKS && place(world, x, y, z, "botania:apothecary_default");
+        boolean apothecary = PLACE_TEST_BLOCKS && ApothecaryController.place(new org.bukkit.Location(world, x, y, z), false) != null;
         boolean flower = PLACE_TEST_BLOCKS && place(world, x + 1, y, z, "botania:endoflame");
-        boolean spreader = PLACE_TEST_BLOCKS && place(world, x + 2, y, z, "botania:mana_spreader");
+        boolean spreader = PLACE_TEST_BLOCKS && SpreaderController.place(new org.bukkit.Location(world, x + 2, y, z),
+                net.momirealms.craftengine.core.util.Key.of("botania:mana_spreader"),
+                net.momirealms.craftengine.core.util.Direction.EAST) != null;
         boolean pool = PLACE_TEST_BLOCKS && place(world, x + 3, y, z, "botania:mana_pool");
         this.plugin.getLogger().info("[自检] 调度池方块实体数="
                 + net.bailanya.cebotania.core.BotaniaRuntime.tickBus().size());
@@ -105,9 +107,9 @@ public final class SelfTest {
             CraftEngineBlocks.getCustomBlockState(world.getBlockAt(x + dx, y, z));
         }
         FlowerController flower = controller(world, ceWorld, x + 1, y, z, FlowerController.class);
-        SpreaderController spreader = controller(world, ceWorld, x + 2, y, z, SpreaderController.class);
+        SpreaderController spreader = SpreaderController.at(ceWorld, new net.momirealms.craftengine.core.world.BlockPos(x + 2, y, z));
         ManaPoolController pool = controller(world, ceWorld, x + 3, y, z, ManaPoolController.class);
-        ApothecaryController apothecary = controller(world, ceWorld, x, y, z, ApothecaryController.class);
+        ApothecaryController apothecary = ApothecaryController.at(world.getBlockAt(x, y, z));
         this.plugin.getLogger().info("[自检 " + label + "] 花="
                 + (flower == null ? "无实体" : flower.mana() + "(tick " + flower.ticks() + ")")
                 + " 发射器=" + (spreader == null ? "无实体" : spreader.mana())

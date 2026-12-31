@@ -73,6 +73,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
 
         // 2) 方块行为必须在 CE 载包之前注册（config.yml 的 delay-configuration-load 默认开启）
         net.bailanya.cebotania.block.DeviceBehavior.register();
+        net.bailanya.cebotania.block.CellController.register();
         BlockBehaviors.register(GroundPlantBehavior.KEY, GroundPlantBehavior.factory());
         BlockBehaviors.register(FlowerBehavior.KEY, FlowerBehavior.flowerFactory());
         BlockBehaviors.register(PureDaisyBehavior.KEY, PureDaisyBehavior.pureDaisyFactory());
@@ -86,8 +87,8 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         net.bailanya.cebotania.armor.ArmorCrafting.register();
         BlockBehaviors.register(net.bailanya.cebotania.block.BellowsBehavior.KEY, net.bailanya.cebotania.block.BellowsBehavior.factory());
         BlockBehaviors.register(ManaPoolBehavior.KEY, ManaPoolBehavior.factory(this));
-        BlockBehaviors.register(SpreaderBehavior.KEY, SpreaderBehavior.factory());
-        BlockBehaviors.register(ApothecaryBehavior.KEY, ApothecaryBehavior.factory(this));
+        SpreaderBehavior.register();
+        ApothecaryBehavior.register();
         ItemBehaviors.register(net.bailanya.cebotania.listener.TorchPickaxe.KEY, (pack, path, id, section) -> new net.bailanya.cebotania.listener.TorchPickaxe());
         ItemBehaviors.register(SlabItemBehavior.KEY, SlabItemBehavior.factory());
 
@@ -166,6 +167,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         events.registerEvents(new net.bailanya.cebotania.flower.FloralFertilizer(), this);
         events.registerEvents(new net.bailanya.cebotania.flower.PastureSeeds(this), this);
         events.registerEvents(new net.bailanya.cebotania.flower.FlowerPouch(), this);
+        events.registerEvents(new net.bailanya.cebotania.flower.MobFlowers(), this);
         events.registerEvents(new net.bailanya.cebotania.brew.BrewEffects(), this);
         vialMerge = new net.bailanya.cebotania.brew.VialMergeRecipe();
         vialMerge.register();
@@ -184,10 +186,14 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         for (var world : Bukkit.getWorlds()) for (var chunk : world.getLoadedChunks()) bubbles.recover(chunk);
         events.registerEvents(pylons, this);
         Bukkit.getScheduler().runTaskTimer(this, pylons, 1L, 4L);
+        events.registerEvents(new SpreaderBehavior.Interactions(), this);
+        events.registerEvents(new ApothecaryBehavior.Interactions(), this);
         events.registerEvents(new net.bailanya.cebotania.block.ManaPoolInteractions(), this);
+        events.registerEvents(new net.bailanya.cebotania.block.ImbuedMobs(), this);
         events.registerEvents(new net.bailanya.cebotania.listener.ManaTabletListener(), this);
         events.registerEvents(new net.bailanya.cebotania.listener.DecorationUpgrade(this), this);
         events.registerEvents(new net.bailanya.cebotania.block.MachineShapes(), this);
+        events.registerEvents(new net.bailanya.cebotania.block.MachineController.Interactions(), this);
         var reach = new net.bailanya.cebotania.bauble.ReachRing(equipment);
         events.registerEvents(reach, this);
         Bukkit.getOnlinePlayers().forEach(reach::refresh);

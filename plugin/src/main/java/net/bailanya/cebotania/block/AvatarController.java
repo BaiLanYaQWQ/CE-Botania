@@ -35,6 +35,13 @@ public final class AvatarController extends DeviceController {
     private int elapsed;
     private boolean enabled;
 
+    @Override String bodyVariant() {
+        return switch (facing()) {
+            case EAST, WEST -> "avatar_x";
+            default -> "avatar_z";
+        };
+    }
+
     public AvatarController(BlockEntity entity) { super(entity, FULL * 3, 2); }
     @Override protected String rootKey() { return "cebotania:avatar"; }
     public String rodId() { return id; }

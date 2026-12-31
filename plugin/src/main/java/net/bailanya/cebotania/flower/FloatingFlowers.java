@@ -98,6 +98,7 @@ public final class FloatingFlowers implements Listener, Runnable {
         int seed = (block.getY() + block.getZ() * 31) * 31 + block.getX();
         var flower = new Flower(entity, block, name, new Random(seed).nextInt(1000));
         flowers.put(entity.getUniqueId(), flower);
+        if ("bergamute".equals(name)) BotaniaRuntime.tickBus().bergamute(entity.getUniqueId(), block);
     }
 
     private void forget(Entity entity) {
@@ -167,6 +168,7 @@ public final class FloatingFlowers implements Listener, Runnable {
         void close() {
             if (display != null) display.remove();
             var bus = BotaniaRuntime.tickBus();
+            if (bus != null && "bergamute".equals(name)) bus.bergamute(anchor.getUniqueId(), null);
             if (bus != null) bus.updateFloatingSolegnolia(anchor.getUniqueId(), block, 0);
         }
     }

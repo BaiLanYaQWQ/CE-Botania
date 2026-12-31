@@ -34,24 +34,39 @@ public final class ManaPoolInteractions implements Listener {
     public void onSneakClick(PlayerInteractEvent event) {
         var player = event.getPlayer();
         EquipmentSlot hand = event.getHand();
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || hand == null
-                || !player.isSneaking() || player.getGameMode() == GameMode.SPECTATOR
-                || event.useInteractedBlock() == Event.Result.DENY
-                || event.useItemInHand() == Event.Result.DENY) {
+        if (hand == null || !player.isSneaking() || player.getGameMode() == GameMode.SPECTATOR
+                || event.useItemInHand() == Event.Result.DENY) return;
+        var held = player.getInventory().getItem(hand);
+        if (event.getAction() == Action.RIGHT_CLICK_AIR && hand == EquipmentSlot.HAND
+                && BotaniaItems.isAny(held, BotaniaItems.WAND)) {
+            SpreaderWand.air(player);
+            event.setCancelled(true);
             return;
         }
-        var held = player.getInventory().getItem(hand);
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.useInteractedBlock() == Event.Result.DENY) return;
         if (ManaMirror.bind(held, event.getClickedBlock())) {
             event.setCancelled(true);
             player.getInventory().setItem(hand, held);
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f);
             return;
         }
-        if (hand != EquipmentSlot.HAND || !BotaniaItems.WAND.equals(BotaniaItems.idOf(event.getItem()))) {
+        if (hand != EquipmentSlot.HAND || !BotaniaItems.isAny(held, BotaniaItems.WAND)) {
             return;
         }
         // 手持物品潜行时，原版在这个事件之后会跳过方块的右键回调。
-        ManaPoolController pool = poolAt(event.getClickedBlock());
+        // A selected source takes precedence over the target's own wand action, including pool mode.
+        if (SpreaderWand.use(player, event.getClickedBlock(), event.getClickedPosition(), event.getBlockFace().getModY() != 0)) {
+            event.setCancelled(true);
+            return;
+        }
+        var eye = at(event.getClickedBlock(), ForestEyeController.class);
+        if (eye != null) {
+            event.setCancelled(true);
+            eye.cycle();
+            player.sendActionBar(eye.status());
+            return;
+        }
+        ManaPoolController pool = at(event.getClickedBlock(), ManaPoolController.class);
         if (pool != null) {
             event.setCancelled(true);
             pool.toggleTransferMode();
@@ -67,14 +82,21 @@ public final class ManaPoolInteractions implements Listener {
                 || !(dispenser.getBlockData() instanceof Directional facing)) {
             return;
         }
-        ManaPoolController pool = poolAt(dispenser.getRelative(facing.getFacing()));
+        var target = dispenser.getRelative(facing.getFacing());
+        var eye = at(target, ForestEyeController.class);
+        if (eye != null) {
+            event.setCancelled(true);
+            eye.cycle();
+            return;
+        }
+        ManaPoolController pool = at(target, ManaPoolController.class);
         if (pool != null) {
             event.setCancelled(true);
             pool.toggleTransferMode();
         }
     }
 
-    private static ManaPoolController poolAt(Block target) {
+    private static <T extends ManaBlockController> T at(Block target, Class<T> type) {
         if (target == null) {
             return null;
         }
@@ -83,6 +105,6 @@ public final class ManaPoolInteractions implements Listener {
             return null;
         }
         var entity = world.getBlockEntityAtIfLoaded(new BlockPos(target.getX(), target.getY(), target.getZ()));
-        return entity == null ? null : entity.controller.get(ManaPoolController.class, 0);
+        return entity == null ? null : entity.controller.get(type, 0);
     }
 }

@@ -109,20 +109,23 @@ final class StepChecks {
 
     private void checkDevices() {
         int row = 0;
-        for (var id : java.util.List.of("botania:avatar", "botania:animated_torch", "botania:hourglass")) {
+        for (var id : java.util.List.of("botania:avatar", "botania:animated_torch", "botania:hourglass",
+                "botania:drum_wild", "botania:drum_canopy", "botania:drum_gathering", "botania:forest_eye", "botania:spawner_claw")) {
+            boolean horizontal = id.equals("botania:avatar") || id.equals("botania:animated_torch");
             int column = 0;
             for (var facing : java.util.List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)) {
                 for (boolean wet : new boolean[]{false, true}) {
                     var block = world.getBlockAt(609 + 2 * column++, y, 616 + row * 3);
                     place(id, block, Direction.UP, facing, wet);
-                    if (id.equals("botania:hourglass")) {
-                        expect(block, id, "air", "waterlogged", Boolean.toString(wet));
+                    if (!horizontal) {
+                        expectProperties(block, id, "waterlogged", Boolean.toString(wet));
                     } else {
-                        expect(block, id, "air", "waterlogged", Boolean.toString(wet),
+                        expectProperties(block, id, "waterlogged", Boolean.toString(wet),
                                 "facing", facing.opposite().toString().toLowerCase(Locale.ROOT));
                     }
+                    MachineBodyChecks.device(block, id, facing);
                 }
-                if (id.equals("botania:hourglass")) break;
+                if (!horizontal) break;
             }
             row++;
         }
@@ -202,7 +205,7 @@ final class StepChecks {
         require(result.success(), id + " useOnBlock " + result + " at " + clicked.getLocation());
     }
 
-    private void expect(Block block, String id, String vanillaData, String... properties) {
+    private void expectProperties(Block block, String id, String... properties) {
         var state = CraftEngineBlocks.getCustomBlockState(block);
         require(state != null && id.equals(state.owner().value().id().asString()),
                 "missing " + id + " at " + block.getLocation());
@@ -213,7 +216,10 @@ final class StepChecks {
             require(properties[i + 1].equals(actual), id + " " + properties[i] + " expected "
                     + properties[i + 1] + " but got " + actual + " at " + block.getLocation());
         }
+    }
 
+    private void expect(Block block, String id, String vanillaData, String... properties) {
+        expectProperties(block, id, properties);
         var reference = world.getBlockAt(608, y, 610);
         if (!this.fixtures.contains(reference)) {
             fixture(reference);

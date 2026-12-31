@@ -48,6 +48,7 @@ public final class FlowerType {
     }
 
     static {
+        func("manastar", 0, 4, "monitor");
         // —— 产魔花：数值取自上游各类（"每 tick 多少 mana"折算到 intervalTicks 一跳）——
         // 萤火之焰 Endoflame：吃掉一份燃料后**持续烧**，1 mana/tick。
         // 上游 FUEL_CAP=32000，实际燃烧刻数 = min(FUEL_CAP, 物品燃烧时间) / 2；
@@ -71,6 +72,9 @@ public final class FlowerType {
         gen("rosa_arcana", 600, 20, 4000, "xp");
         // 噬花者 Rafflowsia：吃掉附近的花，一次 2000 起。
         gen("rafflowsia", 2000, 40, 638554, "flower");
+        gen("narslimmus", 1200, 5, 19200, "slime");
+        gen("shulk_me_not", 75000, 1, 75000, "shulker");
+        gen("dandelifeon", 60, 10, 50000, "life");
 
         // —— 功能花：manaPerAction 是每跳消耗的魔力（上游的 COST）——
         func("agricarnation", 5, 200, "grow");
@@ -132,6 +136,10 @@ public final class FlowerType {
      * <p>产魔花说"怎么产魔"，功能花说"做什么事"，两者都带上消耗/产出。</p>
      */
     public String describe() {
+        if (logic.equals("slime")) return "每 5 刻吞食一只在史莱姆区块自然生成的史莱姆，按体型产魔";
+        if (logic.equals("shulker")) return "空魔时吞食 8 格内的潜影贝和它锁定的漂浮敌对生物，产魔 75,000";
+        if (logic.equals("life")) return "红石供电后每 10 刻演算一代，细胞进入中央 3×3 区域时每代产魔 60";
+        if (logic.equals("monitor")) return "监测相邻魔力池的总量，蓝色增加，红色减少";
         String what = switch (this.logic.replace("_chibi", "")) {
             case "rename" -> "用命名牌为附近的生物与掉落物命名";
             case "bubble" -> "暂时排开周围的水";

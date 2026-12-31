@@ -18,10 +18,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public final class BreweryController extends ManaBlockController {
+public final class BreweryController extends MachineController {
     private final List<ItemStack> slots = new ArrayList<>(7);
     private Brew recipe;
     private int cost;
+
+    @Override String bodyVariant() {
+        return "brewery";
+    }
 
     public BreweryController(BlockEntity entity) {
         super(entity, Integer.MAX_VALUE);

@@ -43,8 +43,13 @@ RENDER_ONLY_ITEM_MODELS = {"alfheim_gate"}
 NAMESPACE = "botania"
 
 EXTRA_RENDER_MODELS = {
+    "ender_eye_block_powered": ("ender_eye_block_powered", "ender_eye_block"),
+    "mana_detector_powered": ("mana_detector_powered", "mana_detector"),
+    **{f"crafty_crate_{key}": (f"crafty_crate_{key}", "crafty_crate")
+       for key in ("1_1", "1_2", "1_3", "2_1", "2_2", "2_3", "3_1", "3_2", "donut")},
     "apothecary_default_water": ("apothecary_default_water", "apothecary_default"),
-    "mana_pool_full": ("mana_pool_full", "mana_pool"),
+    **{f"{pool}_full": (f"{pool}_full", pool)
+       for pool in ("mana_pool", "diluted_pool", "fabulous_pool", "creative_pool")},
     "alfheim_portal": ("alfheim_portal", "alfheim_portal"),
     "alfheim_portal_activated": ("alfheim_portal_activated", "alfheim_portal"),
     "alfheim_portal_block": ("alfheim_portal_activated", "alfheim_portal"),
@@ -602,8 +607,13 @@ def gen_block_items(idx: Index, en: dict, zh: dict, skip: set[str]) -> str:
         lines.append("    behavior:")
         item_behavior = ("double_high_block_item" if name.endswith("_double_flower")
                          else "botania:slab_item" if step_kind(name) == "slab" else "block_item")
-        lines.append(f"      type: {item_behavior}")
-        lines.append(f"      block: {NAMESPACE}:{name}")
+        if name in {"apothecary_default", "mana_spreader", "elven_spreader", "gaia_spreader", "redstone_spreader"}:
+            lines.extend(["      type: furniture_item", f"      furniture: {NAMESPACE}:{name}", "      rules:"])
+            for anchor in (("ground",) if name == "apothecary_default" else ("ground", "wall", "ceiling")):
+                lines.extend([f"        {anchor}:", "          rotation: four", "          alignment: center"])
+        else:
+            lines.append(f"      type: {item_behavior}")
+            lines.append(f"      block: {NAMESPACE}:{name}")
         owned = tags.get(f"{NAMESPACE}:{name}")
         if owned:
             lines.append("    settings:")
@@ -710,13 +720,13 @@ def tall_flower(name):
 
 def moving_device(name):
     # The Java controller owns moving parts. No second static hourglass or torch.
-    facing = name != "hourglass"
+    facing = name in ("avatar", "animated_torch")
     lines = ["    behavior:", f"      type: botania:{name}", "    states:", "      properties:"]
     if facing:
         lines.extend(["        facing:", "          type: horizontal_direction", "          default: north"])
     lines.extend(["        waterlogged:", "          type: boolean", "          default: false", "      appearances:"])
     # ItemDisplay applies a half-turn to a north-facing block model.
-    directions = {"north": 180, "east": 90, "south": 0, "west": 270} if facing else {"": 0}
+    directions = {"north": 180, "east": 90, "south": 0, "west": 270} if facing else {"": 180}
     variants = []
     for direction, angle in directions.items():
         for wet in ("false", "true"):
@@ -726,7 +736,7 @@ def moving_device(name):
             carrier = ("minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
                        if wet == "true" else None)
             appearance = item_display(name, 10, carrier)
-            if name == "avatar":
+            if name not in ("hourglass", "animated_torch"):
                 lines.extend(appearance)
                 lines.append(f"            rotation: '0,{angle},0'")
             else:
@@ -735,7 +745,7 @@ def moving_device(name):
                              "          settings:", "            fluid_state: " + ("water" if wet == "true" else "false")])
     lines.append("      variants:")
     lines.extend(variants)
-    sound = {"avatar": "wood", "hourglass": "metal", "animated_torch": "wood"}[name]
+    sound = {"hourglass": "metal", "spawner_claw": "metal", "forest_eye": "stone"}.get(name, "wood")
     lines.extend(special_block_settings(name, sound, 2.0, 2.0, require_correct_tools=False))
     lines.extend(block_loot(name))
     return lines
@@ -809,7 +819,7 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
         steps = step_kind(name)
         connections = connection_kind(name)
         wall = is_wall(name)
-        model = idx.default_model(name)
+        model = "botania:block/crafty_crate" if name == "crafty_crate" else idx.default_model(name)
         if not model:
             continue
         model = model.replace("botania:", "")
@@ -839,7 +849,20 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
         if name.endswith("_double_flower"):
             lines.extend(tall_flower(name))
             continue
-        if name in ("hourglass", "avatar", "animated_torch"):
+        if name == "cell_block":
+            lines.extend(["    behavior:", "      type: botania:cell_block", "    state:",
+                          "      auto_state: solid", "      model: botania:block/cell_block",
+                          "    settings:", "      push_reaction: destroy", "      sounds:"])
+            for action in ("break", "step", "place", "hit", "fall"):
+                lines.append(f"        {action}: minecraft:block.wool.{action}")
+            lines.extend(["      hardness: 0.0", "      resistance: 0.0", "      require_correct_tools: false",
+                          "      item: botania:cell_block"])
+            lines.extend(block_loot(name))
+            lines.extend(["              conditions:", "                - type: enchantment",
+                          "                  predicate: minecraft:silk_touch>=1"])
+            continue
+        if name in ("hourglass", "avatar", "animated_torch", "drum_wild", "drum_canopy",
+                    "drum_gathering", "forest_eye", "spawner_claw"):
             lines.extend(moving_device(name))
             continue
         if name == "alfheim_portal":
@@ -907,7 +930,8 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
             lines.extend(special_block_settings(name, "stone", 1.5, 3.0, require_correct_tools=False))
             lines.extend(block_loot(name))
             continue
-        if name in ("brewery", "bifrost"):
+        if name in ("brewery", "bifrost", "ender_eye_block", "mana_detector", "mana_distributor", "mana_void",
+                    "turntable", "open_crate", "crafty_crate"):
             lines.extend(["    behavior:", f"      type: botania:{name}"])
         elif name == "pure_daisy":
             # 纯洁雏菊自己有方块实体（净化相邻方块），不走普通产魔花那套
@@ -967,7 +991,7 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
             kind = tool_kind(name)
             # 音效按材质走：不设的话 CE 会沿用载体方块（音符盒/玻璃）的声音，
             # 挖石头听起来像敲玻璃，甚至没声。
-            sound_group = "wood" if kind == "axe" else "stone"
+            sound_group = "wood" if kind == "axe" or name in ("open_crate", "crafty_crate", "turntable") else "stone"
             if name == "enchanted_soil":
                 sound_group = "grass"
             elif name in GLASS_CARRIERS or name == "prism":

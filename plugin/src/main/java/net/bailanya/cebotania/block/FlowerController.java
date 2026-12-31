@@ -3,6 +3,7 @@ package net.bailanya.cebotania.block;
 import net.bailanya.cebotania.core.BotaniaRuntime;
 import net.bailanya.cebotania.flower.FlowerLogic;
 import net.bailanya.cebotania.flower.FlowerType;
+import net.bailanya.cebotania.flower.MobFlowers;
 import net.bailanya.cebotania.flower.FunctionalFlowers;
 import net.bailanya.cebotania.flower.PastureSeeds;
 import net.bailanya.cebotania.flower.SolegnoliaIndex;
@@ -36,6 +37,8 @@ public final class FlowerController extends ManaBlockController {
     private final FlowerType type;
     private final int magnetSuppressionRange;
     private int tickCounter;
+    private CellularLife garden;
+    private final FlowerParticles particles;
     private final ThermalilyCycle thermalily;
     private final RafflowsiaHistory rafflowsia;
 
@@ -46,19 +49,29 @@ public final class FlowerController extends ManaBlockController {
 
     /** 方块被悄悄清掉（例如支撑没了）时，自己从调度里退出来。 */
     private int staleTicks;
+    private long observedMana = -1;
+    private int trend;
+
+    public int manaTrend() { return trend; }
 
     public FlowerController(BlockEntity blockEntity, String flowerId) {
         super(blockEntity, FlowerType.byId(flowerId) == null
                 ? 1000L : FlowerType.byId(flowerId).bufferCapacity);
         this.flowerId = flowerId;
+        if (flowerId.equals("dandelifeon")) garden = new CellularLife(CellularLife.RANGE);
         thermalily = flowerId.equals("thermalily") ? new ThermalilyCycle() : null;
         rafflowsia = flowerId.equals("rafflowsia") ? new RafflowsiaHistory() : null;
         this.type = FlowerType.byId(flowerId);
+        particles = type != null && type.kind == FlowerType.Kind.GENERATING ? new FlowerParticles(flowerId) : null;
         this.magnetSuppressionRange = switch (flowerId) {
             case "solegnolia", "floating_solegnolia" -> SolegnoliaIndex.RANGE;
             case "solegnolia_chibi", "floating_solegnolia_chibi" -> SolegnoliaIndex.CHIBI_RANGE;
             default -> 0;
         };
+    }
+
+    public void clearParticles() {
+        if (particles != null) particles.clear();
     }
 
     public String flowerId() {
@@ -82,6 +95,7 @@ public final class FlowerController extends ManaBlockController {
 
     @Override
     protected void saveExtra(CompoundTag tag) {
+        if (garden != null) tag.putInt("radius", garden.radius());
         if (thermalily != null) thermalily.save(tag);
         if (rafflowsia != null) rafflowsia.save(tag);
         tag.putInt(TICK_KEY, this.tickCounter);
@@ -93,6 +107,10 @@ public final class FlowerController extends ManaBlockController {
 
     @Override
     protected void loadExtra(CompoundTag tag) {
+        if (garden != null) {
+            int radius = Math.clamp(tag.getInt("radius", CellularLife.RANGE), 1, CellularLife.RANGE);
+            if (radius != garden.radius()) garden = new CellularLife(radius);
+        }
         if (thermalily != null) thermalily.load(tag);
         if (rafflowsia != null) rafflowsia.load(tag);
         this.tickCounter = tag.getInt(TICK_KEY, 0);
@@ -123,6 +141,7 @@ public final class FlowerController extends ManaBlockController {
         Block block = world.getBlockAt(pos.x(), pos.y(), pos.z());
         var state = block.isEmpty() ? null : CraftEngineBlocks.getCustomBlockState(block);
         boolean missing = state == null || state.isEmpty() || !state.owner().value().id().value().equals(this.flowerId);
+        if ("bergamute".equals(this.flowerId)) BotaniaRuntime.tickBus().bergamute(this, missing ? null : block);
         if (this.magnetSuppressionRange > 0) {
             var bus = BotaniaRuntime.tickBus();
             if (bus != null) {
@@ -132,6 +151,7 @@ public final class FlowerController extends ManaBlockController {
         }
         // 方块已经不在了：连续几次就注销，避免在调度池里空转
         if (missing) {
+            clearParticles();
             if (++this.staleTicks > 20) {
                 onRemove();
             }
@@ -143,11 +163,56 @@ public final class FlowerController extends ManaBlockController {
             return;
         }
 
-        if (!flowerId.equals("hydroangeas") && !flowerId.startsWith("floating_")
-                && PastureSeeds.isAboveEnchantedSoil(block)) {
+        if (flowerId.equals("manastar")) {
+            monitorPools(ceWorld, block, pos);
+            return;
+        }
+        long before = mana();
+        if (garden != null) {
+            tickCounter++;
+            insert(garden.tick(block, ceWorld, pos, world.getGameTime(), type.intervalTicks) * type.manaPerAction);
+        } else if (flowerId.equals("narslimmus")) {
+            tickCounter++;
+            if ((world.getGameTime() + positionSeed(pos)) % type.intervalTicks == 0) {
+                insert(MobFlowers.eatSlime(block, type.manaPerAction));
+            }
+        } else if (flowerId.equals("shulk_me_not")) {
+            tickCounter++;
+            if (room() >= type.manaPerAction && MobFlowers.eatShulker(block)) insert(type.manaPerAction);
+        } else {
+            if (!flowerId.equals("hydroangeas") && !flowerId.startsWith("floating_")
+                    && PastureSeeds.isAboveEnchantedSoil(block)) {
+                tickFlower(world, block, pos, state);
+            }
             tickFlower(world, block, pos, state);
         }
-        tickFlower(world, block, pos, state);
+        if (particles != null) particles.tick(block, flowerId, mana() > before, mana(), capacity());
+    }
+
+    // Same 48-bit position phase as SpecialFlowerBlockEntity. Do not synchronize all slime scans.
+    private static long positionSeed(BlockPos pos) {
+        long n = (long) (pos.x() * 3129871) ^ pos.z() * 116129781L ^ pos.y();
+        return (n * n * 42317861L + n * 11L) >>> 16;
+    }
+
+    // Compare the sum, so transfers between two adjacent pools do not create a false signal.
+    private void monitorPools(CEWorld storage, Block block, BlockPos pos) {
+        long tick = block.getWorld().getGameTime();
+        tickCounter++;
+        if (observedMana < 0 || tick % type.intervalTicks == 0) {
+            long total = 0;
+            for (var side : ManaPoolModifiers.HORIZONTAL) {
+                var pool = ManaRouterController.poolAt(storage, pos, side);
+                if (pool != null) total += pool.mana();
+            }
+            trend = observedMana < 0 ? 0 : Long.compare(total, observedMana);
+            if (observedMana < 0 || tick % 60 == 0) observedMana = total;
+        }
+        if (trend != 0 && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < .4) {
+            var color = trend > 0 ? org.bukkit.Color.fromRGB(13, 13, 255) : org.bukkit.Color.fromRGB(255, 13, 13);
+            block.getWorld().spawnParticle(org.bukkit.Particle.DUST, block.getLocation().add(.5, .75, .5),
+                    1, .14, .09, .14, 0, new org.bukkit.Particle.DustOptions(color, .8f));
+        }
     }
 
     private void tickFlower(World world, Block block, BlockPos pos, ImmutableBlockState state) {
@@ -200,16 +265,10 @@ public final class FlowerController extends ManaBlockController {
             return;
         }
         if (consumed.any()) {
+            particles.consumed(block, consumed);
             consumed.clear();
         }
         insert(generated);
-        try {
-            world.spawnParticle(org.bukkit.Particle.END_ROD,
-                    block.getLocation().add(0.5, 0.6, 0.5),
-                    2, 0.25, 0.2, 0.25, 0.01);
-        } catch (Throwable ignored) {
-            // 粒子缺失不影响功能
-        }
     }
 
     /**
@@ -222,14 +281,6 @@ public final class FlowerController extends ManaBlockController {
         if (room() > 0 && this.burnTicks > 0) {
             this.burnTicks--;
             insert(1);
-            if (this.burnTicks % 20 == 0) {
-                try {
-                    world.spawnParticle(org.bukkit.Particle.FLAME,
-                            block.getLocation().add(0.5, 0.6, 0.5), 2, 0.2, 0.2, 0.2, 0.01);
-                } catch (Throwable ignored) {
-                    // 粒子缺失不影响功能
-                }
-            }
             return;
         }
         if (this.burnTicks > 0) {
@@ -247,6 +298,8 @@ public final class FlowerController extends ManaBlockController {
         }
         this.burnTicks = Math.min(32000, burn) / 2;
         this.burningFuel = stack.getType().getKey().toString();
+        world.spawnParticle(org.bukkit.Particle.LARGE_SMOKE, fuel.getLocation().add(0, .1, 0), 1, 0, 0, 0, 0);
+        world.spawnParticle(org.bukkit.Particle.FLAME, fuel.getLocation(), 1, 0, 0, 0, 0);
         if (stack.getAmount() <= 1) {
             fuel.remove();
         } else {

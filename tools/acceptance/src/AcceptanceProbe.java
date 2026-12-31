@@ -64,21 +64,22 @@ public final class AcceptanceProbe extends JavaPlugin {
         getLogger().info("CE_ACCEPT BOTANIA_BLOCK_STATES " + blockStates);
         try {
             if (args.length == 1 && args[0].startsWith("float-")) {
-                require(blockStates == 353, "Furniture changed CE block state count " + blockStates);
+                require(blockStates == 358, "Furniture changed CE block state count " + blockStates);
                 FloatingChecks.run(this, world, args[0].equals("float-place"), this::finish);
                 return true;
             }
             if (args.length == 1) {
-                if (args[0].equals("verify")) require(blockStates == 353, "Unexpected upgraded registry " + blockStates);
+                if (args[0].equals("verify")) require(blockStates == 358, "Unexpected upgraded registry " + blockStates);
                 DecorationChecks.migration(this, world, args[0].equals("seed"), this::finish);
                 return true;
             }
-            require(blockStates == 353, "Expected 353 Botania states, found " + blockStates);
+            require(blockStates == 358, "Expected 358 Botania states, found " + blockStates);
             FloatingChecks.loadSample(this, world);
             DecorationChecks.registry(this, world);
-            DeviceChecks.run(this, world, () -> {
+            EcologyChecks.run(this, world, () -> {
                 try {
-                    RelicRingChecks.run(this, world, () -> runBlockChecks(world), this::finish);
+                    MachineBodyChecks.run(this, world,
+                            () -> GardenChecks.run(this, world, () -> runDeviceChecks(world), this::finish), this::finish);
                 } catch (Exception failure) { finish(failure.toString()); }
             }, this::finish);
         } catch (Exception e) {
@@ -86,6 +87,18 @@ public final class AcceptanceProbe extends JavaPlugin {
             finish(e.toString());
         }
         return true;
+    }
+
+    private void runDeviceChecks(World world) {
+        try {
+            DeviceChecks.run(this, world, () -> {
+                try {
+                    RelicRingChecks.run(this, world, () -> runBlockChecks(world), this::finish);
+                } catch (Exception failure) { finish(failure.toString()); }
+            }, this::finish);
+        } catch (Exception failure) {
+            finish(failure.toString());
+        }
     }
 
     private void runBlockChecks(World world) {
@@ -177,7 +190,7 @@ public final class AcceptanceProbe extends JavaPlugin {
                     + " leave_water=true unequipped=true temperance=true split_source=true external_conduit_preserved=true"
                     + " mixed_slot_order=true");
             int spreaders = SpreaderChecks.run(world);
-            getLogger().info("CE_ACCEPT SPREADERS states=" + spreaders + " collision=upstream");
+            getLogger().info("CE_ACCEPT SPREADERS states=" + spreaders + " collision=upstream model=aim stored=1000,6400");
             StepChecks.run(world);
             PickaxeChecks.run(world);
             ElementiumToolChecks.run(world);
@@ -196,7 +209,7 @@ public final class AcceptanceProbe extends JavaPlugin {
             getLogger().info("CE_ACCEPT BREWERY recipes=20 infusable=15 spreader=true vial=4000,4 flask=8000,6 pendant=40000 speed_II=3/tick insufficient=held,expired unequipped=expired saved=true night_vision=385,305,304 feather_feet=2.5 absolution=cleared bloodthirst=daylight emptiness=priority");
             getLogger().info("CE_ACCEPT BOWS charge=20,10 durability=500 crystal=200,infinity=100 normal_arrow=retained special_ammo=preferred,consumed empty,insufficient,cancelled,legacy,twig_repair=ok");
             getLogger().info("CE_ACCEPT PICKAXES durability=720 speed=6.2,1 harvest=diamond migration=true torches=order,cooldown,offhand,wall,creative,cancel drops=normal,sneaking,silk,ore,last_use");
-            getLogger().info("CE_ACCEPT DEVICE_PLACEMENT avatar=4 torch=4 timer=1 wet,dry collision=passable");
+            getLogger().info("CE_ACCEPT DEVICE_PLACEMENT avatar=4 torch=4 timer=1 wet,dry collision=upstream");
             getLogger().info("CE_ACCEPT STEPS slabs=2 stairs=0 states=12 placement=bottom,top,double drops=2 waterlogged=true");
             var pots = PotChecks.run(world);
             var builder = BreweryChecks.createPlayer(world);

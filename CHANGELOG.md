@@ -2,6 +2,14 @@
 
 [English](CHANGELOG_EN.md)
 
+## 1.0.9 正式版 · 2026-12-31
+
+[普通版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9/CE-Botania-1.0.9.zip) · [自解压版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9/CE-Botania-1.0.9-AutoPack.zip) · [完整更新日志](docs/更新日志-2026-12-31.md)
+
+- 接入狂野之鼓、林冠之鼓、收集之鼓、远古之眼、末影监视者和生命灌注器。新增 5 个含水状态，核心包共 358 个状态。
+- 增加魔力检测和分配、魔力星、花格箱、机巧箱和旋转台。粘球草、勿落草、启命英和细胞方块接入产魔流程。
+- 四种发射器和原石花药台改用家具。支持自由瞄准、红石单发、短拖尾和花的工作光效。补齐 14 种设备碰撞。请一并升级插件与核心包并重新生成客户端资源包。
+
 ## 1.0.8 正式版 · 2026-12-30
 
 [普通版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.8/CE-Botania-1.0.8.zip) · [自解压版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.8/CE-Botania-1.0.8-AutoPack.zip) · [完整更新日志](docs/更新日志-2026-12-30.md)

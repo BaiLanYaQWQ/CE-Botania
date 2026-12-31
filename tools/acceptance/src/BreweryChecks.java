@@ -44,17 +44,15 @@ final class BreweryChecks {
         var ce = createPlayer(world);
         var player = ce.platformPlayer();
         var origin = site.clone().add(0, 0, 3);
-        var def = CraftEngineBlocks.byId(Key.of("botania", "mana_spreader"));
-        var north = def.variantProvider().states().stream()
-                .filter(s -> s.get(def.getProperty("facing")) == Direction.NORTH).findFirst().orElseThrow();
         check(CraftEngineBlocks.place(site, Key.of("botania", "brewery"), false), "place brewery");
         try {
-            check(site.getBlock().getCollisionShape().getBoundingBoxes().isEmpty(), "Brewery obstructs player");
-            check(CraftEngineBlocks.place(origin, north, false), "place spreader");
+            var boxes = site.getBlock().getCollisionShape().getBoundingBoxes();
+            check(boxes.size() == 1 && boxes.contains(new org.bukkit.util.BoundingBox(.375, .05, .375, .625, .95, .625)),
+                    "brewery collision " + boxes);
+            var spreader = DeviceChecks.spreader(origin, "mana_spreader");
             var storage = BukkitAdaptor.adapt(world).storageWorld();
             var entity = storage.getBlockEntityAtIfLoaded(pos(site));
             var brewery = entity.controller.get(BreweryController.class, 0);
-            var spreader = storage.getBlockEntityAtIfLoaded(pos(origin)).controller.get(SpreaderController.class, 0);
             check(brewery != null && brewery.insert(5000) == 0 && !brewery.offer(new ItemStack(Material.SUGAR)),
                     "idle or missing vessel accepted");
             check(click(ce, site, BotaniaItems.create("botania:vial")), "hand vessel");
@@ -107,7 +105,7 @@ final class BreweryChecks {
             }
             otherEffects(player);
         } finally {
-            CraftEngineBlocks.remove(origin.getBlock(), false);
+            DeviceChecks.removeSpreader(origin);
             CraftEngineBlocks.remove(site.getBlock(), false);
             world.getNearbyEntitiesByType(Item.class, site, 3).forEach(Item::remove);
         }

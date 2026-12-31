@@ -38,6 +38,18 @@ final class MachineCommands {
             sender.sendMessage("§cCraftEngine 未就绪");
             return;
         }
+        var spreader = SpreaderController.at(ceWorld, new BlockPos(x, y, z));
+        if (spreader != null) {
+            sender.sendMessage("§d发射器缓存：§f" + spreader.mana() + " / " + spreader.capacity()
+                    + " §7tick=" + spreader.ticks() + " 朝向=" + spreader.facingName());
+            return;
+        }
+        var apothecary = ApothecaryController.at(world.getBlockAt(x, y, z));
+        if (apothecary != null) {
+            sender.sendMessage("§6花药台：水 " + (apothecary.hasWater() ? "有" : "无")
+                    + "，投入 " + apothecary.items());
+            return;
+        }
         var entity = loadBlockEntity(ceWorld, world, x, y, z);
         if (entity == null) {
             sender.sendMessage("§7该坐标没有方块实体");
@@ -57,11 +69,6 @@ final class MachineCommands {
         if (pool != null) {
             sender.sendMessage("§a魔力池：§f" + pool.mana() + " / " + pool.capacity());
         }
-        var spreader = entity.controller.get(SpreaderController.class, 0);
-        if (spreader != null) {
-            sender.sendMessage("§d发射器缓存：§f" + spreader.mana() + " / " + spreader.capacity()
-                    + " §7tick=" + spreader.ticks() + " 朝向=" + spreader.facingName());
-        }
         var flower = entity.controller.get(FlowerController.class, 0);
         if (flower != null) {
             sender.sendMessage("§2花：§f" + flower.flowerId() + " §7魔力 §f" + flower.mana()
@@ -77,11 +84,7 @@ final class MachineCommands {
         if (daisy != null) {
             sender.sendMessage("§a纯洁雏菊：§7tick=" + daisy.ticks());
         }
-        var apothecary = entity.controller.get(ApothecaryController.class, 0);
-        if (apothecary != null) {
-            sender.sendMessage("§6花药台：水 " + (apothecary.hasWater() ? "有" : "无")
-                    + "，投入 " + apothecary.items());
-        }
+
     }
 
     /** {@code /botania manaset <x> <y> <z> <数量>}：直接给方块实体灌魔力（调试用）。 */
@@ -101,6 +104,12 @@ final class MachineCommands {
             sender.sendMessage("§cCraftEngine 未就绪");
             return;
         }
+        var spreader = SpreaderController.at(ceWorld, new BlockPos(x, y, z));
+        if (spreader != null) {
+            long accepted = spreader.insert(amount);
+            sender.sendMessage("§a灌入 " + accepted + "，发射器现在 " + spreader.mana());
+            return;
+        }
         var entity = loadBlockEntity(ceWorld, world, x, y, z);
         if (entity == null) {
             sender.sendMessage("§7该坐标没有方块实体");
@@ -110,13 +119,6 @@ final class MachineCommands {
         if (pool != null) {
             long accepted = pool.insert(amount);
             sender.sendMessage("§a灌入 " + accepted + "，池子现在 " + pool.mana());
-            return;
-        }
-        var spreader = entity.controller.get(
-                SpreaderController.class, 0);
-        if (spreader != null) {
-            spreader.insert(amount);
-            sender.sendMessage("§a灌入 " + amount + "，发射器现在 " + spreader.mana());
             return;
         }
         var altar = entity.controller.get(
@@ -199,13 +201,7 @@ final class MachineCommands {
         World world = Bukkit.getWorlds().get(0);
         var ceWorld = BukkitAdaptor
                 .adapt(world).storageWorld();
-        var entity = loadBlockEntity(ceWorld, world, x, y, z);
-        if (entity == null) {
-            sender.sendMessage("§7该坐标没有方块实体");
-            return;
-        }
-        var spreader = entity.controller.get(
-                SpreaderController.class, 0);
+        var spreader = SpreaderController.at(ceWorld, new BlockPos(x, y, z));
         if (spreader == null) {
             sender.sendMessage("§7这里不是魔力发射器");
             return;

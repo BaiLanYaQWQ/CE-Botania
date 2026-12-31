@@ -56,6 +56,10 @@ public final class BreweryBehavior extends BukkitBlockBehavior implements Entity
         var brewery = entity == null ? null : entity.controller.getAt(BreweryController.class, index);
         if (brewery == null) return InteractionResult.PASS;
         var hand = context.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.HAND : EquipmentSlot.OFF_HAND;
+        return use(player, hand, brewery);
+    }
+
+    static InteractionResult use(Player player, EquipmentSlot hand, BreweryController brewery) {
         var inventory = player.getInventory();
         var held = inventory.getItem(hand);
         if (held.isEmpty()) {

@@ -20,7 +20,7 @@ import net.momirealms.craftengine.libraries.nbt.CompoundTag;
  * <p>坐标和世界在 onLoad 时缓存一份：CE 的 {@code blockEntity()} 字段在方块实体
  * 被替换/重载的瞬间可能是 null，直接解引用会让 tick 永远进不来。</p>
  */
-public abstract class ManaBlockController extends BlockEntityController {
+public abstract class ManaBlockController extends BlockEntityController implements ManaReceiver {
 
     private static final String MANA_KEY = "mana";
 

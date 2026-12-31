@@ -1,13 +1,14 @@
 # 核心玩法方块（tools/gen_core_blocks.py 生成，改脚本重跑，勿手改）。
-# 载体规则见脚本头部注释：优先透明满块（玻璃），不够的退回音符盒。
+# 魔力池、符文祭坛使用无碰撞载体，由配套家具显示。
 
 blocks:
   botania:mana_pool:
     behavior:
       type: botania:mana_pool
     state:
-      state: "minecraft:oak_leaves[distance=2,persistent=true,waterlogged=false]"
-      model: botania:block/empty
+      auto_state:
+        type: sugar_cane
+        id: transparent
       transparent: true
       entity_culling: false
     settings:
@@ -46,61 +47,31 @@ blocks:
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/mana_spreader
-            display_transform: none
-            rotation: '0,180,0'
         east:
           state: "minecraft:oak_leaves[distance=4,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/mana_spreader
-            display_transform: none
-            rotation: '0,90,0'
         south:
           state: "minecraft:oak_leaves[distance=5,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/mana_spreader
-            display_transform: none
-            rotation: '0,0,0'
         west:
           state: "minecraft:oak_leaves[distance=6,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/mana_spreader
-            display_transform: none
-            rotation: '0,270,0'
         up:
           state: "minecraft:spruce_leaves[distance=2,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/mana_spreader
-            display_transform: none
-            rotation: '-90,0,0'
         down:
           state: "minecraft:spruce_leaves[distance=3,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/mana_spreader
-            display_transform: none
-            rotation: '90,0,0'
       variants:
         'facing=north':
           appearance: north
@@ -150,60 +121,31 @@ blocks:
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/elven_spreader
-            display_transform: none
-            rotation: '0,180,0'
         east:
           state: "minecraft:spruce_leaves[distance=5,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/elven_spreader
-            display_transform: none
-            rotation: '0,90,0'
         south:
           state: "minecraft:spruce_leaves[distance=6,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/elven_spreader
-            display_transform: none
         west:
           state: "minecraft:birch_leaves[distance=2,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/elven_spreader
-            display_transform: none
-            rotation: '0,270,0'
         up:
           state: "minecraft:birch_leaves[distance=3,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/elven_spreader
-            display_transform: none
-            rotation: '-90,0,0'
         down:
           state: "minecraft:birch_leaves[distance=4,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/elven_spreader
-            display_transform: none
-            rotation: '90,0,0'
       variants:
         'facing=north':
           appearance: north
@@ -254,60 +196,31 @@ blocks:
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/gaia_spreader
-            display_transform: none
-            rotation: '0,180,0'
         east:
           state: "minecraft:birch_leaves[distance=6,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/gaia_spreader
-            display_transform: none
-            rotation: '0,90,0'
         south:
           state: "minecraft:jungle_leaves[distance=2,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/gaia_spreader
-            display_transform: none
         west:
           state: "minecraft:jungle_leaves[distance=3,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/gaia_spreader
-            display_transform: none
-            rotation: '0,270,0'
         up:
           state: "minecraft:jungle_leaves[distance=4,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/gaia_spreader
-            display_transform: none
-            rotation: '-90,0,0'
         down:
           state: "minecraft:jungle_leaves[distance=5,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/gaia_spreader
-            display_transform: none
-            rotation: '90,0,0'
       variants:
         'facing=north':
           appearance: north
@@ -358,60 +271,31 @@ blocks:
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/redstone_spreader
-            display_transform: none
-            rotation: '0,180,0'
         east:
           state: "minecraft:acacia_leaves[distance=2,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/redstone_spreader
-            display_transform: none
-            rotation: '0,90,0'
         south:
           state: "minecraft:acacia_leaves[distance=3,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/redstone_spreader
-            display_transform: none
         west:
           state: "minecraft:acacia_leaves[distance=4,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/redstone_spreader
-            display_transform: none
-            rotation: '0,270,0'
         up:
           state: "minecraft:acacia_leaves[distance=5,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/redstone_spreader
-            display_transform: none
-            rotation: '-90,0,0'
         down:
           state: "minecraft:acacia_leaves[distance=6,persistent=true,waterlogged=false]"
           model: botania:block/empty
           transparent: true
           entity_culling: false
-          entity_renderer:
-            type: item_display
-            item: botania:render/redstone_spreader
-            display_transform: none
-            rotation: '90,0,0'
       variants:
         'facing=north':
           appearance: north
@@ -521,14 +405,11 @@ blocks:
     behavior:
       type: botania:runic_altar
     state:
-      state: "minecraft:cherry_leaves[distance=5,persistent=true,waterlogged=false]"
-      model: botania:block/empty
+      auto_state:
+        type: sugar_cane
+        id: transparent
       transparent: true
       entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/runic_altar
-        display_transform: none
     settings:
       support_shape: cobweb
       sounds:
@@ -555,14 +436,11 @@ blocks:
     behavior:
       type: botania:mana_pool
     state:
-      state: "minecraft:cherry_leaves[distance=6,persistent=true,waterlogged=false]"
-      model: botania:block/empty
+      auto_state:
+        type: sugar_cane
+        id: transparent
       transparent: true
       entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/diluted_pool
-        display_transform: none
     settings:
       support_shape: cobweb
       sounds:
@@ -589,14 +467,11 @@ blocks:
     behavior:
       type: botania:mana_pool
     state:
-      state: "minecraft:pale_oak_leaves[distance=2,persistent=true,waterlogged=false]"
-      model: botania:block/empty
+      auto_state:
+        type: sugar_cane
+        id: transparent
       transparent: true
       entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/fabulous_pool
-        display_transform: none
     settings:
       support_shape: cobweb
       sounds:
@@ -623,14 +498,11 @@ blocks:
     behavior:
       type: botania:mana_pool
     state:
-      state: "minecraft:pale_oak_leaves[distance=3,persistent=true,waterlogged=false]"
-      model: botania:block/empty
+      auto_state:
+        type: sugar_cane
+        id: transparent
       transparent: true
       entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/creative_pool
-        display_transform: none
     settings:
       support_shape: cobweb
       sounds:
@@ -653,3 +525,455 @@ blocks:
           entries:
             - type: item
               item: botania:creative_pool
+
+# 旧方块仅供存档迁移。四种发射器和花药台物品放置下方的家具。
+furniture:
+  botania:mana_spreader:
+    settings:
+      item: botania:mana_spreader
+      hit_times: 3
+      sounds:
+        place: minecraft:block.wood.place
+        break: minecraft:block.wood.break
+    behaviors:
+      - type: botania:mana_spreader
+    variants:
+      ground:
+        elements: []
+        hitboxes:
+          - type: shulker
+            scale: 0.75
+            position: '0,0.125,0'
+            peek: 0
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,0.5,0'
+      wall:
+        elements: []
+        hitboxes:
+          - type: shulker
+            scale: 0.75
+            position: '0,-0.375,0.5'
+            peek: 0
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,0,0.5'
+      ceiling:
+        elements: []
+        hitboxes:
+          - type: shulker
+            scale: 0.75
+            position: '0,-0.875,0'
+            peek: 0
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,-0.5,0'
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: furniture_item
+              item: botania:mana_spreader
+  botania:elven_spreader:
+    settings:
+      item: botania:elven_spreader
+      hit_times: 3
+      sounds:
+        place: minecraft:block.wood.place
+        break: minecraft:block.wood.break
+    behaviors:
+      - type: botania:mana_spreader
+    variants:
+      ground:
+        elements: []
+        hitboxes:
+          - type: shulker
+            scale: 0.75
+            position: '0,0.125,0'
+            peek: 0
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,0.5,0'
+      wall:
+        elements: []
+        hitboxes:
+          - type: shulker
+            scale: 0.75
+            position: '0,-0.375,0.5'
+            peek: 0
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,0,0.5'
+      ceiling:
+        elements: []
+        hitboxes:
+          - type: shulker
+            scale: 0.75
+            position: '0,-0.875,0'
+            peek: 0
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,-0.5,0'
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: furniture_item
+              item: botania:elven_spreader
+  botania:gaia_spreader:
+    settings:
+      item: botania:gaia_spreader
+      hit_times: 3
+      sounds:
+        place: minecraft:block.wood.place
+        break: minecraft:block.wood.break
+    behaviors:
+      - type: botania:mana_spreader
+    variants:
+      ground:
+        elements: []
+        hitboxes:
+          - type: shulker
+            scale: 0.75
+            position: '0,0.125,0'
+            peek: 0
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,0.5,0'
+      wall:
+        elements: []
+        hitboxes:
+          - type: shulker
+            scale: 0.75
+            position: '0,-0.375,0.5'
+            peek: 0
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,0,0.5'
+      ceiling:
+        elements: []
+        hitboxes:
+          - type: shulker
+            scale: 0.75
+            position: '0,-0.875,0'
+            peek: 0
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,-0.5,0'
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: furniture_item
+              item: botania:gaia_spreader
+  botania:redstone_spreader:
+    settings:
+      item: botania:redstone_spreader
+      hit_times: 3
+      sounds:
+        place: minecraft:block.wood.place
+        break: minecraft:block.wood.break
+    behaviors:
+      - type: botania:mana_spreader
+    variants:
+      ground:
+        elements: []
+        hitboxes:
+          - type: shulker
+            scale: 0.75
+            position: '0,0.125,0'
+            peek: 0
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,0.5,0'
+      wall:
+        elements: []
+        hitboxes:
+          - type: shulker
+            scale: 0.75
+            position: '0,-0.375,0.5'
+            peek: 0
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,0,0.5'
+      ceiling:
+        elements: []
+        hitboxes:
+          - type: shulker
+            scale: 0.75
+            position: '0,-0.875,0'
+            peek: 0
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,-0.5,0'
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: furniture_item
+              item: botania:redstone_spreader
+  botania:apothecary_default:
+    settings:
+      item: botania:apothecary_default
+      hit_times: 3
+      sounds:
+        place: minecraft:block.stone.place
+        break: minecraft:block.stone.break
+    behaviors:
+      - type: botania:petal_apothecary
+    variants:
+      ground:
+        elements:
+          - type: item_display
+            item: botania:render/apothecary_default
+            position: '0,0.5,0'
+        hitboxes:
+          - type: shulker
+            position: '0,0,0'
+            scale: 0.75
+            peek: 39
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,0.5,0'
+      water:
+        elements:
+          - type: item_display
+            item: botania:render/apothecary_default_water
+            position: '0,0.5,0'
+        hitboxes:
+          - type: shulker
+            position: '0,0,0'
+            scale: 0.75
+            peek: 39
+            interactive: true
+            interaction_entity: true
+            blocks_building: true
+        loot_spawn_offset: '0,0.5,0'
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: furniture_item
+              item: botania:apothecary_default
+
+  # 随机器加载的临时家具。交互、掉落和存档只由原方块持有。
+  botania:machine_body:
+    settings:
+      hit_times: 3
+    variants:
+      mana_pool:
+        elements:
+          - type: item_display
+            item: botania:render/mana_pool
+            position: '0,0.5,0'
+        hitboxes:
+          - {type: shulker, scale: 0.125, position: '0,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.375,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.375,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.375,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0.375,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0.375,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.375,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.375,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.375,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      mana_pool_full:
+        elements:
+          - type: item_display
+            item: botania:render/mana_pool_full
+            position: '0,0.5,0'
+        hitboxes:
+          - {type: shulker, scale: 0.125, position: '0,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.375,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.375,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.375,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0.375,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0.375,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.375,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.375,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.375,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      fabulous_pool:
+        elements:
+          - type: item_display
+            item: botania:render/fabulous_pool
+            position: '0,0.5,0'
+        hitboxes:
+          - {type: shulker, scale: 0.125, position: '0,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.375,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.375,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.375,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0.375,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0.375,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.375,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.375,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.375,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      fabulous_pool_full:
+        elements:
+          - type: item_display
+            item: botania:render/fabulous_pool_full
+            position: '0,0.5,0'
+        hitboxes:
+          - {type: shulker, scale: 0.125, position: '0,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.375,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.375,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.375,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0.375,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0.375,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.375,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.375,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.375,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      diluted_pool:
+        elements:
+          - type: item_display
+            item: botania:render/diluted_pool
+            position: '0,0.5,0'
+        hitboxes:
+          - {type: shulker, scale: 0.0625, position: '0,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '-0.46875,0.3125,-0.46875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '-0.46875,0.3125,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '-0.46875,0.3125,0.46875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '0,0.3125,-0.46875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '0,0.3125,0.46875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '0.46875,0.3125,-0.46875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '0.46875,0.3125,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '0.46875,0.3125,0.46875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      diluted_pool_full:
+        elements:
+          - type: item_display
+            item: botania:render/diluted_pool_full
+            position: '0,0.5,0'
+        hitboxes:
+          - {type: shulker, scale: 0.0625, position: '0,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '-0.46875,0.3125,-0.46875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '-0.46875,0.3125,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '-0.46875,0.3125,0.46875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '0,0.3125,-0.46875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '0,0.3125,0.46875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '0.46875,0.3125,-0.46875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '0.46875,0.3125,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.0625, position: '0.46875,0.3125,0.46875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      creative_pool:
+        elements:
+          - type: item_display
+            item: botania:render/creative_pool
+            position: '0,0.5,0'
+        hitboxes:
+          - {type: shulker, scale: 0.125, position: '0,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.5,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.5,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.5,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0.5,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0.5,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.5,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.5,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.5,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      creative_pool_full:
+        elements:
+          - type: item_display
+            item: botania:render/creative_pool_full
+            position: '0,0.5,0'
+        hitboxes:
+          - {type: shulker, scale: 0.125, position: '0,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.5,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.5,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.4375,0.5,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0.5,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0.5,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.5,-0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.5,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.4375,0.5,0.4375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      runic_altar:
+        elements:
+          - type: item_display
+            item: botania:render/runic_altar
+            position: '0,0.5,0'
+        hitboxes:
+          - {type: shulker, scale: 0.375, position: '-0.1875,0,-0.1875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '-0.1875,0,0.1875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0.1875,0,-0.1875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0.1875,0,0.1875', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '-0.3125,0.375,-0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '-0.3125,0.375,0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0.3125,0.375,-0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0.3125,0.375,0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      drum_wild:
+        elements: []
+        hitboxes:
+          - {type: shulker, scale: 0.625, position: '0,0.0625,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.625, position: '0,0.3125,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      drum_canopy:
+        elements: []
+        hitboxes:
+          - {type: shulker, scale: 0.625, position: '0,0.0625,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.625, position: '0,0.3125,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      drum_gathering:
+        elements: []
+        hitboxes:
+          - {type: shulker, scale: 0.625, position: '0,0.0625,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.625, position: '0,0.3125,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      forest_eye:
+        elements: []
+        hitboxes:
+          - {type: shulker, scale: 0.5, position: '0,0.25,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      spawner_claw:
+        elements: []
+        hitboxes:
+          - {type: shulker, scale: 0.125, position: '-0.3125,0,-0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.3125,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '-0.3125,0,0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0,-0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0,0,0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.3125,0,-0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.3125,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.125, position: '0.3125,0,0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      animated_torch:
+        elements: []
+        hitboxes:
+          - {type: shulker, scale: 0.375, position: '-0.3125,0,-0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '-0.3125,0,0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0.3125,0,-0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0.3125,0,0.3125', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      hourglass:
+        elements: []
+        hitboxes:
+          - {type: shulker, scale: 0.5, position: '0,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.5, position: '0,0.3125,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.5, position: '0,0.65,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      brewery:
+        elements: []
+        hitboxes:
+          - {type: shulker, scale: 0.25, position: '0,0.05,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.25, position: '0,0.25,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.25, position: '0,0.5,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.25, position: '0,0.7,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      avatar_x:
+        elements: []
+        hitboxes:
+          - {type: shulker, scale: 0.375, position: '0,0,-0.09375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0,0,0.09375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0,0.375,-0.09375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0,0.375,0.09375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0,0.6875,-0.09375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0,0.6875,0.09375', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+      avatar_z:
+        elements: []
+        hitboxes:
+          - {type: shulker, scale: 0.375, position: '-0.09375,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0.09375,0,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '-0.09375,0.375,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0.09375,0.375,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '-0.09375,0.6875,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}
+          - {type: shulker, scale: 0.375, position: '0.09375,0.6875,0', peek: 0, interactive: true, interaction_entity: true, blocks_building: false, can_be_hit_by_projectile: false}

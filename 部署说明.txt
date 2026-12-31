@@ -1,33 +1,33 @@
-CE-Botania 1.0.8
+CE-Botania 1.0.9
 
-安装前请停服，备份世界、玩家数据、旧插件和整个 CraftEngine 目录。使用 Java 25、Leaves 26.3 或兼容的 Paper 服务端以及 CraftEngine。本版在 Leaves 26.3 和 CE 26.9.2 上验收。保留 CraftEngine/cache/ 中的状态映射。在 CraftEngine/config.yml 启用 misc.delay-configuration-load，确保 block.serverside-blocks 容量覆盖本包的 353 个状态及服内其他包。
+安装前请停服，备份世界、玩家数据、旧插件和整个 CraftEngine 目录。使用 Java 25、Leaves 26.3 或兼容的 Paper 服务端以及 CraftEngine。本版在 Leaves 26.3 和 CE 26.9.2、26.12.1 上验收。保留 CraftEngine/cache/ 中的状态映射。在 CraftEngine/config.yml 启用 misc.delay-configuration-load，确保 block.serverside-blocks 容量覆盖本包的 358 个状态及服内其他包。
 
 只选一种版本安装，plugins/ 里只能有一个 CeBotania JAR。
 
 普通版
-放入 CE-Botania-1.0.8.jar。把旧 botania/ 目录移出 resources，再将 CE-Botania-pack.zip 解压到 plugins/CraftEngine/resources/botania/。确认 botania/ 下直接包含 pack.yml、configuration/、resourcepack/ 和 blueprint/。
+放入 CE-Botania-1.0.9.jar。把旧 botania/ 目录移出 resources，再将 CE-Botania-pack.zip 解压到 plugins/CraftEngine/resources/botania/。确认 botania/ 下直接包含 pack.yml、configuration/、resourcepack/ 和 blueprint/。
 
 自解压版 AutoPack
-放入 CE-Botania-1.0.8-AutoPack.jar。首次启动时会将内置 CE 包解压到上述目录。后续升级会先备份未修改的托管包，再整目录替换。发现手动安装的包或本地改动时保留原目录，控制台会显示 AutoPack PRESERVED。首次从旧版或普通版切换，请先把旧 botania/ 目录移出 resources，重启后对照备份合并自己的修改。保留 plugins/CeBotania/ 中的管理记录和备份。
+放入 CE-Botania-1.0.9-AutoPack.jar。首次启动时会将内置 CE 包解压到上述目录。后续升级会先备份未修改的托管包，再整目录替换。发现手动安装的包或本地改动时保留原目录，控制台会显示 AutoPack PRESERVED。首次从旧版或普通版切换，请先把旧 botania/ 目录移出 resources，重启后对照备份合并自己的修改。保留 plugins/CeBotania/ 中的管理记录和备份。
 
 可选包
 两版都附带 CE-Botania-floating-furniture.zip。要启用 36 种功能浮空花，另行解压至 plugins/CraftEngine/resources/botania_floating/，确保 pack.yml 位于该目录根部。更新前移走旧版浮空花试验包。
 
-启动后执行 ce workflow default，重新生成并分发客户端资源包。客户端需接受新包。升级旧存档后，下架的装饰会在区块或物品加载时迁移。回退时请完整还原升级前的备份。
+启动后执行 ce workflow default，重新生成并分发客户端资源包。客户端需接受新包。四种发射器与原石花药台在区块加载时转为家具，保留魔力、朝向、花绑定、水和投料。四种魔力池、符文祭坛、悬浮沙漏、活木化身、活化红石火把、植物酿造台、三种鼓、远古之眼和生命灌注器用核心包里的临时家具提供碰撞。原方块保留存档，请同时更新插件和核心包。下架的装饰会在区块或物品加载时迁移。回退时请完整还原升级前的备份。
 
 English
 
-Stop the server and back up worlds, player data, the plugin and CraftEngine. Use Java 25 and a compatible Paper server with CraftEngine. Tested on Leaves 26.3 with CraftEngine 26.9.2. Keep CraftEngine/cache/ and set misc.delay-configuration-load to true in CraftEngine/config.yml. Allow 353 Botania states plus all other packs in block.serverside-blocks.
+Stop the server and back up worlds, player data, the plugin and CraftEngine. Use Java 25 and a compatible Paper server with CraftEngine. Tested on Leaves 26.3 with CraftEngine 26.9.2 and 26.12.1. Keep CraftEngine/cache/ and set misc.delay-configuration-load to true in CraftEngine/config.yml. Allow 358 Botania states plus all other packs in block.serverside-blocks.
 
 Install only one CeBotania JAR in plugins/.
 
 Manual
-Install CE-Botania-1.0.8.jar. Move the old botania directory outside resources, then extract CE-Botania-pack.zip to plugins/CraftEngine/resources/botania/. It must directly contain pack.yml, configuration/, resourcepack/ and blueprint/.
+Install CE-Botania-1.0.9.jar. Move the old botania directory outside resources, then extract CE-Botania-pack.zip to plugins/CraftEngine/resources/botania/. It must directly contain pack.yml, configuration/, resourcepack/ and blueprint/.
 
 AutoPack
-Install CE-Botania-1.0.8-AutoPack.jar. It extracts the embedded pack at startup and backs up unmodified managed packs before replacing them on upgrade. AutoPack PRESERVED means that a manual installation or local edits were left untouched. When switching from an older or manual build, move the old botania directory out of resources before starting, then reapply your changes. Keep the management record and backups in plugins/CeBotania/.
+Install CE-Botania-1.0.9-AutoPack.jar. It extracts the embedded pack at startup and backs up unmodified managed packs before replacing them on upgrade. AutoPack PRESERVED means that a manual installation or local edits were left untouched. When switching from an older or manual build, move the old botania directory out of resources before starting, then reapply your changes. Keep the management record and backups in plugins/CeBotania/.
 
 Optional
 Both editions include CE-Botania-floating-furniture.zip. To enable the 36 functional floating flowers, remove any earlier trial pack and extract the ZIP separately into plugins/CraftEngine/resources/botania_floating/ with pack.yml at the root.
 
-Run ce workflow default after startup. Distribute the regenerated client resource pack and let players accept it. Retired decorations migrate as chunks and items load. Restore the full backup to roll back.
+Run ce workflow default after startup. Distribute the regenerated client resource pack and let players accept it. All four spreaders and the cobblestone apothecary convert to furniture on chunk load. Mana, aim, bindings, water and ingredients carry over. All four pools, the Runic Altar, Hovering Hourglass, Livingwood Avatar, Animated Torch, Botanical Brewery, three drums, Eye of the Ancients and Life Imbuer retain their saved blocks and use temporary furniture from the core pack for collision. Update the plugin and core pack together. Retired decorations migrate as chunks and items load. Restore the full backup to roll back.

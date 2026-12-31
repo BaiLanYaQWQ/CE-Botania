@@ -4,17 +4,17 @@
 
 # CeBotania — Recreating Botania on CraftEngine
 
-> **1.0.8 · Official release · December 30, 2026**
+> **1.0.9 · Official release · December 31, 2026**
 >
-> Use the Hovering Hourglass for timed redstone pulses and the Livingwood Avatar to cast with six rods. All 16 Tall Mystical Flowers now occupy two blocks. Both downloads include 36 optional functional floating flowers.
+> Use the three drums to harvest plants, shear sheep and milk cows. Two sensors provide redstone automation, and the Life Imbuer powers a spawner with mana. This release also brings free aiming for all four spreaders, three generating flowers and automated crafting.
 
-**Choose one edition** · [Manual ZIP](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.8/CE-Botania-1.0.8.zip) · [AutoPack ZIP](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.8/CE-Botania-1.0.8-AutoPack.zip) · [Installation](#installation)
+**Choose one edition** · [Manual ZIP](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9/CE-Botania-1.0.9.zip) · [AutoPack ZIP](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9/CE-Botania-1.0.9-AutoPack.zip) · [Installation](#installation)
 
-[English changelog](docs/CHANGELOG-2026-12-30-EN.md) · [中文更新日志](docs/更新日志-2026-12-30.md) · [All releases](CHANGELOG_EN.md)
+[English changelog](docs/CHANGELOG-2026-12-31-EN.md) · [中文更新日志](docs/更新日志-2026-12-31.md) · [All releases](CHANGELOG_EN.md)
 
 [中文](README.md) | English
 
-Previous updates · [2026-11-30](docs/CHANGELOG-2026-11-30-EN.md) · [2026-11-29](docs/CHANGELOG-2026-11-29-EN.md) · [2026-11-28](docs/CHANGELOG-2026-11-28-EN.md) · [2026-11-11](docs/CHANGELOG-2026-11-11-EN.md) · [2026-11-10](docs/CHANGELOG-2026-11-10-EN.md) · [2026-11-09](docs/CHANGELOG-2026-11-09-EN.md)
+Previous updates · [2026-12-30](docs/CHANGELOG-2026-12-30-EN.md) · [2026-11-30](docs/CHANGELOG-2026-11-30-EN.md) · [2026-11-29](docs/CHANGELOG-2026-11-29-EN.md) · [2026-11-28](docs/CHANGELOG-2026-11-28-EN.md) · [2026-11-11](docs/CHANGELOG-2026-11-11-EN.md) · [2026-11-10](docs/CHANGELOG-2026-11-10-EN.md) · [2026-11-09](docs/CHANGELOG-2026-11-09-EN.md)
 
 ---
 
@@ -48,6 +48,26 @@ From left to right, Manasteel, Elementium, Manaweave and Terrasteel.
 
 From left to right, Mana, Redstone, Elven and Gaia Spreaders.
 
+### Using the devices in 1.0.9
+
+- **Placement and aiming** — All four spreaders use CE furniture. Place one against a floor, wall or ceiling. Look down at least 75° to aim straight up or look up at least 75° to aim straight down. Both work while standing. At shallower angles the nozzle faces you in one of eight horizontal directions. Looking east and 70° down places a west-facing spreader. Sneak to place at the precise reverse angle of your line of sight. Hold a Wand of the Forest in your main hand and sneak-right-click the spreader, then sneak-right-click a target block. Selecting the same spreader again cancels. Sneak-right-click air to clear a selection or switch modes. In function mode, click the spreader surface while sneaking to fine-tune the angle. To bind a flower, select the flower first.
+- **Rotation and bursts** — Place a spreader above a Spreader Turntable. Right-click the turntable with the wand to cycle through 1–6 degrees per tick. Sneak-right-click to reverse. Redstone power pauses rotation. Mana and Gaia bursts glow green, Redstone bursts glow red and Elven bursts glow pink. Each translucent wisp has two fading points behind it. All three disappear on impact.
+- **Redstone Mana Spreader** — Each rising edge attempts one 160-mana shot, even without a receiver. Holding power does not repeat the shot. An edge is skipped if mana is low or a burst is still in flight. Cycle the signal again when ready.
+- **Petal Apothecary** — Place the cobblestone basin on the ground. Right-click with a water bucket, then with ingredients and seeds. Sneak-right-click with an empty hand to retrieve the last item. Crafting ejects the result and drains the basin. Existing basins convert to CE furniture as chunks load, keeping water and ingredients.
+- **Generating flowers** — Endoflames emit flames while working. Hydroangeas and Thermalilies emit blue and red wisps. Stored mana increases the chance of a sparkle, with at most one custom sprite per flower.
+- **Narslimmus** — Every five ticks it eats at most one slime that spawned naturally in a slime chunk. Sizes 1, 2 and 4 yield 2,400, 4,800 and 19,200 mana. Spawners and splits do not count. Keep a spreader nearby because the flower still eats when full.
+- **Shulk Me Not** — Empty its buffer first. A shulker and its hostile target must both be less than eight blocks from the flower’s center. When the target levitates, the flower consumes both for 75,000 mana.
+- **Dandelifeon and Cellular Blocks** — Place cells at flower level and power the flower with redstone. Its default 25×25 field advances every ten ticks. Three neighbors produce a birth, and two or three keep a cell alive. Guide births into empty spaces in the central 3×3 to earn 60 mana per generation, up to a buffer of 50,000. Cut power to pause. Recover blocks with Silk Touch.
+- **Mana Pools and Runic Altar** — CE furniture renders all four basins and the altar. The original blocks store mana, sparks and ingredients. Pools have separate rims and recessed floors and show a liquid surface when charged. Breaking an unfinished altar refunds its ingredients and any livingrock on top.
+- **Device collision** — The Hovering Hourglass, Livingwood Avatar, Animated Torch and Botanical Brewery also use CE furniture for collision. Place them with the same items and keep existing redstone and hopper connections.
+- **Monitoring and distribution** — A real burst passing through a Mana Detector triggers a four-tick signal at strength 15. A Mana Distributor splits the burst evenly among non-full pools at its horizontal sides, rounding down. A Manastar monitors the total mana in neighboring pools. Blue indicates a gain and red a loss. Mana Voids can absorb bursts directly.
+- **Automation** — An Open Crate drops items straight down. Redstone delays flower pickup by 200 ticks. Feed a Crafty Crate from a hopper in crafting grid order. Apply a pattern or use placeholders to leave gaps. Filling all open slots crafts automatically. Right-click with the wand to try crafting early or eject unmatched ingredients. Blocked crates retain their contents.
+- **Drums** — Aim a Redstone Mana Spreader at a drum and pulse it. The Drum of the Wild harvests up to 32 plants within 12 blocks horizontally and 3 vertically. The Drum of the Canopy clears up to 48 leaves or vines within 9 horizontally and 7 vertically. The Drum of the Gathering affects animals within 10 blocks and shears up to five per burst. Drop buckets at the feet of adult cows, mooshrooms or goats for milk, or bowls by mooshrooms for stew. An unpowered Bergamute protects targets within four blocks of the flower.
+- **Eye of the Ancients** — A comparator reads the animal count within six blocks, capped at 15. Sneak-right-click with a Wand of the Forest in your main hand to cycle through all animals, adults and babies. A dispenser facing the eye can also use a wand to change modes.
+- **Ender Overseer** — Looking at the block within 64 blocks produces a redstone signal of 15. Glass allows sight through it. A solid wall, a carved pumpkin helmet or spectator mode prevents activation.
+- **Life Imbuer** — Place it directly above a vanilla spawner and supply mana bursts. It spends six mana per working tick when no nearby player activates the spawner. It stops requesting mana at 160 and accepts bursts already in flight up to 480. The chunk must be ticking entities and stays subject to normal unloading.
+- **Upgrading** — Stop the server and back up the world. Update the plugin and core CE pack together, keep the CE cache and regenerate the client pack. Legacy spreaders convert when chunks load, retaining mana, facing and flower bindings. Of the 358 registered block states, 24 are reserved for old spreaders and two for old apothecaries. Existing furniture keeps its aim until you realign it with the wand.
+
 ![Mana Pool, Runic Altar and Petal Apothecary](assets/readme/mana-devices.png)
 
 From left to right, Mana Pool, Runic Altar and Petal Apothecary.
@@ -79,9 +99,9 @@ Forge (mod) to Paper (plugin) and claims no rights over the original assets.
 | Mystical flower worldgen | ✅ | 16 colours, scattered on grass in new chunks |
 | Harvesting single-block mystical flowers | ✅ | 2–3 petals of matching colour; shears drop the whole flower |
 | Petal apothecary | ✅ | Fill with water → insert → output drops; **44 recipes**, one apothecary crafts them all |
-| Generating flowers | ✅ | **10 types**; Endoflame now burns continuously (one coal = 800 mana over 40 s) |
+| Generating flowers | ✅ | **13 types**. One coal fuels an Endoflame for 40 seconds and produces 800 mana. |
 | Functional flowers | ✅ | **20 types**, costs and intervals aligned with upstream |
-| Mana spreader | ✅ | Six directions, 16-block scan, relay chains, adjacent pool extraction and four variants with distinct mana parameters |
+| Mana spreader | ✅ | 16-block scan, relay chains, adjacent pool extraction and four variants. Aim horizontally, vertically or at any angle |
 | Mana pool | ✅ | Normal and fabulous pools store 1,000,000 mana and diluted pools store 10,000. Creative pools stay at 1,000,000 while supplying mana. |
 | Mana Tablet | ✅ | Craft with eight livingrock around a mana pearl or mana diamond. Drop the tablet into a pool to empty it. Sneak-use the Wand of the Forest on the pool to reverse the flow. Each tablet stores 500,000 mana and transfers up to 1,000 per tick without bellows. A charged tablet in the inventory or offhand can absorb durability damage once compatible equipment runs out of its own mana. |
 | Mana Mirror | ✅ | Sneak-use the mirror on a pool to bind it. Gear can draw from the bound pool through a mirror in the inventory or offhand, including across dimensions. A withdrawal can load the pool’s saved chunk. Dropped mirrors do not exchange mana with pools. |
@@ -96,7 +116,7 @@ Forge (mod) to Paper (plugin) and claims no rights over the original assets.
 | **Spark system** | ✅ | Installs on pools/altars/plates, 16-block radius, particles only on transfer |
 | Lightweight decorations | ✅ | Livingrock and livingwood slabs, plus all 16 colours of potted mystical flowers with vanilla pot collision. |
 
-**The 1.0.8 lightweight pack** includes 280 blocks, 848 item definitions (including render items), 438 CraftEngine recipes and 61 tag groups. The optional pack adds 36 furniture items and recipes.
+**The 1.0.9 lightweight pack** includes 280 blocks, 862 item definitions (including render items), 438 CraftEngine recipes and 61 tag groups. The optional pack adds 36 furniture items and recipes.
 
 ### Hourglass and avatar
 
@@ -159,18 +179,18 @@ Both editions are written to `dist/ce-botania-latest/` with identical gameplay a
 
 | Archive | Contents |
 | --- | --- |
-| `CE-Botania-1.0.8.zip` | Regular JAR, separate `CE-Botania-pack.zip`, optional floating flowers and installation notes |
-| `CE-Botania-1.0.8-AutoPack.zip` | AutoPack JAR with embedded core resources, optional floating flowers and installation notes |
+| `CE-Botania-1.0.9.zip` | Regular JAR, separate `CE-Botania-pack.zip`, optional floating flowers and installation notes |
+| `CE-Botania-1.0.9-AutoPack.zip` | AutoPack JAR with embedded core resources, optional floating flowers and installation notes |
 
 ## Installation
 
 1. Stop the server. Back up worlds, player data, plugins and CraftEngine. Preserve `CraftEngine/cache/`. When upgrading from 1.0.7 or switching editions, move the previous `botania/` outside CE's `resources/`.
-2. Install CraftEngine. Set `misc.delay-configuration-load: true` in its `config.yml`. Allow **353 Botania block states** in `block.serverside-blocks`, plus the requirements of other packs.
+2. Install CraftEngine. Set `misc.delay-configuration-load: true` in its `config.yml`. Allow **358 Botania block states** in `block.serverside-blocks`, plus the requirements of other packs.
 3. Put **one CeBotania JAR** in `plugins/`. For the manual edition, extract `CE-Botania-pack.zip` into `plugins/CraftEngine/resources/botania/` with `pack.yml` at its root. AutoPack installs the pack on first startup and backs up unchanged managed packs before replacing them on upgrade. If you see `AutoPack PRESERVED`, a manual installation or local edits were left intact. Stop the server, move that directory outside resources, restart, then merge your changes from the backup.
 4. Optionally extract `CE-Botania-floating-furniture.zip` to `plugins/CraftEngine/resources/botania_floating/`. Remove any earlier trial pack first. Craft a floating flower by placing a functional flower, Pasture Seeds and dirt in one column from top to bottom.
 5. Start the server and run `ce workflow default` in the console. Distribute the regenerated client resource pack.
 
-Old decorations are [migrated](plugin/src/main/resources/data/retired_blocks.json) as chunks, inventories and items load. Appearance can change. Restore the full backup to roll back. Walk-through interaction outlines and vanilla display effects may differ from the mod.
+Old decorations are [migrated](plugin/src/main/resources/data/retired_blocks.json) as chunks, inventories and items load. Appearance can change. Restore the full backup to roll back. In 1.0.9, CE furniture approximates player collision with groups of hitboxes. The server uses full block geometry for dropped items. Vanilla display effects may differ from the mod.
 
 ## Acceptance tests
 

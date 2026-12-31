@@ -105,7 +105,7 @@ public final class FunctionalFlowers {
         var center = self.getLocation().add(.5, .5, .5);
         for (var tag : world.getNearbyEntitiesByType(Item.class, center, .5, .5, .5)) {
             var stack = tag.getItemStack();
-            if (stack.getType() != Material.NAME_TAG || tag.getTicksLived() < 5) continue;
+            if (stack.getType() != Material.NAME_TAG || tag.getTicksLived() < 5 || !FlowerLogic.available(tag, 60)) continue;
             var name = stack.getItemMeta().customName();
             if (name == null) continue;
             boolean changed = false;
@@ -115,7 +115,7 @@ public final class FunctionalFlowers {
                     living.customName(name);
                     if (living instanceof org.bukkit.entity.Mob mob) mob.setRemoveWhenFarAway(false);
                     changed = true;
-                } else if (e instanceof Item item) {
+                } else if (e instanceof Item item && FlowerLogic.available(item, 60)) {
                     var target = item.getItemStack();
                     if (name.equals(target.getItemMeta().customName())) continue;
                     target.editMeta(meta -> meta.customName(name));
@@ -233,7 +233,7 @@ public final class FunctionalFlowers {
     private static long collectItems(World world, Block self, int radius) {
         var center = self.getLocation().add(0.5, 0.5, 0.5);
         for (Entity entity : world.getNearbyEntities(center, radius, radius, radius)) {
-            if (!(entity instanceof Item item)) {
+            if (!(entity instanceof Item item) || !FlowerLogic.available(item, 60)) {
                 continue;
             }
             var stack = item.getItemStack();
@@ -372,7 +372,7 @@ public final class FunctionalFlowers {
         var random = ThreadLocalRandom.current();
         var center = self.getLocation().add(0.5, 0.5, 0.5);
         for (Entity entity : world.getNearbyEntities(center, radius, radius, radius)) {
-            if (!(entity instanceof Item item)) {
+            if (!(entity instanceof Item item) || !FlowerLogic.available(item, 60)) {
                 continue;
             }
             ItemStack stack = item.getItemStack();
@@ -455,7 +455,7 @@ public final class FunctionalFlowers {
         var center = self.getLocation().add(0.5, 0.5, 0.5);
         boolean moved = false;
         for (Entity entity : world.getNearbyEntities(center, radius, radius, radius)) {
-            if (!(entity instanceof Item item)) {
+            if (!(entity instanceof Item item) || !FlowerLogic.available(item, 0)) {
                 continue;
             }
             var push = item.getLocation().toVector().subtract(center.toVector());
@@ -621,7 +621,7 @@ public final class FunctionalFlowers {
     private static long teleportItems(World world, Block self, int radius) {
         var center = self.getLocation().add(0.5, 0.5, 0.5);
         for (Entity entity : world.getNearbyEntities(center, radius, radius, radius)) {
-            if (!(entity instanceof Item item)) {
+            if (!(entity instanceof Item item) || !FlowerLogic.available(item, 60)) {
                 continue;
             }
             var stack = item.getItemStack();

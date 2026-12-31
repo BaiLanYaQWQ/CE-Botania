@@ -9,7 +9,7 @@ import net.momirealms.craftengine.core.world.CEWorld;
 final class ManaPoolModifiers {
 
     private static final Key MANA_VOID = Key.of("botania", "mana_void");
-    private static final Direction[] HORIZONTAL = {
+    static final Direction[] HORIZONTAL = {
             Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST
     };
 

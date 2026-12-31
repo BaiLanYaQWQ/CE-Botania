@@ -1668,6 +1668,94 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.avatar>'
 
+  botania:render/ender_eye_block_powered:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/ender_eye_block_powered
+    data:
+      item_name: '<!i><white><lang:botania.block.ender_eye_block>'
+
+  botania:render/mana_detector_powered:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/mana_detector_powered
+    data:
+      item_name: '<!i><white><lang:botania.block.mana_detector>'
+
+  botania:render/crafty_crate_1_1:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/crafty_crate_1_1
+    data:
+      item_name: '<!i><white><lang:botania.block.crafty_crate>'
+
+  botania:render/crafty_crate_1_2:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/crafty_crate_1_2
+    data:
+      item_name: '<!i><white><lang:botania.block.crafty_crate>'
+
+  botania:render/crafty_crate_1_3:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/crafty_crate_1_3
+    data:
+      item_name: '<!i><white><lang:botania.block.crafty_crate>'
+
+  botania:render/crafty_crate_2_1:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/crafty_crate_2_1
+    data:
+      item_name: '<!i><white><lang:botania.block.crafty_crate>'
+
+  botania:render/crafty_crate_2_2:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/crafty_crate_2_2
+    data:
+      item_name: '<!i><white><lang:botania.block.crafty_crate>'
+
+  botania:render/crafty_crate_2_3:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/crafty_crate_2_3
+    data:
+      item_name: '<!i><white><lang:botania.block.crafty_crate>'
+
+  botania:render/crafty_crate_3_1:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/crafty_crate_3_1
+    data:
+      item_name: '<!i><white><lang:botania.block.crafty_crate>'
+
+  botania:render/crafty_crate_3_2:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/crafty_crate_3_2
+    data:
+      item_name: '<!i><white><lang:botania.block.crafty_crate>'
+
+  botania:render/crafty_crate_donut:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/crafty_crate_donut
+    data:
+      item_name: '<!i><white><lang:botania.block.crafty_crate>'
+
   botania:render/apothecary_default_water:
     material: paper
     model:
@@ -1683,6 +1771,30 @@ items:
       path: botania:block/mana_pool_full
     data:
       item_name: '<!i><white><lang:botania.block.mana_pool>'
+
+  botania:render/diluted_pool_full:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/diluted_pool_full
+    data:
+      item_name: '<!i><white><lang:botania.block.diluted_pool>'
+
+  botania:render/fabulous_pool_full:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/fabulous_pool_full
+    data:
+      item_name: '<!i><white><lang:botania.block.fabulous_pool>'
+
+  botania:render/creative_pool_full:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/creative_pool_full
+    data:
+      item_name: '<!i><white><lang:botania.block.creative_pool>'
 
   botania:render/alfheim_portal:
     material: paper

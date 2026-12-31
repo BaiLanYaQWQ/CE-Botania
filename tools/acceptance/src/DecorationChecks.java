@@ -138,6 +138,11 @@ final class DecorationChecks {
                     // Recent lightweight test installations have already removed every retired ID.
                     var at = new org.bukkit.Location(world, 48*16 + 1, world.getMaxHeight() - 26, 48*16 + 3);
                     if (seed) {
+                        int index = 0;
+                        for (var id : List.of("drum_wild", "drum_canopy", "drum_gathering", "forest_eye", "ender_eye_block", "spawner_claw")) {
+                            check(CraftEngineBlocks.place(at.clone().add(index++ * 2, 0, 3), Key.of("botania", id), false),
+                                    "legacy " + id);
+                        }
                         var fixtures = List.of("hourglass", "avatar", "animated_torch", "red_double_flower", "red_double_flower");
                         for (int i = 0; i < fixtures.size(); i++) {
                             var b = at.getBlock().getRelative(i*2, 0, 0);
@@ -145,7 +150,77 @@ final class DecorationChecks {
                             check(CraftEngineBlocks.place(b.getLocation(), Key.of("botania:" + fixtures.get(i)), false), "legacy device");
                         }
                         at.getBlock().getRelative(8, 1, 0).setType(Material.STONE);
-                    } else DeviceChecks.verifyUpgrade(world, at);
+                        var machines = List.of("mana_detector", "mana_distributor", "mana_void", "turntable",
+                                "open_crate", "crafty_crate", "manastar");
+                        for (int i = 0; i < machines.size(); i++) {
+                            var block = at.getBlock().getRelative(i * 2, 0, 6);
+                            block.getRelative(0, -1, 0).setType(i == 3 ? Material.REDSTONE_BLOCK : Material.DIRT);
+                            check(CraftEngineBlocks.place(block.getLocation(), Key.of("botania:" + machines.get(i)), false),
+                                    "legacy " + machines.get(i));
+                        }
+                        check(CraftEngineBlocks.place(at.clone().add(6, 1, 6), Key.of("botania:mana_spreader"), false),
+                                "legacy rotating spreader");
+                        // Use only 1.0.8 entry points while the probe runs on the old plugin.
+                        check(CraftEngineBlocks.place(at.clone().add(6, 0, 11), Key.of("botania:cell_block"), false), "legacy cell");
+                        // Keep the charged spark out of transfer range of the altar and spreaders.
+                        var poolAt = at.clone().add(10, 9, 11);
+                        check(CraftEngineBlocks.place(poolAt, Key.of("botania:mana_pool"), false), "legacy pool");
+                        var pool = BukkitAdaptor.adapt(world).storageWorld().getBlockEntityAtIfLoaded(
+                                new BlockPos(poolAt.getBlockX(), poolAt.getBlockY(), poolAt.getBlockZ())).controller
+                                .get(ManaPoolController.class, 0);
+                        pool.setMana(23456);
+                        pool.toggleTransferMode();
+                        pool.installSpark();
+                        var altarAt = at.clone().add(13, 0, 11);
+                        check(CraftEngineBlocks.place(altarAt, Key.of("botania:runic_altar"), false), "legacy altar");
+                        var altar = BukkitAdaptor.adapt(world).storageWorld().getBlockEntityAtIfLoaded(
+                                new BlockPos(altarAt.getBlockX(), altarAt.getBlockY(), altarAt.getBlockZ())).controller
+                                .get(net.bailanya.cebotania.block.RunicAltarController.class, 0);
+                        for (var id : List.of("rune_earth", "rune_winter", "mana_diamond", "mana_diamond")) {
+                            check(altar.addItem(BotaniaItems.create("botania:" + id)), "legacy ingredient");
+                        }
+                        check(altar.insert(5001) == 5001, "legacy altar charge");
+                        var dry = at.clone().add(0, 0, 11);
+                        var wet = dry.clone().add(2, 0, 0);
+                        check(CraftEngineBlocks.place(dry, Key.of("botania:apothecary_default"), false), "legacy basin");
+                        check(CraftEngineBlocks.place(wet, Key.of("botania:apothecary_default_water"), false), "legacy water");
+                        var basin = BukkitAdaptor.adapt(world).storageWorld().getBlockEntityAtIfLoaded(
+                                new BlockPos(wet.getBlockX(), wet.getBlockY(), wet.getBlockZ())).controller
+                                .get(net.bailanya.cebotania.block.ManaBlockController.class, 0);
+                        var contents = new net.momirealms.craftengine.libraries.nbt.CompoundTag();
+                        var petals = new net.momirealms.craftengine.libraries.nbt.CompoundTag();
+                        petals.putByte("water", (byte) 1);
+                        petals.putString("items", "botania:white_petal,botania:red_petal");
+                        contents.put("cebotania:apothecary", petals);
+                        basin.loadCustomData(contents);
+                        basin.blockEntity().world.blockEntityChanged(basin.blockEntity().pos);
+                        int n = 0;
+                        for (var name : List.of("mana_spreader", "redstone_spreader", "elven_spreader", "gaia_spreader")) {
+                            var site = at.clone().add(3 * n++, 0, 15);
+                            var def = CraftEngineBlocks.byId(Key.of("botania", name));
+                            var west = def.variantProvider().states().stream()
+                                    .filter(s -> s.get(def.getProperty("facing")) == net.momirealms.craftengine.core.util.Direction.WEST)
+                                    .findFirst().orElseThrow();
+                            check(CraftEngineBlocks.place(site, west, false), "legacy " + name);
+                            var device = BukkitAdaptor.adapt(world).storageWorld().getBlockEntityAtIfLoaded(
+                                    new BlockPos(site.getBlockX(), site.getBlockY(), site.getBlockZ())).controller
+                                    .get(net.bailanya.cebotania.block.ManaBlockController.class, 0);
+                            var tag = new net.momirealms.craftengine.libraries.nbt.CompoundTag();
+                            var data = new net.momirealms.craftengine.libraries.nbt.CompoundTag();
+                            data.putString("bound", "1,2,3");
+                            tag.put("cebotania:spreader", data);
+                            device.loadCustomData(tag);
+                            check(device.insert(900 + n) == 900 + n, "legacy charge " + name);
+                        }
+                    } else {
+                        EcologyChecks.verifyUpgrade(plugin, at.clone().add(0,0,3));
+                        MachineBodyChecks.verifyUpgrade(plugin, at);
+                        GardenChecks.verifyUpgrade(plugin, at.clone().add(6, 0, 11));
+                        ApothecaryChecks.verifyUpgrade(plugin, at.clone().add(0, 0, 11));
+                        DeviceChecks.verifyUpgrade(world, at);
+                        AutomationChecks.verifyUpgrade(world, at.clone().add(0, 0, 6));
+                        plugin.getLogger().info("CE_ACCEPT AUTOMATION_SAVE restored=7 crate=pattern,stack turntable=speed,angle");
+                    }
                     plugin.getLogger().info("CE_ACCEPT DEVICE_SAVE mode=" + (seed ? "seed" : "verify"));
                     finish.accept(null);
                     return;

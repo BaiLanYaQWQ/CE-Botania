@@ -34,6 +34,17 @@ public class DeviceBehavior extends WaterloggedBlockBehavior implements EntityBl
     private int index;
 
     public static void register() {
+        AutomationBehavior.register();
+        for (var kind : DrumController.Kind.values()) {
+            BlockBehaviors.register(Key.of("botania", kind.id), (block, section) ->
+                    new DeviceBehavior(block, BlockBehaviorFactory.getProperty(section.path(), block, "waterlogged", Boolean.class),
+                            entity -> new DrumController(entity, kind)));
+        }
+        BlockBehaviors.register(Key.of("botania:forest_eye"), (block, section) ->
+                new AnimalCounter(block, BlockBehaviorFactory.getProperty(section.path(), block, "waterlogged", Boolean.class)));
+        BlockBehaviors.register(Key.of("botania:spawner_claw"), (block, section) ->
+                new DeviceBehavior(block, BlockBehaviorFactory.getProperty(section.path(), block, "waterlogged", Boolean.class),
+                        LifeImbuerController::new));
         BlockBehaviors.register(BifrostBehavior.KEY, (block, section) -> new BifrostBehavior(block));
         BlockBehaviors.register(Key.of("botania:hourglass"), (block, section) ->
                 new Hourglass(block, BlockBehaviorFactory.getProperty(section.path(), block, "waterlogged", Boolean.class)));
@@ -53,12 +64,18 @@ public class DeviceBehavior extends WaterloggedBlockBehavior implements EntityBl
         if (block == null) return;
         var state = CraftEngineBlocks.getCustomBlockState(block);
         if (state == null || state.isEmpty()) return;
-        var behavior = state.behavior().getFirst(DeviceBehavior.class);
-        if (behavior == null) return;
+        if (state.behavior().getFirst(DeviceBehavior.class) == null
+                && state.behavior().getFirst(AutomationBehavior.class) == null) return;
         var world = BukkitAdaptor.adapt(block.getWorld()).storageWorld();
         if (world == null) return;
         var pos = new BlockPos(block.getX(), block.getY(), block.getZ());
-        var device = behavior.controller(world.getBlockEntityAtIfLoaded(pos));
+        var entity = world.getBlockEntityAtIfLoaded(pos);
+        if (entity == null) return;
+        var device = entity.controller.get(DeviceController.class, 0);
+        if (device instanceof ForestEyeController eye) player.sendActionBar(eye.status());
+        if (device instanceof LifeImbuerController claw) player.sendActionBar(Component.text("生命灌注器  " + claw.mana() + " 魔力"));
+        if (device instanceof TurntableController table) player.sendActionBar(table.status());
+        if (device instanceof CrateController crate) player.sendActionBar(crate.status());
         if (device instanceof HourglassController timer) player.sendActionBar(timer.status());
         if (device instanceof AnimatedTorchController torch) player.sendActionBar(torch.status());
         if (device instanceof AvatarController avatar) {
@@ -96,12 +113,23 @@ public class DeviceBehavior extends WaterloggedBlockBehavior implements EntityBl
     }
 
     @Override public InteractionResult useOnBlock(UseOnContext ctx, ImmutableBlockState state) {
+        return interact(ctx, controller(ctx.getLevel().storageWorld().getBlockEntityAtIfLoaded(ctx.getClickedPos())));
+    }
+
+    static InteractionResult interact(UseOnContext ctx, DeviceController device) {
         if (ctx.getPlayer() == null || !(ctx.getPlayer().platformPlayer() instanceof Player player)
                 || player.getGameMode() == GameMode.SPECTATOR) return InteractionResult.PASS;
-        var device = controller(ctx.getLevel().storageWorld().getBlockEntityAtIfLoaded(ctx.getClickedPos()));
         var hand = ctx.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.HAND : EquipmentSlot.OFF_HAND;
         return device != null && device.interact(player, hand, player.getInventory().getItem(hand))
                 ? InteractionResult.SUCCESS_AND_CANCEL : InteractionResult.PASS;
+    }
+
+    public static final class AnimalCounter extends DeviceBehavior {
+        AnimalCounter(BlockDefinition block, Property<Boolean> wet) { super(block, wet, ForestEyeController::new); }
+        @Override public boolean hasAnalogOutputSignal(Object block, Object[] args) { return true; }
+        @Override public int getAnalogOutputSignal(Object block, Object[] args) {
+            return at(args) instanceof ForestEyeController eye ? eye.comparatorSignal() : 0;
+        }
     }
 
     public static class SignalDevice extends DeviceBehavior {
