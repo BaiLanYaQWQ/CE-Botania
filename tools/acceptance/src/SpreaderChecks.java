@@ -9,6 +9,7 @@ import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import org.bukkit.Location;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.World;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.TextDisplay;
@@ -17,8 +18,7 @@ import net.bailanya.cebotania.block.FlowerController;
 import net.bailanya.cebotania.core.BotaniaRuntime;
 import net.momirealms.craftengine.bukkit.api.CraftEngineFurniture;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
-import net.momirealms.craftengine.bukkit.api.event.FurnitureInteractEvent;
-import net.momirealms.craftengine.bukkit.entity.furniture.BukkitFurniture;
+import net.bailanya.cebotania.block.LegacyFurniture;
 import net.momirealms.craftengine.bukkit.plugin.user.BukkitServerPlayer;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
 import net.momirealms.craftengine.core.world.BlockHitResult;
@@ -92,20 +92,13 @@ final class SpreaderChecks {
                 var result = CraftEngineItems.byId(id).behavior().useOnBlock(use);
                 check(result.success() && player.getInventory().getItemInMainHand().isEmpty(), "place " + id + " " + face + " " + result);
                 var device = placedSpreader(site);
-                if (device == null) {
-                    var nearby = world.getNearbyEntities(center, 2, 2, 2).stream().filter(CraftEngineFurniture::isFurniture)
-                            .map(CraftEngineFurniture::getLoadedFurnitureByMetaEntity)
-                            .map(f -> f.location() + " " + f.hitboxes().getFirst().part(0).aabb()).toList();
-                    throw new IllegalStateException("No controller " + face + " " + center + " " + nearby);
-                }
+                check(device != null && CraftEngineBlocks.isCustomBlock(block), "未放置发射器方块 " + id + face);
+                checkShape(site);
                 var expected = sample.aim();
                 check(device.aim().distance(expected) < .0001, "placement " + sample + " " + device.aim());
                 player.setSneaking(false);
-                var box = device.furniture().hitboxes().getFirst().part(0).aabb();
-                check(Math.abs(box.minX - center.x() + .375) < .001 && Math.abs(box.minY - center.y() + .375) < .001
-                        && Math.abs(box.minZ - center.z() + .375) < .001, "off-center " + face + " " + box);
                 support.setType(Material.AIR);
-                check(block.isEmpty() && placedSpreader(site) == device, "removed with support " + face);
+                check(CraftEngineBlocks.isCustomBlock(block) && placedSpreader(site) == device, "removed with support " + face);
                 if (Math.abs(expected.getY()) == 1) {
                     check(device.facingName().equals(expected.getY() > 0 ? "上" : "下"), "vertical label " + sample);
                     var saved = new CompoundTag();
@@ -118,7 +111,7 @@ final class SpreaderChecks {
                     shootPlaced(site, device, expected);
                     aimAndShoot(player, site, device);
                 }
-                CraftEngineFurniture.remove(device.furniture(), true, true);
+                check(player.breakBlock(block), "生存拆除 " + id);
                 var items = world.getNearbyEntitiesByType(Item.class, center, 1.3);
                 check(items.size() == 1 && items.iterator().next().getItemStack().getAmount() == 1
                         && BotaniaItems.isAny(items.iterator().next().getItemStack(), id), "drop " + id + " " + items);
@@ -129,7 +122,7 @@ final class SpreaderChecks {
             }
         }
         flowerSupply(site);
-        plugin.getLogger().info("CE_ACCEPT SPREADER_FURNITURE placements=" + count
+        plugin.getLogger().info("CE_ACCEPT SPREADER_BLOCK placements=" + count
                 + " east_down=west vertical=up,down boundary=74.9/75/90 sneak=oblique supports=removed drops=1 wand=up,down redstone=edges,held,low,inflight,rearm9 wisp=165,96,48 cleanup=immediate"
                 + " flowers=6/7,cross_chunk,bound relay=160");
     }
@@ -147,24 +140,49 @@ final class SpreaderChecks {
         outside.insert(200);
         boundary.insert(175);
         inside.insert(200);
-        source.serverTick();
-        check(source.mana() == 200 && boundary.mana() == 0 && inside.mana() == 175 && outside.mana() == 200,
-                "unbound flower supply " + source.mana() + "/" + boundary.mana() + "/" + inside.mana());
-        source.bindFlower(edge.getBlockX() + "," + edge.getBlockY() + "," + edge.getBlockZ());
-        boundary.insert(120);
-        source.serverTick();
-        check(source.mana() == 320 && inside.mana() == 175 && boundary.mana() == 0, "bound flower supply");
+        // 首次刻自动绑定 6 格内最近的魔力发射器并推出已有魔力；7 格花不绑定。
+        outside.serverTick();
+        boundary.serverTick();
+        inside.serverTick();
+        check(source.mana() == 375 && boundary.mana() == 0 && inside.mana() == 0 && outside.mana() == 200,
+                "flower auto bind/push " + source.mana() + "/" + boundary.mana() + "/" + inside.mana()
+                        + "/" + outside.mana());
+        // 6 格欧氏距离内可手动重绑，超距和非法目标拒绝。
+        var secondLoc = site.clone().add(-3, 0, 2);
+        var second = spreader(secondLoc, "mana_spreader");
+        var secondPos = new BlockPos(secondLoc.getBlockX(), secondLoc.getBlockY(), secondLoc.getBlockZ());
+        check(inside.bindCollector(secondPos), "manual rebind failed");
+        inside.insert(120);
+        inside.serverTick();
+        check(boundary.bindCollector(secondPos), "boundary rebind failed");
+        boundary.insert(45);
+        boundary.serverTick();
+        check(second.mana() == 165 && source.mana() == 375,
+                "rebind transfer " + second.mana() + "/" + source.mana());
+        check(!inside.bindCollector(new BlockPos(site.getBlockX(), site.getBlockY() + 5, site.getBlockZ())),
+                "non-spreader target accepted");
+        var thirdLoc = site.clone().add(10, 0, 0);
+        spreader(thirdLoc, "mana_spreader");
+        check(!outside.bindCollector(new BlockPos(thirdLoc.getBlockX(), thirdLoc.getBlockY(), thirdLoc.getBlockZ())),
+                "out-of-range binding accepted");
+        check(outside.boundCollector() == null && outside.mana() == 200 && source.mana() == 375,
+                "far flower state changed");
+        removeSpreader(thirdLoc);
+        // 发射器每次发射消耗 160，保留 320 才能在发射后剩 160。
+        source.extract(source.mana() - 320);
         for (var at : List.of(far, edge, near)) {
             CraftEngineBlocks.remove(at.getBlock(), false);
             at.getBlock().getRelative(0, -1, 0).setType(Material.AIR);
         }
+        removeSpreader(secondLoc);
         var mid = site.clone().add(0, 0, -3);
         var relay = spreader(mid, "mana_spreader");
         var end = site.clone().add(0, 0, -6);
         var pool = place(end, "mana_pool", ManaPoolController.class);
         source.serverTick();
         fly();
-        check(source.mana() == 160 && relay.mana() == 160, "furniture did not relay");
+        check(source.mana() == 160 && relay.mana() == 160, "spreader did not relay src=" + source.mana()
+                + " relay=" + relay.mana() + " pool=" + pool.mana() + " aim=" + source.aim());
         relay.serverTick();
         fly();
         check(pool.mana() == 160 && relay.mana() == 0, "relay target");
@@ -232,7 +250,6 @@ final class SpreaderChecks {
         };
         var world = site.getWorld();
         var center = site.clone().toCenterLocation();
-        var furniture = (BukkitFurniture) source.furniture();
         var redstone = site.getBlock().getRelative(-1, 0, 0);
         player.setSneaking(true);
         player.getInventory().setItemInMainHand(BotaniaItems.create(BotaniaItems.WAND));
@@ -241,8 +258,8 @@ final class SpreaderChecks {
                 var dest = site.clone().add(3, dy, -4);
                 var pool = place(dest, "mana_pool", ManaPoolController.class);
                 var before = pool.isOutputting();
-                var select = new FurnitureInteractEvent(player, furniture, InteractionHand.MAIN_HAND, center.clone().add(.375,0,0),
-                        furniture.hitboxes().getFirst());
+                var select = new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, player.getInventory().getItemInMainHand(),
+                        site.getBlock(), BlockFace.EAST, EquipmentSlot.HAND, new Vector(.875, .5, .5));
                 select.callEvent();
                 check(select.isCancelled(), "select spreader");
                 var target = new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, player.getInventory().getItemInMainHand(),
@@ -304,16 +321,10 @@ final class SpreaderChecks {
             Key id = Key.of("botania", name);
             for (Direction direction : Direction.values()) {
                 var spreader = SpreaderController.place(spot, id, direction);
-                if (spreader == null || !spot.getBlock().isEmpty() || DeviceChecks.placedSpreader(spot) != spreader) {
-                    throw new IllegalStateException("No furniture for " + id);
-                }
+                check(spreader != null && CraftEngineBlocks.isCustomBlock(spot.getBlock()) && placedSpreader(spot) == spreader,
+                        "未注册发射器方块 " + id);
                 try {
-                    var box = spreader.furniture().hitboxes().getFirst().part(0).aabb();
-                    if (Math.abs(box.minX - spot.getX() - .125) > .001 || Math.abs(box.minY - spot.getY() - .125) > .001
-                            || Math.abs(box.minZ - spot.getZ() - .125) > .001 || Math.abs(box.maxX - spot.getX() - .875) > .001
-                            || Math.abs(box.maxY - spot.getY() - .875) > .001 || Math.abs(box.maxZ - spot.getZ() - .875) > .001) {
-                        throw new IllegalStateException("Furniture hitbox " + box + " at " + spot);
-                    }
+                    checkShape(spot);
                     spreader.serverTick();
                     var displays = world.getNearbyEntitiesByType(ItemDisplay.class, spot.clone().toCenterLocation(), .45, d -> !d.isPersistent());
                     if (displays.size() != 1) throw new IllegalStateException(id + " display count " + displays.size());
@@ -338,6 +349,43 @@ final class SpreaderChecks {
                 }
             }
         }
+        migrateFurniture(spot);
         return checked;
+    }
+
+    private static void checkShape(Location site) {
+        var boxes = site.getBlock().getCollisionShape().getBoundingBoxes();
+        check(boxes.size() == 1 && boxes.contains(new BoundingBox(.125, .125, .125, .875, .875, .875)),
+                "发射器方块碰撞 " + boxes);
+    }
+
+    private static void migrateFurniture(Location site) {
+        var id = Key.of("botania:gaia_spreader");
+        var old = CraftEngineFurniture.place(site.clone().add(.5, 0, .5), id, "ground", false);
+        check(old != null, "旧发射器家具放置");
+        var root = new CompoundTag();
+        var data = new CompoundTag();
+        data.putLong("mana", 4321);
+        data.putString("bound", "1,2,3");
+        data.putDouble("yaw", 24);
+        data.putDouble("pitch", -32);
+        data.putInt("offset", 18);
+        root.put("cebotania:spreader", data);
+        old.controller.loadCustomData(root);
+        var target = site.getBlock();
+        target.setType(Material.STONE, false);
+        check(!LegacyFurniture.migrate(old) && old.isValid() && old.baseEntity().isValid()
+                && target.getType() == Material.STONE && placedSpreader(site) == null, "迁移覆盖了目标方块或移除了旧家具");
+        target.setType(Material.AIR, false);
+        check(LegacyFurniture.migrate(old) && !old.baseEntity().isValid(), "旧发射器家具未清理");
+        var device = placedSpreader(site);
+        var expected = new Location(null, 0, 0, 0, 42, -32).getDirection();
+        check(device != null && device.variant() == SpreaderController.Variant.GAIA && device.mana() == 4321
+                && device.aim().distance(expected) < .0001 && device.rotationOffset() == 18, "发射器迁移丢失数据");
+        device.serverTick();
+        removeSpreader(site);
+        var center = site.clone().toCenterLocation();
+        check(site.getWorld().getNearbyEntitiesByType(ItemDisplay.class, center, 1).isEmpty()
+                && site.getWorld().getNearbyEntitiesByType(Item.class, center, 1).isEmpty(), "迁移残留模型或额外掉落");
     }
 }

@@ -74,9 +74,16 @@ final class GardenChecks {
         flower.extract(1);
         flower.serverTick();
         check(!shulker.isValid() && !enemy.isValid() && flower.mana() == 75000, "pair " + flower.mana());
+        flower.extract(75000);
+        var self = world.spawn(center.clone().add(2, 0, 0), Shulker.class, e -> e.setAI(false));
+        self.setTarget(self);
+        self.addPotionEffect(floatEffect);
+        check(self.getTarget() == self && self.hasPotionEffect(PotionEffectType.LEVITATION), "潜影贝自锁准备失败");
+        flower.serverTick();
+        check(!self.isValid() && flower.mana() == 75000, "自锁目标未按上游结算");
         check(world.getNearbyEntitiesByType(Item.class, center, 9).isEmpty(), "loot");
         CraftEngineBlocks.remove(site.getBlock(), false);
-        plugin.getLogger().info("CE_ACCEPT SHULK_ME_NOT victim=7.99/8 levitation,target,room=required mana=75000 drops=0");
+        plugin.getLogger().info("CE_ACCEPT SHULK_ME_NOT victim=7.99/8 levitation,target,room=required mana=75000 drops=0 self=true");
     }
 
     private static Slime slime(Location at, int size, SpawnReason reason) {
@@ -114,7 +121,35 @@ final class GardenChecks {
         data.putInt("radius", radius);
         tag.put("cebotania:flower", data);
         flower.loadCustomData(tag);
+        var saved = new CompoundTag();
+        flower.saveCustomData(saved);
+        check(saved.getCompound("cebotania:flower").getInt("radius", 12) == radius, "半径存档 " + radius);
         return flower;
+    }
+
+    private static void passengers(Location origin) {
+        var world = origin.getWorld();
+        var root = world.spawn(origin, org.bukkit.entity.Cow.class, e -> e.setAI(false));
+        var middle = world.spawn(origin, org.bukkit.entity.Chicken.class, e -> e.setAI(false));
+        var rider = slime(origin, 2, SpawnReason.CUSTOM);
+        var config = org.bukkit.Bukkit.getPluginManager().getPlugin("CeBotania").getConfig();
+        String key = "flowers.narslimmus.garden_of_glass";
+        Object previous = config.get(key);
+        try {
+            check(root.addPassenger(middle) && middle.addPassenger(rider), "多层乘客准备失败");
+            var listener = new net.bailanya.cebotania.flower.MobFlowers();
+            listener.naturalSpawn(new org.bukkit.event.entity.CreatureSpawnEvent(root, SpawnReason.NATURAL));
+            rider.leaveVehicle();
+            rider.teleport(origin);
+            config.set(key, true);
+            check(net.bailanya.cebotania.flower.MobFlowers.eatSlime(origin.getBlock(), 1200) == 1200
+                    && !rider.isValid() && middle.isValid() && root.isValid(), "乘客标记或四分之一产量");
+        } finally {
+            config.set(key, previous);
+            if (rider.isValid()) rider.remove();
+            middle.remove();
+            root.remove();
+        }
     }
 
     static void loot(JavaPlugin plugin, Player player, Location site) {
@@ -169,6 +204,7 @@ final class GardenChecks {
         var slimeSite = from;
         slimeSite.getChunk().setForceLoaded(true);
         var origin = from.clone().toCenterLocation();
+        passengers(origin);
         var eater = plant(slimeSite, "narslimmus");
         var fake = slime(origin, 1, SpawnReason.SPAWNER);
         var child = slime(origin, 1, SpawnReason.SLIME_SPLIT);
@@ -181,6 +217,15 @@ final class GardenChecks {
         var right = base.clone().add(29, 0, 11);
         var target = garden(left, 9);
         var sender = garden(right, 9);
+        var wide = base.clone().add(10, 15, 11);
+        garden(wide, 16);
+        put(wide.clone().add(16, 0, 0), 0);
+        put(wide.clone().add(17, 0, 0), 0);
+        wide.getBlock().getRelative(0, 1, 0).setType(Material.REDSTONE_BLOCK);
+        var zero = base.clone().add(10, 19, 11);
+        garden(zero, 0);
+        put(zero.clone().add(1, 0, 0), 0);
+        zero.getBlock().getRelative(0, 1, 0).setType(Material.REDSTONE_BLOCK);
         var paused = plant(base.clone().add(10, 4, 11), "dandelifeon");
         put(base.clone().add(14, 4, 11), 0);
         for (var pos : new int[][]{{23,9},{23,10},{23,11},{24,9},{24,12},{25,9},{26,9},{27,10},{27,12}}) {
@@ -238,6 +283,8 @@ final class GardenChecks {
                     }
                     if (powered < 0 || time - powered < 240) return;
                     check(stage == 6, "slime not consumed stage=" + stage + " mana=" + eater.mana());
+                    check(cell(wide.clone().add(16, 0, 0)) == null && cell(wide.clone().add(17, 0, 0)) != null
+                            && cell(zero.clone().add(1, 0, 0)) != null, "自定义半径 0/16 边界");
                     check(target.mana() == 2460 && sender.mana() == 0, "transfer mana " + target.mana() + " / " + sender.mana());
                     check(paused.mana() == 0 && cell(base.clone().add(14,4,11)) == null
                             && cell(base.clone().add(22,4,11)) == null && cell(base.clone().add(23,4,11)) != null, "default radius");

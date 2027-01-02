@@ -47,10 +47,33 @@ final class PickaxeChecks {
         try {
             p.setGameMode(GameMode.SURVIVAL);
             var elementium = pick("elementium_pickaxe");
+            var mana = pick("manasteel_pick");
+            check(mana.getData(DataComponentTypes.MAX_DAMAGE) == 300
+                    && mana.getData(DataComponentTypes.ENCHANTABLE).value() == 20
+                    && support.getDestroySpeed(mana, false) == 6.2f && support.isPreferredTool(mana)
+                    && mana.getData(DataComponentTypes.TOOL).equals(elementium.getData(DataComponentTypes.TOOL)),
+                    "魔力钢镐应按钻石等级采收黑曜石");
             check(elementium.getData(DataComponentTypes.MAX_DAMAGE) == 720
                     && elementium.getData(DataComponentTypes.ENCHANTABLE).value() == 20
                     && support.getDestroySpeed(elementium, false) == 6.2f && support.isPreferredTool(elementium), "diamond harvest/attributes");
             support.setType(Material.DIRT);
+            check(support.getDestroySpeed(mana, false) == 1f, "魔力钢镐错误加速泥土");
+            for (var name : List.of("manasteel_pick", "manasteel_axe", "manasteel_shovel", "manasteel_hoe",
+                    "elementium_hoe", "terra_pick", "terra_axe")) {
+                var legacy = BotaniaItems.create("botania:" + name);
+                var correct = legacy.getData(DataComponentTypes.TOOL);
+                float speed = name.startsWith("terra_") ? 9f : 6.2f;
+                check(correct.defaultMiningSpeed() == 1f && correct.rules().size() == 2
+                        && correct.rules().getLast().speed() == speed, "工具速度或规则错误 " + name);
+                legacy.setData(DataComponentTypes.TOOL, io.papermc.paper.datacomponent.item.Tool.tool()
+                        .defaultMiningSpeed(speed).damagePerBlock(1).addRule(correct.rules().getLast()).build());
+                legacy.setData(DataComponentTypes.DAMAGE, 19);
+                legacy.addUnsafeEnchantment(Enchantment.EFFICIENCY, 2);
+                check(TorchPickaxe.refresh(legacy) && !TorchPickaxe.refresh(legacy)
+                        && correct.equals(legacy.getData(DataComponentTypes.TOOL))
+                        && legacy.getData(DataComponentTypes.DAMAGE) == 19 && legacy.getEnchantmentLevel(Enchantment.EFFICIENCY) == 2,
+                        "旧工具升级未保留组件 " + name);
+            }
             check(support.getDestroySpeed(elementium, false) == 1f, "non-pickaxe speed");
             var old = elementium.clone();
             old.resetData(DataComponentTypes.MAX_DAMAGE);
@@ -102,7 +125,6 @@ final class PickaxeChecks {
                     && inv.getItemInMainHand().getDataOrDefault(DataComponentTypes.DAMAGE, 0) == 0, "160 mana per use");
             inv.clear();
             support.setType(Material.STONE);
-            var mana = pick("manasteel_pick");
             inv.setItemInMainHand(mana);
             inv.setItem(13, new ItemStack(Material.SOUL_TORCH, 2));
             inv.setItem(14, new ItemStack(Material.REDSTONE_TORCH, 3));

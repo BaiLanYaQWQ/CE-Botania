@@ -178,6 +178,7 @@ def main():
     parser.add_argument("--server-template", type=Path, default=ROOT / "Server")
     parser.add_argument("--craftengine", type=Path, help="use this CraftEngine Paper JAR in the disposable server")
     parser.add_argument("--offline", action="store_true", help="use cached Gradle dependencies")
+    parser.add_argument("--wild-reload", action="store_true", help="在普通地形验证野花重载")
     parser.add_argument("--upgrade-from", type=Path, help="test a previous distribution ZIP or directory before the full suite")
     parser.add_argument("--floating", type=Path, help="test an optional floating flower furniture ZIP on a second cold start")
     parser.add_argument("--auto-pack", action="store_true", help="start with only the AutoPack JAR and no botania directory")
@@ -208,6 +209,13 @@ def main():
         server = Path(tmp) / "server"
         prepare(args.server_template.resolve(), server, plugin, output / "CeBotaniaAcceptance.jar", args.craftengine, pack,
                 auto_pack=args.auto_pack)
+        if args.wild_reload:
+            props = server / "server.properties"
+            props.write_text(re.sub(r"generator-settings=.*\nlevel-type=minecraft:flat", "level-type=minecraft:normal", props.read_text()))
+            enable_local_pack_check(server)
+            exercise(server, java, run / "wild-new.log", "ceaccept wild")
+            exercise(server, java, log, "ceaccept wild")
+            return
         if args.floating:
             install_pack(server, args.floating, "botania_floating")
             (run / "floating.sha256").write_text(f"{hashlib.sha256(args.floating.read_bytes()).hexdigest()}  {args.floating.name}\n")

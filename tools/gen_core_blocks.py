@@ -5,7 +5,7 @@
 产物：pack/configuration/blocks/core_blocks.yml
       pack/resourcepack/assets/botania/models/block/alfheim_gate_x.json
 
-旧发射器和花药台保留原树叶载体供迁移。魔力池和符文祭坛用无碰撞载体，外观和玩家碰撞交给家具。
+发射器和花药台复用原树叶载体，由控制器显示。魔力池和符文祭坛用无碰撞载体，外观和玩家碰撞交给家具。
 """
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ def block_yaml(block: str, behavior: str, carriers: list[str]) -> list[str]:
             "          default: north",
             "      appearances:",
         ])
-        # Preserve the six old states only so CE can deserialize stored mana before migration.
+        # 保持六向状态与旧世界映射一致，实际瞄准角由方块实体保存。
         for direction, carrier in zip(SPREADER_DIRECTIONS, carriers, strict=True):
             lines.append(f"        {direction}:")
             lines.extend(display_state(carrier, None, 10))
@@ -88,16 +88,25 @@ def block_yaml(block: str, behavior: str, carriers: list[str]) -> list[str]:
             lines.extend(["      auto_state:", "        type: sugar_cane", "        id: transparent",
                           "      transparent: true", "      entity_culling: false"])
         else:
-            lines.extend(display_state(carriers[0], block, 6))
+            lines.extend(display_state(carriers[0], None, 6))
 
     lines.extend(["    settings:", "      support_shape: cobweb"])
     if block == "apothecary_default":
         lines.append("      name: '<lang:botania.block.apothecary_default>'")
+    wood = behavior == "mana_spreader"
+    sound = "wood" if wood else "stone"
+    item = "apothecary_default" if block == "apothecary_default_water" else block
     lines.append("      sounds:")
     for event in ("break", "step", "place", "hit", "fall"):
-        lines.append(f"        {event}: minecraft:block.stone.{event}")
-    hardness, resistance = (2.0, 10.0) if block in ("mana_pool", "runic_altar") else (1.5, 6.0)
+        lines.append(f"        {event}: minecraft:block.{sound}.{event}")
+    # Botania 1.21.1 的活木、梦境木、花药台和活石均无最低采掘等级。
+    hardness, resistance = {"mana_spreader": (2.0, 2.0), "petal_apothecary": (3.5, 3.5),
+                            "mana_pool": (2.0, 10.0), "runic_altar": (2.0, 10.0)}[behavior]
+    if not wood:
+        lines.extend(["      correct_tools:", "        - '#minecraft:pickaxes'", "      respect_tool_component: true"])
     lines.extend([
+        f"      require_correct_tools: {'false' if wood else 'true'}",
+        "      tags:", f"        - minecraft:mineable/{'axe' if wood else 'pickaxe'}",
         f"      hardness: {hardness}",
         f"      resistance: {resistance}",
         "      can_occlude: false",
@@ -105,13 +114,13 @@ def block_yaml(block: str, behavior: str, carriers: list[str]) -> list[str]:
         "      is_view_blocking: false",
         "      fluid_state: false",
         "      friction: 0.6",
-        f"      item: botania:{block}",
+        f"      item: botania:{item}",
         "    loot:",
         "      pools:",
         "        - rolls: 1",
         "          entries:",
         "            - type: item",
-        f"              item: botania:{block}",
+        f"              item: botania:{item}",
     ])
     return lines
 
@@ -121,7 +130,7 @@ def machine_furniture() -> list[str]:
     # to the block's bottom center. Leave no gap a player (width 9.6 px) can enter.
     # Exact shapes for items, mobs and projectiles are provided by MachineShapes.
     lines = ["", "  # 随机器加载的临时家具。交互、掉落和存档只由原方块持有。",
-             "  botania:machine_body:", "    settings:", "      hit_times: 3", "    variants:"]
+             "  botania:machine_body:", "    settings:", "      hit_times: 1", "    variants:"]
 
     def variant(name, boxes, model=False):
         lines.append(f"      {name}:")
@@ -202,12 +211,12 @@ def main() -> int:
                 lines.append("")
         # Preserve the visual carriers of the surviving machines.
         cursor += need
-    lines.extend(["", "# 旧方块仅供存档迁移。四种发射器和花药台物品放置下方的家具。", "furniture:"])
+    lines.extend(["", "# 以下四种发射器和花药台家具仅供旧存档迁移。", "furniture:"])
     for name, behavior in CORE:
         if behavior != "mana_spreader":
             continue
         lines.extend([f"  botania:{name}:", "    settings:", f"      item: botania:{name}",
-                      "      hit_times: 3", "      sounds:", "        place: minecraft:block.wood.place",
+                      "      hit_times: 1", "      sounds:", "        place: minecraft:block.wood.place",
                       "        break: minecraft:block.wood.break", "    behaviors:", "      - type: botania:mana_spreader",
                       "    variants:"])
         for anchor, offset, drop in (("ground", "0,0.125,0", "0,0.5,0"),
@@ -215,13 +224,15 @@ def main() -> int:
                                       ("ceiling", "0,-0.875,0", "0,-0.5,0")):
             lines.extend([f"      {anchor}:", "        elements: []", "        hitboxes:",
                           "          - type: shulker", "            scale: 0.75",
-                          f"            position: '{offset}'", "            peek: 0",
+                          f"            position: '{offset}'", "            direction: up", "            peek: 0",
                           "            interactive: true", "            interaction_entity: true",
-                          "            blocks_building: true", f"        loot_spawn_offset: '{drop}'"])
+                          "            blocks_building: true", "            can_use_item_on: false",
+                          "            can_be_hit_by_projectile: false", "            invisible: true",
+                          f"        loot_spawn_offset: '{drop}'"])
         lines.extend(["    loot:", "      pools:", "        - rolls: 1", "          entries:",
                       "            - type: furniture_item", f"              item: botania:{name}"])
     lines.extend(["  botania:apothecary_default:", "    settings:", "      item: botania:apothecary_default",
-                  "      hit_times: 3", "      sounds:", "        place: minecraft:block.stone.place",
+                  "      hit_times: 1", "      sounds:", "        place: minecraft:block.stone.place",
                   "        break: minecraft:block.stone.break", "    behaviors:",
                   "      - type: botania:petal_apothecary", "    variants:"])
     # The basin is 12/16 wide and 16/16 high. CE's peek is sinusoidal, 39 gives 0.998 blocks.
@@ -229,9 +240,11 @@ def main() -> int:
         lines.extend([f"      {variant}:", "        elements:", "          - type: item_display",
                       f"            item: botania:render/apothecary_default{suffix}",
                       "            position: '0,0.5,0'", "        hitboxes:", "          - type: shulker",
-                      "            position: '0,0,0'", "            scale: 0.75", "            peek: 39",
+                      "            position: '0,0,0'", "            direction: up", "            scale: 0.75", "            peek: 39",
                       "            interactive: true", "            interaction_entity: true",
-                      "            blocks_building: true", "        loot_spawn_offset: '0,0.5,0'"])
+                      "            blocks_building: true", "            can_use_item_on: false",
+                      "            can_be_hit_by_projectile: false", "            invisible: true",
+                      "        loot_spawn_offset: '0,0.5,0'"])
     lines.extend(["    loot:", "      pools:", "        - rolls: 1", "          entries:",
                   "            - type: furniture_item", "              item: botania:apothecary_default"])
     lines.extend(machine_furniture())

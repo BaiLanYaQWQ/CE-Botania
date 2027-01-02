@@ -2,7 +2,6 @@ package net.bailanya.cebotania.listener;
 
 import com.google.gson.JsonParser;
 import net.bailanya.cebotania.block.ApothecaryController;
-import net.bailanya.cebotania.block.LegacyFurniture;
 import net.bailanya.cebotania.block.SpreaderController;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.bailanya.cebotania.platform.BotaniaItems;
@@ -107,13 +106,6 @@ public final class DecorationUpgrade implements Listener {
                 var pos = new BlockPos(x * 16 + (index & 15), section.sectionY() * 16 + (index >> 8),
                         z * 16 + ((index >> 4) & 15));
                 var block = world.getBlockAt(pos.x(), pos.y(), pos.z());
-                var key = state.owner().value().id();
-                if (SpreaderController.isSpreader(key) || ApothecaryController.isLegacy(key)) {
-                    if (!LegacyFurniture.migrate(block, state, storage.getBlockEntityAtIfLoaded(pos))) {
-                        plugin.getLogger().warning("Could not migrate " + key + " at " + block.getLocation());
-                    }
-                    continue;
-                }
                 if (!retired(state)) {
                     if (GroundPlantSupport.tallBase(state)) {
                         // Single-height saves may have a player's block immediately above the flower.

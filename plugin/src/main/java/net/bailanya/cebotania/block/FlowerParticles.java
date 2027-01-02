@@ -36,17 +36,15 @@ final class FlowerParticles {
         };
     }
 
+    void nextWool(DyeColor dye) {
+        color = dye.getColor().asRGB();
+    }
+
     void consumed(Block flower, FlowerLogic.Consumed input) {
-        var world = flower.getWorld();
-        if (input.tnt != null) {
-            world.spawnParticle(Particle.EXPLOSION, input.tnt.getLocation(), 1, 0, 0, 0, 0);
-        } else if (input.entity instanceof Item item) {
+        if (input.entity instanceof Item item) {
             crumbs(flower, item.getItemStack());
         } else if (input.block != null) {
             var material = input.block.getType();
-            if (material.name().endsWith("_WOOL")) {
-                color = DyeColor.valueOf(material.name().replace("_WOOL", "")).getColor().asRGB();
-            }
             if (material.isItem()) crumbs(flower, ItemStack.of(material));
         }
     }

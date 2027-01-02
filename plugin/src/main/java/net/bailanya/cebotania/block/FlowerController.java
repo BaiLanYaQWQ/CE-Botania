@@ -2,12 +2,18 @@ package net.bailanya.cebotania.block;
 
 import net.bailanya.cebotania.core.BotaniaRuntime;
 import net.bailanya.cebotania.flower.FlowerLogic;
+import net.bailanya.cebotania.flower.Entropinnyum;
+import net.bailanya.cebotania.flower.Kekimurus;
+import net.bailanya.cebotania.flower.SpectrolusCycle;
 import net.bailanya.cebotania.flower.FlowerType;
 import net.bailanya.cebotania.flower.MobFlowers;
 import net.bailanya.cebotania.flower.FunctionalFlowers;
 import net.bailanya.cebotania.flower.PastureSeeds;
 import net.bailanya.cebotania.flower.SolegnoliaIndex;
-import net.bailanya.cebotania.flower.ThermalilyCycle;
+import net.bailanya.cebotania.flower.EndoflameCycle;
+import net.bailanya.cebotania.flower.FluidFlowerGenerator;
+import net.bailanya.cebotania.flower.GourmaryllisCycle;
+import net.bailanya.cebotania.flower.MunchdewCycle;
 import net.bailanya.cebotania.flower.RafflowsiaHistory;
 import net.bailanya.cebotania.platform.Platform;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -39,13 +45,17 @@ public final class FlowerController extends ManaBlockController {
     private int tickCounter;
     private CellularLife garden;
     private final FlowerParticles particles;
-    private final ThermalilyCycle thermalily;
+    private final EndoflameCycle endoflame;
+    private final FluidFlowerGenerator hydroangeas;
+    private final FluidFlowerGenerator thermalily;
+    private final GourmaryllisCycle gourmaryllis;
+    private final MunchdewCycle munchdew;
     private final RafflowsiaHistory rafflowsia;
-
-    /** 萤火之焰：当前这份燃料还能烧多少刻（0 = 没在烧）。 */
-    private int burnTicks;
-    /** 上一个吃掉的燃料是什么（给玩家看）。 */
-    private String burningFuel;
+    private final SpectrolusCycle spectrolus;
+    private static final int LINK_RANGE = 6;
+    /** 产魔花绑定的收集器（魔力发射器）坐标；上游由花主动推向该收集器。 */
+    private BlockPos collectorBinding;
+    private boolean autoBinding = true;
 
     /** 方块被悄悄清掉（例如支撑没了）时，自己从调度里退出来。 */
     private int staleTicks;
@@ -59,8 +69,15 @@ public final class FlowerController extends ManaBlockController {
                 ? 1000L : FlowerType.byId(flowerId).bufferCapacity);
         this.flowerId = flowerId;
         if (flowerId.equals("dandelifeon")) garden = new CellularLife(CellularLife.RANGE);
-        thermalily = flowerId.equals("thermalily") ? new ThermalilyCycle() : null;
+        endoflame = flowerId.equals("endoflame") ? new EndoflameCycle() : null;
+        hydroangeas = flowerId.equals("hydroangeas")
+                ? new FluidFlowerGenerator(FluidFlowerGenerator.Kind.WATER) : null;
+        thermalily = flowerId.equals("thermalily")
+                ? new FluidFlowerGenerator(FluidFlowerGenerator.Kind.LAVA) : null;
+        gourmaryllis = flowerId.equals("gourmaryllis") ? new GourmaryllisCycle() : null;
+        munchdew = flowerId.equals("munchdew") ? new MunchdewCycle() : null;
         rafflowsia = flowerId.equals("rafflowsia") ? new RafflowsiaHistory() : null;
+        spectrolus = flowerId.equals("spectrolus") ? new SpectrolusCycle() : null;
         this.type = FlowerType.byId(flowerId);
         particles = type != null && type.kind == FlowerType.Kind.GENERATING ? new FlowerParticles(flowerId) : null;
         this.magnetSuppressionRange = switch (flowerId) {
@@ -82,7 +99,91 @@ public final class FlowerController extends ManaBlockController {
         return this.type;
     }
 
-    public int comparatorSignal() { return thermalily == null ? 0 : thermalily.signal(); }
+    public org.bukkit.DyeColor nextWool(World world) {
+        return spectrolus == null ? null : spectrolus.color(world);
+    }
+
+    public SpectrolusCycle woolCycle() { return spectrolus; }
+
+    public RafflowsiaHistory rafflowsiaHistory() { return rafflowsia; }
+
+    public BlockPos boundCollector() { return collectorBinding; }
+
+    private boolean isGeneratingFlower() {
+        return type != null && type.kind == FlowerType.Kind.GENERATING;
+    }
+
+    /** 森林法杖完成绑定或测试调用：校验 6 格欧氏距离、目标为已加载的魔力发射器。 */
+    public boolean bindCollector(BlockPos target) {
+        if (!isGeneratingFlower() || target == null || !wouldBeValidBinding(target)) return false;
+        setCollectorBinding(target);
+        if (tickCounter > 0) emptyManaIntoCollector();
+        return true;
+    }
+
+    private boolean wouldBeValidBinding(BlockPos target) {
+        var w = world();
+        var self = position();
+        if (w == null || self == null || target == null) return false;
+        long dx = target.x() - self.x(), dy = target.y() - self.y(), dz = target.z() - self.z();
+        if (dx * dx + dy * dy + dz * dz > (long) LINK_RANGE * LINK_RANGE) return false;
+        if (w.getChunkAtIfLoaded(target.x() >> 4, target.z() >> 4) == null) return false;
+        var entity = w.getBlockEntityAtIfLoaded(target);
+        return entity != null && entity.controller.get(SpreaderController.class, 0) != null;
+    }
+
+    private void setCollectorBinding(BlockPos target) {
+        if (java.util.Objects.equals(collectorBinding, target)) return;
+        collectorBinding = target;
+        markChanged();
+    }
+
+    private void autoBindIfNeeded() {
+        if (!autoBinding || !isGeneratingFlower()) return;
+        autoBinding = false;
+        if (!wouldBeValidBinding(collectorBinding)) setCollectorBinding(findClosestCollector());
+        markChanged();
+    }
+
+    private BlockPos findClosestCollector() {
+        var w = world();
+        var self = position();
+        if (w == null || self == null) return null;
+        int minChunkX = (self.x() - LINK_RANGE) >> 4, maxChunkX = (self.x() + LINK_RANGE) >> 4;
+        int minChunkZ = (self.z() - LINK_RANGE) >> 4, maxChunkZ = (self.z() + LINK_RANGE) >> 4;
+        BlockPos closest = null;
+        long best = Long.MAX_VALUE;
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                var chunk = w.getChunkAtIfLoaded(cx, cz);
+                if (chunk == null) continue;
+                for (var entity : chunk.blockEntities()) {
+                    if (entity.controller.get(SpreaderController.class, 0) == null) continue;
+                    long dx = entity.pos.x() - self.x(), dy = entity.pos.y() - self.y(), dz = entity.pos.z() - self.z();
+                    long distance = dx * dx + dy * dy + dz * dz;
+                    if (distance <= (long) LINK_RANGE * LINK_RANGE && distance < best) {
+                        best = distance;
+                        closest = entity.pos;
+                    }
+                }
+            }
+        }
+        return closest;
+    }
+
+    /** 上游 GeneratingFlowerBlockEntity.emptyManaIntoCollector：每刻把花内魔力推给绑定的发射器。 */
+    private void emptyManaIntoCollector() {
+        if (!isGeneratingFlower() || collectorBinding == null || mana() <= 0) return;
+        var w = world();
+        if (w == null) return;
+        if (w.getChunkAtIfLoaded(collectorBinding.x() >> 4, collectorBinding.z() >> 4) == null) return;
+        var entity = w.getBlockEntityAtIfLoaded(collectorBinding);
+        if (entity == null) return;
+        var spreader = entity.controller.get(SpreaderController.class, 0);
+        if (spreader == null || spreader.room() <= 0) return;
+        long moved = extract(Math.min(mana(), spreader.room()));
+        if (moved > 0) spreader.insert(moved);
+    }
 
     public int ticks() {
         return this.tickCounter;
@@ -95,28 +196,50 @@ public final class FlowerController extends ManaBlockController {
 
     @Override
     protected void saveExtra(CompoundTag tag) {
-        if (garden != null) tag.putInt("radius", garden.radius());
+        if (garden != null && garden.radius() != CellularLife.RANGE) tag.putInt("radius", garden.radius());
+        if (endoflame != null) endoflame.save(tag);
+        if (hydroangeas != null) hydroangeas.save(tag);
         if (thermalily != null) thermalily.save(tag);
+        if (gourmaryllis != null) gourmaryllis.save(tag);
+        if (munchdew != null) munchdew.save(tag);
         if (rafflowsia != null) rafflowsia.save(tag);
-        tag.putInt(TICK_KEY, this.tickCounter);
-        tag.putInt("burn", this.burnTicks);
-        if (this.burningFuel != null) {
-            tag.putString("fuel", this.burningFuel);
+        if (spectrolus != null) spectrolus.save(tag);
+        if (collectorBinding != null) {
+            tag.putString("collector", collectorBinding.x() + "," + collectorBinding.y() + "," + collectorBinding.z());
         }
+        tag.putBoolean("autoBinding", autoBinding);
+        tag.putInt(TICK_KEY, this.tickCounter);
     }
 
     @Override
     protected void loadExtra(CompoundTag tag) {
         if (garden != null) {
-            int radius = Math.clamp(tag.getInt("radius", CellularLife.RANGE), 1, CellularLife.RANGE);
+            int radius = tag.getInt("radius", CellularLife.RANGE);
+            if (radius < 0) radius = CellularLife.RANGE;
             if (radius != garden.radius()) garden = new CellularLife(radius);
         }
+        if (endoflame != null) endoflame.load(tag);
+        if (hydroangeas != null) hydroangeas.load(tag);
         if (thermalily != null) thermalily.load(tag);
+        if (gourmaryllis != null) gourmaryllis.load(tag);
+        if (munchdew != null) munchdew.load(tag);
         if (rafflowsia != null) rafflowsia.load(tag);
+        if (spectrolus != null) spectrolus.load(tag);
+        collectorBinding = parseCollector(tag.getString("collector", ""));
+        autoBinding = tag.getBoolean("autoBinding", true);
         this.tickCounter = tag.getInt(TICK_KEY, 0);
-        this.burnTicks = tag.getInt("burn", 0);
-        String fuel = tag.getString("fuel", "");
-        this.burningFuel = fuel.isEmpty() ? null : fuel;
+    }
+
+    private static BlockPos parseCollector(String value) {
+        if (value == null || value.isBlank()) return null;
+        String[] parts = value.split(",");
+        if (parts.length != 3) return null;
+        try {
+            return new BlockPos(Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim()),
+                    Integer.parseInt(parts[2].trim()));
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 
     @Override
@@ -161,6 +284,10 @@ public final class FlowerController extends ManaBlockController {
         if (this.magnetSuppressionRange > 0) {
             this.tickCounter++;
             return;
+        }
+        if (isGeneratingFlower()) {
+            autoBindIfNeeded();
+            emptyManaIntoCollector();
         }
 
         if (flowerId.equals("manastar")) {
@@ -216,25 +343,47 @@ public final class FlowerController extends ManaBlockController {
     }
 
     private void tickFlower(World world, Block block, BlockPos pos, ImmutableBlockState state) {
-        // —— 萤火之焰：一份燃料持续烧，1 mana/tick，烧完才吃下一份 ——
-        if ("fuel".equals(this.type.logic)) {
-            tickEndoflame(world, block);
+        this.tickCounter++;
+        if (endoflame != null) {
+            insert(endoflame.tick(block, world.getGameTime(), mana(), capacity()));
+            if (endoflame.dirty()) markChanged();
+            return;
+        }
+        if (hydroangeas != null) {
+            insert(hydroangeas.tick(block, world.getGameTime(), mana(), capacity()));
+            if (hydroangeas.dirty()) markChanged();
+            return;
+        }
+        if (thermalily != null) {
+            insert(thermalily.tick(block, world.getGameTime(), mana(), capacity()));
+            if (thermalily.dirty()) markChanged();
+            return;
+        }
+        if (gourmaryllis != null) {
+            insert(gourmaryllis.tick(block, world.getGameTime(), mana(), capacity()));
+            if (gourmaryllis.dirty()) markChanged();
+            return;
+        }
+        if (munchdew != null) {
+            insert(munchdew.tick(block, world.getGameTime(), mana(), capacity()));
+            if (munchdew.dirty()) markChanged();
             return;
         }
 
-        this.tickCounter++;
-        if (thermalily != null) {
-            int before = thermalily.signal();
-            boolean active = thermalily.active();
-            insert(thermalily.tick(block, room() > 0));
-            if (before != thermalily.signal()) {
-                var level = net.momirealms.craftengine.proxy.bukkit.craftbukkit.CraftWorldProxy.INSTANCE.getWorld(world);
-                var nativeState = state.customBlockState().minecraftState();
-                net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy.INSTANCE.updateNeighbourForOutputSignal(level,
-                        net.momirealms.craftengine.bukkit.util.LocationUtils.toBlockPos(pos),
-                        net.momirealms.craftengine.bukkit.util.BlockStateUtils.getBlockOwner(nativeState));
-            }
-            if (active || thermalily.active()) markChanged();
+        if (spectrolus != null) {
+            long produced = spectrolus.tick(block);
+            if (produced > 0 && insert(produced) == 0) markChanged();
+            particles.nextWool(spectrolus.color(world));
+            return;
+        }
+        if (flowerId.equals("entropinnyum")) {
+            if (mana() == 0) insert(Entropinnyum.tick(block));
+            return;
+        }
+        if (flowerId.equals("kekimurus")) {
+            // 用世界时间错峰，卸载区块再回来也不重置 80 刻周期。
+            if ((world.getGameTime() + positionSeed(pos)) % type.intervalTicks == 0
+                    && room() >= type.manaPerAction && Kekimurus.eatSlice(block)) insert(type.manaPerAction);
             return;
         }
         if (this.tickCounter % Math.max(1, this.type.intervalTicks) != 0) {
@@ -269,63 +418,6 @@ public final class FlowerController extends ManaBlockController {
             consumed.clear();
         }
         insert(generated);
-    }
-
-    /**
-     * 萤火之焰的燃烧循环。
-     *
-     * <p>上游口径：吃一份可燃物 → 燃烧刻数 = min(32000, 物品燃烧时间) / 2
-     * → 每刻产 1 魔力 → 烧完再吃下一份。煤 1600 刻，所以一份煤烧 40 秒产 800 魔力。</p>
-     */
-    private void tickEndoflame(World world, Block block) {
-        if (room() > 0 && this.burnTicks > 0) {
-            this.burnTicks--;
-            insert(1);
-            return;
-        }
-        if (this.burnTicks > 0) {
-            return;   // 缓冲满了，先别烧
-        }
-        // 找一份新燃料
-        org.bukkit.entity.Item fuel = FlowerLogic.findFuelItem(world, block, 4.0);
-        if (fuel == null) {
-            return;
-        }
-        var stack = fuel.getItemStack();
-        int burn = burnTimeOf(stack.getType());
-        if (burn <= 0) {
-            return;
-        }
-        this.burnTicks = Math.min(32000, burn) / 2;
-        this.burningFuel = stack.getType().getKey().toString();
-        world.spawnParticle(org.bukkit.Particle.LARGE_SMOKE, fuel.getLocation().add(0, .1, 0), 1, 0, 0, 0, 0);
-        world.spawnParticle(org.bukkit.Particle.FLAME, fuel.getLocation(), 1, 0, 0, 0, 0);
-        if (stack.getAmount() <= 1) {
-            fuel.remove();
-        } else {
-            stack.setAmount(stack.getAmount() - 1);
-            fuel.setItemStack(stack);
-        }
-        markChanged();
-    }
-
-    /** 常见燃料的燃烧刻数（和原版燃料表一致）。 */
-    private static int burnTimeOf(org.bukkit.Material material) {
-        return switch (material) {
-            case COAL, CHARCOAL -> 1600;
-            case COAL_BLOCK -> 16000;
-            case LAVA_BUCKET -> 20000;
-            case BLAZE_ROD -> 2400;
-            case DRIED_KELP_BLOCK -> 4000;
-            case OAK_PLANKS, SPRUCE_PLANKS, BIRCH_PLANKS, JUNGLE_PLANKS,
-                 ACACIA_PLANKS, DARK_OAK_PLANKS, MANGROVE_PLANKS, CHERRY_PLANKS,
-                 BAMBOO_PLANKS, OAK_LOG, SPRUCE_LOG, BIRCH_LOG, JUNGLE_LOG,
-                 ACACIA_LOG, DARK_OAK_LOG, OAK_WOOD, SPRUCE_WOOD, BIRCH_WOOD -> 300;
-            case STICK, OAK_SAPLING, SPRUCE_SAPLING, BIRCH_SAPLING,
-                 JUNGLE_SAPLING, ACACIA_SAPLING, DARK_OAK_SAPLING -> 100;
-            case WHITE_WOOL -> 100;
-            default -> 0;
-        };
     }
 
     /** 发射器来吸：最多拿走缓冲里现成的量。 */

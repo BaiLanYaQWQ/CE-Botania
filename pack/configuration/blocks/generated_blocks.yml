@@ -273,8 +273,8 @@ blocks:
         place: minecraft:block.wood.place
         hit: minecraft:block.wood.hit
         fall: minecraft:block.wood.fall
-      hardness: 2.0
-      resistance: 2.0
+      hardness: 0.0
+      resistance: 0.0
       require_correct_tools: false
       can_occlude: false
       is_suffocating: false
@@ -432,6 +432,8 @@ blocks:
       is_view_blocking: false
       fluid_state: false
       item: botania:avatar
+      tags:
+        - minecraft:mineable/axe
     loot:
       pools:
         - rolls: 1
@@ -1165,13 +1167,17 @@ blocks:
         place: minecraft:block.stone.place
         hit: minecraft:block.stone.hit
         fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
-      require_correct_tools: false
+      hardness: 2.0
+      resistance: 10.0
+      require_correct_tools: true
+      correct_tools:
+        - '#minecraft:pickaxes'
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
       fluid_state: false
+      tags:
+        - minecraft:mineable/pickaxe
       item: botania:brewery
     loot:
       pools:
@@ -2407,6 +2413,8 @@ blocks:
       is_view_blocking: false
       fluid_state: false
       item: botania:drum_canopy
+      tags:
+        - minecraft:mineable/axe
     loot:
       pools:
         - rolls: 1
@@ -2468,6 +2476,8 @@ blocks:
       is_view_blocking: false
       fluid_state: false
       item: botania:drum_gathering
+      tags:
+        - minecraft:mineable/axe
     loot:
       pools:
         - rolls: 1
@@ -2529,6 +2539,8 @@ blocks:
       is_view_blocking: false
       fluid_state: false
       item: botania:drum_wild
+      tags:
+        - minecraft:mineable/axe
     loot:
       pools:
         - rolls: 1
@@ -2665,27 +2677,53 @@ blocks:
             - type: item
               item: minecraft:dirt
   botania:enchanter:
-    state:
-      auto_state: solid
-      model: botania:block/enchanter
+    behavior:
+      type: botania:enchanter
+    states:
+      properties:
+        facing:
+          type: axis
+          default: x
+      appearances:
+        'facing=x':
+          auto_state: solid
+          model: botania:block/enchanter
+        'facing=y':
+          auto_state: solid
+          model: botania:block/enchanter
+        'facing=z':
+          auto_state: solid
+          model: botania:block/enchanter
+      variants:
+        'facing=x':
+          appearance: 'facing=x'
+        'facing=y':
+          appearance: 'facing=y'
+        'facing=z':
+          appearance: 'facing=z'
     settings:
       support_shape: cobweb
+      luminance: 15
       sounds:
         break: minecraft:block.stone.break
         step: minecraft:block.stone.step
         place: minecraft:block.stone.place
         hit: minecraft:block.stone.hit
         fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
+      hardness: 3.0
+      resistance: 5.0
       require_correct_tools: false
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      fluid_state: false
       item: botania:enchanter
     loot:
       pools:
         - rolls: 1
           entries:
             - type: item
-              item: botania:enchanter
+              item: minecraft:lapis_block
   botania:ender_eye_block:
     behavior:
       type: botania:ender_eye_block
@@ -2992,19 +3030,23 @@ blocks:
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 2.0
-      resistance: 2.0
-      require_correct_tools: false
+        break: minecraft:block.metal.break
+        step: minecraft:block.metal.step
+        place: minecraft:block.metal.place
+        hit: minecraft:block.metal.hit
+        fall: minecraft:block.metal.fall
+      hardness: 5.0
+      resistance: 10.0
+      require_correct_tools: true
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
       fluid_state: false
       item: botania:forest_eye
+      tags:
+        - minecraft:mineable/pickaxe
+      correct_tools:
+        - '#minecraft:pickaxes'
     loot:
       pools:
         - rolls: 1
@@ -4034,6 +4076,8 @@ blocks:
       is_view_blocking: false
       fluid_state: false
       item: botania:hourglass
+      tags:
+        - minecraft:mineable/pickaxe
     loot:
       pools:
         - rolls: 1
@@ -5696,42 +5740,49 @@ blocks:
             - type: item
               item: botania:mana_distributor
   botania:mana_flame:
-    state:
-      auto_state:
-        type: sugar_cane
-        id: transparent
-      transparent: true
-      entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/mana_flame
-        display_transform: none
-        scale: 1.0
-        translation: '0,0,0'
-        rotation: '0,180,0'
+    behavior:
+      type: botania:mana_flame
+    states:
+      properties:
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'waterlogged=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          model: botania:block/empty
+          transparent: true
+        'waterlogged=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+      variants:
+        'waterlogged=false':
+          appearance: 'waterlogged=false'
+        'waterlogged=true':
+          appearance: 'waterlogged=true'
+          settings:
+            fluid_state: water
     settings:
-      luminance: 15
       support_shape: cobweb
+      luminance: 15
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+      hardness: 0.0
+      resistance: 0.0
       require_correct_tools: false
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
       fluid_state: false
       item: botania:mana_flame
-    loot:
-      pools:
-        - rolls: 1
-          entries:
-            - type: item
-              item: botania:mana_flame
+    loot: {}
   botania:mana_fluxfield:
     state:
       auto_state: solid
@@ -7340,36 +7391,148 @@ blocks:
       item: botania:potted_yellow_mystical_flower
     loot: {}
   botania:prism:
-    state:
-      auto_state:
-        type: sugar_cane
-        id: transparent
-      transparent: true
-      entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/prism
-        display_transform: none
-        scale: 1.0
-        translation: '0,0,0'
-        rotation: '0,180,0'
+    behavior:
+      type: botania:prism
+    states:
+      properties:
+        waterlogged:
+          type: boolean
+          default: false
+        powered:
+          type: boolean
+          default: false
+        has_lens:
+          type: boolean
+          default: false
+      appearances:
+        'waterlogged=false,powered=false,has_lens=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/prism
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=false,powered=false,has_lens=true':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/prism
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=false,powered=true,has_lens=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/prism
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=false,powered=true,has_lens=true':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/prism
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true,powered=false,has_lens=false':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/prism
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true,powered=false,has_lens=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/prism
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true,powered=true,has_lens=false':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/prism
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true,powered=true,has_lens=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/prism
+            display_transform: none
+            rotation: '0,180,0'
+      variants:
+        'waterlogged=false,powered=false,has_lens=false':
+          appearance: 'waterlogged=false,powered=false,has_lens=false'
+        'waterlogged=false,powered=false,has_lens=true':
+          appearance: 'waterlogged=false,powered=false,has_lens=true'
+        'waterlogged=false,powered=true,has_lens=false':
+          appearance: 'waterlogged=false,powered=true,has_lens=false'
+        'waterlogged=false,powered=true,has_lens=true':
+          appearance: 'waterlogged=false,powered=true,has_lens=true'
+        'waterlogged=true,powered=false,has_lens=false':
+          appearance: 'waterlogged=true,powered=false,has_lens=false'
+          settings:
+            fluid_state: water
+        'waterlogged=true,powered=false,has_lens=true':
+          appearance: 'waterlogged=true,powered=false,has_lens=true'
+          settings:
+            fluid_state: water
+        'waterlogged=true,powered=true,has_lens=false':
+          appearance: 'waterlogged=true,powered=true,has_lens=false'
+          settings:
+            fluid_state: water
+        'waterlogged=true,powered=true,has_lens=true':
+          appearance: 'waterlogged=true,powered=true,has_lens=true'
+          settings:
+            fluid_state: water
     settings:
-      luminance: 15
       support_shape: cobweb
+      luminance: 15
       sounds:
         break: minecraft:block.glass.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
+        step: minecraft:block.glass.step
+        place: minecraft:block.glass.place
+        hit: minecraft:block.glass.hit
+        fall: minecraft:block.glass.fall
+      hardness: 0.3
+      resistance: 0.3
       require_correct_tools: false
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
       fluid_state: false
       item: botania:prism
+      tags:
+        - minecraft:mineable/pickaxe
     loot:
       pools:
         - rolls: 1
@@ -7377,19 +7540,456 @@ blocks:
             - type: item
               item: botania:prism
   botania:pump:
-    state:
-      auto_state:
-        type: sugar_cane
-        id: transparent
-      transparent: true
-      entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/pump
-        display_transform: none
-        scale: 1.0
-        translation: '0,0,0'
-        rotation: '0,180,0'
+    behavior:
+      type: botania:pump
+    states:
+      properties:
+        waterlogged:
+          type: boolean
+          default: false
+        facing:
+          type: horizontal_direction
+          default: south
+        powered:
+          type: boolean
+          default: false
+        active:
+          type: boolean
+          default: false
+      appearances:
+        'waterlogged=false,facing=north,powered=false,active=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=false,facing=north,powered=false,active=true':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=false,facing=north,powered=true,active=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=false,facing=north,powered=true,active=true':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=false,facing=east,powered=false,active=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,90,0'
+        'waterlogged=false,facing=east,powered=false,active=true':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,90,0'
+        'waterlogged=false,facing=east,powered=true,active=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,90,0'
+        'waterlogged=false,facing=east,powered=true,active=true':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,90,0'
+        'waterlogged=false,facing=south,powered=false,active=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,0,0'
+        'waterlogged=false,facing=south,powered=false,active=true':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,0,0'
+        'waterlogged=false,facing=south,powered=true,active=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,0,0'
+        'waterlogged=false,facing=south,powered=true,active=true':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,0,0'
+        'waterlogged=false,facing=west,powered=false,active=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,270,0'
+        'waterlogged=false,facing=west,powered=false,active=true':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,270,0'
+        'waterlogged=false,facing=west,powered=true,active=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,270,0'
+        'waterlogged=false,facing=west,powered=true,active=true':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,270,0'
+        'waterlogged=true,facing=north,powered=false,active=false':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true,facing=north,powered=false,active=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true,facing=north,powered=true,active=false':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true,facing=north,powered=true,active=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true,facing=east,powered=false,active=false':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,90,0'
+        'waterlogged=true,facing=east,powered=false,active=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,90,0'
+        'waterlogged=true,facing=east,powered=true,active=false':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,90,0'
+        'waterlogged=true,facing=east,powered=true,active=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,90,0'
+        'waterlogged=true,facing=south,powered=false,active=false':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,0,0'
+        'waterlogged=true,facing=south,powered=false,active=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,0,0'
+        'waterlogged=true,facing=south,powered=true,active=false':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,0,0'
+        'waterlogged=true,facing=south,powered=true,active=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,0,0'
+        'waterlogged=true,facing=west,powered=false,active=false':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,270,0'
+        'waterlogged=true,facing=west,powered=false,active=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,270,0'
+        'waterlogged=true,facing=west,powered=true,active=false':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,270,0'
+        'waterlogged=true,facing=west,powered=true,active=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/pump
+            display_transform: none
+            rotation: '0,270,0'
+      variants:
+        'waterlogged=false,facing=north,powered=false,active=false':
+          appearance: 'waterlogged=false,facing=north,powered=false,active=false'
+        'waterlogged=false,facing=north,powered=false,active=true':
+          appearance: 'waterlogged=false,facing=north,powered=false,active=true'
+        'waterlogged=false,facing=north,powered=true,active=false':
+          appearance: 'waterlogged=false,facing=north,powered=true,active=false'
+        'waterlogged=false,facing=north,powered=true,active=true':
+          appearance: 'waterlogged=false,facing=north,powered=true,active=true'
+        'waterlogged=false,facing=east,powered=false,active=false':
+          appearance: 'waterlogged=false,facing=east,powered=false,active=false'
+        'waterlogged=false,facing=east,powered=false,active=true':
+          appearance: 'waterlogged=false,facing=east,powered=false,active=true'
+        'waterlogged=false,facing=east,powered=true,active=false':
+          appearance: 'waterlogged=false,facing=east,powered=true,active=false'
+        'waterlogged=false,facing=east,powered=true,active=true':
+          appearance: 'waterlogged=false,facing=east,powered=true,active=true'
+        'waterlogged=false,facing=south,powered=false,active=false':
+          appearance: 'waterlogged=false,facing=south,powered=false,active=false'
+        'waterlogged=false,facing=south,powered=false,active=true':
+          appearance: 'waterlogged=false,facing=south,powered=false,active=true'
+        'waterlogged=false,facing=south,powered=true,active=false':
+          appearance: 'waterlogged=false,facing=south,powered=true,active=false'
+        'waterlogged=false,facing=south,powered=true,active=true':
+          appearance: 'waterlogged=false,facing=south,powered=true,active=true'
+        'waterlogged=false,facing=west,powered=false,active=false':
+          appearance: 'waterlogged=false,facing=west,powered=false,active=false'
+        'waterlogged=false,facing=west,powered=false,active=true':
+          appearance: 'waterlogged=false,facing=west,powered=false,active=true'
+        'waterlogged=false,facing=west,powered=true,active=false':
+          appearance: 'waterlogged=false,facing=west,powered=true,active=false'
+        'waterlogged=false,facing=west,powered=true,active=true':
+          appearance: 'waterlogged=false,facing=west,powered=true,active=true'
+        'waterlogged=true,facing=north,powered=false,active=false':
+          appearance: 'waterlogged=true,facing=north,powered=false,active=false'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=north,powered=false,active=true':
+          appearance: 'waterlogged=true,facing=north,powered=false,active=true'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=north,powered=true,active=false':
+          appearance: 'waterlogged=true,facing=north,powered=true,active=false'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=north,powered=true,active=true':
+          appearance: 'waterlogged=true,facing=north,powered=true,active=true'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=east,powered=false,active=false':
+          appearance: 'waterlogged=true,facing=east,powered=false,active=false'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=east,powered=false,active=true':
+          appearance: 'waterlogged=true,facing=east,powered=false,active=true'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=east,powered=true,active=false':
+          appearance: 'waterlogged=true,facing=east,powered=true,active=false'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=east,powered=true,active=true':
+          appearance: 'waterlogged=true,facing=east,powered=true,active=true'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=south,powered=false,active=false':
+          appearance: 'waterlogged=true,facing=south,powered=false,active=false'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=south,powered=false,active=true':
+          appearance: 'waterlogged=true,facing=south,powered=false,active=true'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=south,powered=true,active=false':
+          appearance: 'waterlogged=true,facing=south,powered=true,active=false'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=south,powered=true,active=true':
+          appearance: 'waterlogged=true,facing=south,powered=true,active=true'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=west,powered=false,active=false':
+          appearance: 'waterlogged=true,facing=west,powered=false,active=false'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=west,powered=false,active=true':
+          appearance: 'waterlogged=true,facing=west,powered=false,active=true'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=west,powered=true,active=false':
+          appearance: 'waterlogged=true,facing=west,powered=true,active=false'
+          settings:
+            fluid_state: water
+        'waterlogged=true,facing=west,powered=true,active=true':
+          appearance: 'waterlogged=true,facing=west,powered=true,active=true'
+          settings:
+            fluid_state: water
     settings:
       support_shape: cobweb
       sounds:
@@ -7398,14 +7998,19 @@ blocks:
         place: minecraft:block.stone.place
         hit: minecraft:block.stone.hit
         fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
-      require_correct_tools: false
+      hardness: 2.0
+      resistance: 10.0
+      require_correct_tools: true
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
       fluid_state: false
       item: botania:pump
+      tags:
+        - minecraft:mineable/pickaxe
+      correct_tools:
+        - '#minecraft:pickaxes'
+      respect_tool_component: true
     loot:
       pools:
         - rolls: 1
@@ -8447,19 +9052,72 @@ blocks:
             - type: item
               item: botania:solegnolia_chibi
   botania:spark_changer:
-    state:
-      auto_state:
-        type: sugar_cane
-        id: transparent
-      transparent: true
-      entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/spark_changer
-        display_transform: none
-        scale: 1.0
-        translation: '0,0,0'
-        rotation: '0,180,0'
+    behavior:
+      type: botania:spark_changer
+    states:
+      properties:
+        waterlogged:
+          type: boolean
+          default: false
+        powered:
+          type: boolean
+          default: true
+      appearances:
+        'waterlogged=false,powered=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/spark_changer
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=false,powered=true':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/spark_changer
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true,powered=false':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/spark_changer
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true,powered=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/spark_changer
+            display_transform: none
+            rotation: '0,180,0'
+      variants:
+        'waterlogged=false,powered=false':
+          appearance: 'waterlogged=false,powered=false'
+        'waterlogged=false,powered=true':
+          appearance: 'waterlogged=false,powered=true'
+        'waterlogged=true,powered=false':
+          appearance: 'waterlogged=true,powered=false'
+          settings:
+            fluid_state: water
+        'waterlogged=true,powered=true':
+          appearance: 'waterlogged=true,powered=true'
+          settings:
+            fluid_state: water
     settings:
       support_shape: cobweb
       sounds:
@@ -8468,14 +9126,19 @@ blocks:
         place: minecraft:block.stone.place
         hit: minecraft:block.stone.hit
         fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
-      require_correct_tools: false
+      hardness: 2.0
+      resistance: 10.0
+      require_correct_tools: true
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
       fluid_state: false
       item: botania:spark_changer
+      tags:
+        - minecraft:mineable/pickaxe
+      correct_tools:
+        - '#minecraft:pickaxes'
+      respect_tool_component: true
     loot:
       pools:
         - rolls: 1
@@ -8529,14 +9192,18 @@ blocks:
         place: minecraft:block.metal.place
         hit: minecraft:block.metal.hit
         fall: minecraft:block.metal.fall
-      hardness: 2.0
-      resistance: 2.0
-      require_correct_tools: false
+      hardness: 3.0
+      resistance: 3.0
+      require_correct_tools: true
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
       fluid_state: false
       item: botania:spawner_claw
+      tags:
+        - minecraft:mineable/pickaxe
+      correct_tools:
+        - '#minecraft:pickaxes'
     loot:
       pools:
         - rolls: 1
@@ -9071,35 +9738,63 @@ blocks:
             - type: item
               item: botania:tigerseye
   botania:tiny_planet_block:
-    state:
-      auto_state:
-        type: sugar_cane
-        id: transparent
-      transparent: true
-      entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/tiny_planet_block
-        display_transform: none
-        scale: 1.0
-        translation: '0,0,0'
-        rotation: '0,180,0'
+    behavior:
+      type: botania:tiny_planet_block
+    states:
+      properties:
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'waterlogged=false':
+          auto_state:
+            type: sugar_cane
+            id: transparent
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/tiny_planet_block
+            display_transform: none
+            rotation: '0,180,0'
+        'waterlogged=true':
+          state: "minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+          model: botania:block/empty
+          transparent: true
+          entity_culling: false
+          entity_renderer:
+            type: item_display
+            item: botania:render/tiny_planet_block
+            display_transform: none
+            rotation: '0,180,0'
+      variants:
+        'waterlogged=false':
+          appearance: 'waterlogged=false'
+        'waterlogged=true':
+          appearance: 'waterlogged=true'
+          settings:
+            fluid_state: water
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 3.0
-      require_correct_tools: false
+        break: minecraft:block.deepslate.break
+        step: minecraft:block.deepslate.step
+        place: minecraft:block.deepslate.place
+        hit: minecraft:block.deepslate.hit
+        fall: minecraft:block.deepslate.fall
+      hardness: 20.0
+      resistance: 100.0
+      require_correct_tools: true
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
       fluid_state: false
       item: botania:tiny_planet_block
+      tags:
+        - minecraft:mineable/pickaxe
+      correct_tools:
+        - '#minecraft:pickaxes'
+      respect_tool_component: true
     loot:
       pools:
         - rolls: 1

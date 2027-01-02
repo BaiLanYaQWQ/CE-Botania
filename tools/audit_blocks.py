@@ -30,14 +30,8 @@ GLASS = {"elf_glass", "mana_glass", "bifrost", "bifrost_perm"}
 GAPS = {
     "teru_teru_bozu": "天气交互与表情切换",
     "mana_fluxfield": "魔力与外部能量的转换",
-    "pump": "魔力池矿车与魔力池间的搬运",
     "mana_bomb": "魔力爆炸与引爆判定",
-    "mana_flame": "魔力闪光的生成、着色及光照",
-    "prism": "透镜作用与脉冲变换",
-    "spark_changer": "红石控制火花升级交换",
     "piston_relay": "绑定和传递活塞移动",
-    "enchanter": "魔力附魔多方块与附魔书流程",
-    "tiny_planet_block": "偏转魔力脉冲",
     "tiny_potato": "交互、持物与动作",
     "cocoon": "孵化及投喂",
     "fel_pumpkin": "召唤结构和生成判定",
@@ -95,6 +89,17 @@ def classify(name, config, implementations):
             "forest_eye": "ForestEyeController 三种动物计数模式与比较器",
             "ender_eye_block": "EnderOverseerController 64 格视线与红石",
             "spawner_claw": "LifeImbuerController 刷怪笼与耗魔、ImbuedMobs 延缓消失",
+        }[name]
+    if name in {"pump", "mana_flame", "prism", "spark_changer", "enchanter", "tiny_planet_block"}:
+        if behavior != "botania:" + name:
+            raise ValueError("Missing device behavior " + name)
+        return "已接入", {
+            "pump": "ManaPumpController 与 ManaPoolMinecart 双向输送、红石和比较器",
+            "mana_flame": "ManaFlameController 颜色、含水、粒子及闪光透镜放置",
+            "prism": "ManaPrismController 透镜槽与魔力束透镜运行时",
+            "spark_changer": "SparkChangerController 红石上升沿交换火花升级件",
+            "enchanter": "ManaEnchanterController 多方块、附魔书与分阶段附魔",
+            "tiny_planet_block": "TinyPlanetBlockController 偏转附近魔力脉冲",
         }[name]
     if behavior == "botania:cell_block":
         return "已接入", "CellController 与启命英分代演算，保存归属，精准采集掉落"
@@ -263,12 +268,16 @@ class ClientPack:
                 rendered.add(state["model"])
                 if state.get("auto_state") == "solid":
                     solid = True
+            if name == "mana_flame" and state.get("transparent") and state.get("model") == "botania:block/empty":
+                # 魔力闪光由控制器生成彩色粒子，透明载体本身不显示几何体。
+                continue
             if (state.get("transparent") and not renderer and not name.endswith("_spreader")
-                    and name not in MACHINE_MODELS | {"hourglass", "animated_torch"}):
+                    and name not in MACHINE_MODELS | {"hourglass", "animated_torch", "apothecary_default", "apothecary_default_water"}):
                 issues.add("透明载体无显示物")
         if name in {"hourglass", "animated_torch"} or name.endswith("_spreader"):
             item("render/" + name, rendered)
-        if name == "apothecary_default":
+        if name in {"apothecary_default", "apothecary_default_water"}:
+            item("render/apothecary_default", rendered)
             item("render/apothecary_default_water", rendered)
         if name.endswith("_spreader") or name == "endoflame":
             try:
@@ -310,7 +319,7 @@ class ClientPack:
         if solid:
             for state in states:
                 self.check_carrier(state, rendered, issues)
-        if not rendered:
+        if not rendered and name != "mana_flame":
             issues.add("无放置模型")
         if name in GLASS and not all("azalea_leaves" in state for state in states):
             issues.add("非透明玻璃载体")
@@ -341,7 +350,6 @@ RESTING_POSES = {
     "gaia_head": "物品动态纹理外壳，未映射玩家皮肤",
     "gaia_wall_head": "固定墙面方向，未映射玩家皮肤",
     "corporea_index": "双层环和核心，未渲染星光动画",
-    "mana_flame": "静态微光贴图，未实现彩色粒子",
     **dict.fromkeys(("light_relay", "fork_light_relay", "toggle_light_relay", "detector_light_relay"),
                     "交叉图面，未朝向摄像机旋转"),
 }
@@ -392,8 +400,8 @@ def main():
         items = yaml.safe_load(core.read("configuration/items/generated_block_items.yml"))["items"]
         for key in ids:
             item = items[key]["behavior"]
-            if item.get("type") != "furniture_item" or item.get("furniture") != key:
-                raise ValueError("Invalid furniture item " + key)
+            if item.get("type") != "block_item" or item.get("block") != key:
+                raise ValueError("方块放置行为错误 " + key)
     furniture = read_pack(LIBS / "CE-Botania-floating-furniture.zip", "furniture") if (args.run / "floating.sha256").exists() else {}
     registry = json.loads((args.run / "cebotania-blocks.json").read_text())
     if registry.keys() != blocks.keys():
@@ -423,13 +431,13 @@ def main():
             if floating:
                 evidence = "FloatingFlowers → " + evidence.replace("FlowerController → ", "")
             states = registry.get(key, [])
-            appearances = [config["state"]] if "state" in config else list(config.get("states", {}).get("appearances", {}).values())
+            appearances = {None: config["state"]} if "state" in config else config.get("states", {}).get("appearances", {})
             if mapping and appearances:
                 remap = []
-                for state in appearances:
+                for appearance, state in appearances.items():
                     auto = state.get("auto_state")
                     if auto == "solid":
-                        remap.append(mapping[key])
+                        remap.append(mapping[key if appearance is None else f"{key}[appearance={appearance}]"])
                     elif isinstance(auto, dict):
                         remap.append(mapping[auto["type"] + "[id=" + auto["id"] + "]"])
                     else:
@@ -451,12 +459,12 @@ def main():
                     result = "资源异常"
                 evidence += "，CE 家具" + ("模型和碰撞" if name in MACHINE_MODELS else "碰撞")
             if name == "apothecary_default":
-                evidence = "ApothecaryController → CE 家具，空台和有水共用同一件家具"
+                evidence = "ApothecaryController → 方块实体维护水量与外观"
             elif name == "apothecary_default_water":
-                evidence = "用于旧档迁移，水面由 CE 家具变体显示"
+                evidence = "兼容旧装水花药台，掉落普通花药台"
             elif key in core_furniture:
-                evidence = "SpreaderController → CE 家具，6 个方块状态仅用于旧档迁移"
-            rows.append([key, lang.get("block.botania." + name, name), "家具" if floating or key in core_furniture else ("迁移" if name == "apothecary_default_water" else "方块"),
+                evidence = "SpreaderController → 六向方块与自由瞄准模型"
+            rows.append([key, lang.get("block.botania." + name, name), "家具" if floating else ("迁移" if name == "apothecary_default_water" else "方块"),
                          len(states), kind, evidence, result, " / ".join(sorted(issues)), variant, note,
                          " / ".join(sorted(rendered)), " / ".join(sorted(held)), " / ".join(sorted(set(states)))])
         print("Models", len(pack.models), "textures", len(pack.textures), "vanilla references", len(pack.vanilla))

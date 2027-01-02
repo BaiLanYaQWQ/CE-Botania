@@ -18,22 +18,47 @@ public final class RafflowsiaHistory {
 
     public int consume(Block flower, Tags tags) {
         var world = flower.getWorld();
-        for (int x = flower.getX() - 5; x <= flower.getX() + 5; x++) {
-            for (int y = Math.max(world.getMinHeight(), flower.getY() - 5);
-                    y <= Math.min(world.getMaxHeight() - 1, flower.getY() + 5); y++) {
-                for (int z = flower.getZ() - 5; z <= flower.getZ() + 5; z++) {
-                    if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
-                    var block = world.getBlockAt(x, y, z);
-                    if (block.isEmpty()) continue;
-                    var state = CraftEngineBlocks.getCustomBlockState(block);
-                    if (state == null || state.isEmpty()) continue;
-                    String id = state.owner().value().id().asString();
-                    if (id.equals("botania:rafflowsia") || !tags.contains("botania:special_flowers", id)) continue;
-                    if (CraftEngineBlocks.remove(block, false)) return score(id);
+        // 与 BlockPos.withinManhattan + findClosestMatch 相同的曼哈顿距离顺序，
+        // 同距时按 x、y、+z/-z 的固定顺序取最近一朵。
+        final int reach = 5;
+        int minY = world.getMinHeight(), maxY = world.getMaxHeight() - 1;
+        int ox = flower.getX(), oy = flower.getY(), oz = flower.getZ();
+        for (int depth = 0; depth <= 3 * reach; depth++) {
+            int maxX = Math.min(reach, depth);
+            for (int dx = -maxX; dx <= maxX; dx++) {
+                int remY = depth - Math.abs(dx);
+                int maxDy = Math.min(reach, remY);
+                for (int dy = -maxDy; dy <= maxDy; dy++) {
+                    int dz = remY - Math.abs(dy);
+                    if (dz > reach) continue;
+                    for (int mirror = 0; mirror < (dz == 0 ? 1 : 2); mirror++) {
+                        int x = ox + dx, y = oy + dy, z = oz + (mirror == 0 ? dz : -dz);
+                        if (y < minY || y > maxY || !world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                        var block = world.getBlockAt(x, y, z);
+                        if (block.isEmpty()) continue;
+                        var state = CraftEngineBlocks.getCustomBlockState(block);
+                        if (state == null || state.isEmpty()) continue;
+                        String id = state.owner().value().id().asString();
+                        if (id.equals("botania:rafflowsia")
+                                || !tags.contains("botania:special_flowers", id)) continue;
+                        if (CraftEngineBlocks.remove(block, false)) return score(id);
+                    }
                 }
             }
         }
         return -1;
+    }
+
+    public boolean hasHistory() { return !recent.isEmpty() || streak >= 0 || repeats > 0; }
+    public String recentCsv() { return String.join(",", recent); }
+    public int streakLength() { return streak; }
+    public int repeats() { return repeats; }
+
+    public void restore(String recentFlowers, int savedStreak, int savedRepeats) {
+        recent.clear();
+        if (recentFlowers != null && !recentFlowers.isBlank()) recent.addAll(List.of(recentFlowers.split(",")));
+        streak = Math.clamp(savedStreak, -1, OUTPUT.length - 1);
+        repeats = Math.max(0, savedRepeats);
     }
 
     private int score(String id) {

@@ -116,9 +116,46 @@ final class MachineBodyChecks {
     }
 
     static void run(JavaPlugin plugin, World world, Runnable next, java.util.function.Consumer<String> fail) throws Exception {
-        var player = BreweryChecks.createPlayer(world).platformPlayer();
+        var ce = BreweryChecks.createPlayer(world);
+        var player = ce.platformPlayer();
         var site = new Location(world, 810, world.getMaxHeight() - 38, 810);
         world.getChunkAt(site);
+        var handle = player.getClass().getMethod("getHandle").invoke(player);
+        handle.getClass().getMethod("setOnGround", boolean.class).invoke(handle, true);
+        for (var id : List.of("mana_pool", "diluted_pool", "fabulous_pool", "creative_pool", "runic_altar",
+                "apothecary_default", "mana_spreader", "elven_spreader", "gaia_spreader", "redstone_spreader")) {
+            check(CraftEngineBlocks.place(site, Key.of("botania", id), false), "放置 " + id);
+            var block = site.getBlock();
+            var state = CraftEngineBlocks.getCustomBlockState(block);
+            var settings = state.settings();
+            boolean wood = id.endsWith("_spreader");
+            float hardness = id.equals("apothecary_default") ? 3.5f : 2f;
+            check(settings.hardness() == hardness && settings.resistance() == (wood || hardness == 3.5f ? hardness : 10f)
+                    && settings.requireCorrectTool() == !wood, "方块强度 " + id);
+            var pos = new BlockPos(block.getX(), block.getY(), block.getZ());
+            var raw = state.customBlockState().minecraftState();
+            player.getInventory().clear();
+            float byHand = ce.getDestroyProgress(raw, pos);
+            player.getInventory().setItemInMainHand(BotaniaItems.create(wood ? "botania:manasteel_axe" : "botania:manasteel_pick"));
+            float progress = ce.getDestroyProgress(raw, pos);
+            check(Math.abs(progress - 6.2f / hardness / 30) < .00001 && Math.abs(byHand - 1f / hardness / (wood ? 30 : 100)) < .00001,
+                    id + " 采掘进度 " + byHand + "/" + progress + " 错误工具倍率 " + settings.incorrectToolSpeed());
+            player.getInventory().clear();
+            check(player.breakBlock(block) && DeviceChecks.dropCount(site, "botania:" + id) == (wood ? 1 : 0), "空手掉落 " + id);
+            world.getNearbyEntitiesByType(Item.class, site, 3).forEach(Item::remove);
+        }
+        record Strength(String id, float hardness, float resistance, boolean requiresPick) {}
+        for (var expected : List.of(new Strength("tiny_planet_block", 20, 100, true),
+                new Strength("pump", 2, 10, true), new Strength("spark_changer", 2, 10, true),
+                new Strength("prism", .3f, .3f, false), new Strength("mana_flame", 0, 0, false),
+                new Strength("enchanter", 3, 5, false))) {
+            for (var state : CraftEngineBlocks.byId(Key.of("botania", expected.id())).variantProvider().states()) {
+                var settings = state.settings();
+                check(settings.hardness() == expected.hardness() && settings.resistance() == expected.resistance()
+                        && settings.requireCorrectTool() == expected.requiresPick(), "设备强度 " + expected.id());
+            }
+        }
+        plugin.getLogger().info("CE_ACCEPT MINING 10 种方块徒手与魔力钢工具采掘进度、徒手掉落及 6 种设备强度通过");
         for (var id : List.of("mana_pool", "diluted_pool", "fabulous_pool", "creative_pool", "runic_altar",
                 "hourglass", "animated_torch", "avatar", "brewery", "drum_wild", "drum_canopy", "drum_gathering",
                 "forest_eye", "spawner_claw")) {
@@ -175,7 +212,9 @@ final class MachineBodyChecks {
             player.getInventory().clear();
             var event = new FurnitureBreakEvent(player, f);
             event.callEvent();
-            check(event.isCancelled() && site.getBlock().isEmpty() && DeviceChecks.dropCount(site, "botania:" + id) == 1,
+            check(event.isCancelled() && !site.getBlock().isEmpty(), "生存点击碰撞体绕过采掘 " + id);
+            player.getInventory().setItemInMainHand(BotaniaItems.create("botania:manasteel_pick"));
+            check(player.breakBlock(site.getBlock()) && site.getBlock().isEmpty() && DeviceChecks.dropCount(site, "botania:" + id) == 1,
                     "break " + id + " drops=" + DeviceChecks.dropCount(site, "botania:" + id));
             if (machine instanceof RunicAltarController) {
                 check(DeviceChecks.dropCount(site, "botania:mana_diamond") == 2
@@ -241,6 +280,7 @@ final class MachineBodyChecks {
                     check(expected.item().isValid() && Math.abs(y - expected.height()) < .001,
                             "landing at " + expected.item().getX() + " expected " + expected.height() + " got " + y);
                 }
+                ProductionChecks.rosaArcana(bot, base.clone().add(0, 6, 0));
                 Class.forName("org.leavesmc.leaves.entity.bot.Bot").getMethod("remove", boolean.class).invoke(bot, false);
                 checks.forEach(c -> c.item().remove());
                 for (var site : sites) {

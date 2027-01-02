@@ -8,3 +8,12 @@ debug:
 relics:
   # 强化盖亚是否给符合奖励资格的每位玩家发放绑定的命运骰子。
   enabled: true
+
+flowers:
+  narslimmus:
+    # 模拟 Garden of Glass 的粘球草产量，开启后为普通产量的四分之一。
+    garden_of_glass: false
+  entropinnyum:
+    # 是否检测并惩罚活塞复制的 TNT（上游行为：只给 3 魔力）。
+    # 默认开启；想关闭时改为 false，所有 TNT 都按正常的 6,500 魔力结算。
+    penalize_duplicated_tnt: true

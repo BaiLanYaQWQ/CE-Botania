@@ -1,104 +1,120 @@
 package net.bailanya.cebotania.block;
 
-import net.bailanya.cebotania.core.BotaniaRuntime;
-import net.momirealms.craftengine.bukkit.api.CraftEngineFurniture;
-import net.momirealms.craftengine.bukkit.entity.furniture.BukkitFurniture;
-import net.momirealms.craftengine.core.entity.furniture.Furniture;
-import net.momirealms.craftengine.core.entity.furniture.behavior.FurnitureController;
-import net.momirealms.craftengine.core.entity.player.Player;
+import net.bailanya.cebotania.platform.BotaniaItems;
+import net.bailanya.cebotania.platform.Platform;
+import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
+import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
+import net.momirealms.craftengine.core.block.entity.BlockEntity;
 import net.momirealms.craftengine.core.util.Key;
+import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.block.Block;
+import org.bukkit.entity.ItemDisplay;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** The basin and water surface are two native CE variants of the same persistent furniture. */
-public final class ApothecaryController extends FurnitureController {
+/** 方块持有水量和投料，干湿切换只更新临时展示的物品。 */
+public final class ApothecaryController extends ManaBlockController {
     public static final Key ID = Key.of("botania", "apothecary_default");
     private static final Key WET_BLOCK = Key.of("botania", "apothecary_default_water");
     private static final String ROOT = "cebotania:apothecary";
     private final List<String> items = new ArrayList<>();
-    private Block block;
+    private boolean wet;
+    private boolean renderedWet;
+    private ItemDisplay model;
     private int bubbleTick;
 
-    ApothecaryController(Furniture furniture) { super(furniture); }
+    ApothecaryController(BlockEntity entity) {
+        super(entity, 0);
+        wet = WET_BLOCK.equals(entity.blockState().owner().value().id());
+    }
 
     public static boolean isLegacy(Key key) { return ID.equals(key) || WET_BLOCK.equals(key); }
+    @Override protected String rootKey() { return ROOT; }
 
     public static ApothecaryController at(Block block) {
-        var bus = BotaniaRuntime.tickBus();
-        return bus == null ? null : bus.apothecary(block);
+        var world = BukkitAdaptor.adapt(block.getWorld()).storageWorld();
+        var pos = new BlockPos(block.getX(), block.getY(), block.getZ());
+        var entity = world == null ? null : world.getBlockEntityAtIfLoaded(pos, false);
+        return entity == null ? null : entity.controller.get(ApothecaryController.class, 0);
     }
 
     public static ApothecaryController place(Location site, boolean wet) {
         var block = site.getBlock();
-        if (at(block) != null) return null;
-        var placed = CraftEngineFurniture.place(block.getLocation().add(.5, 0, .5), ID, wet ? "water" : "ground", false);
-        if (placed == null) return null;
-        var result = placed.controller.get(ApothecaryController.class, 0);
-        if (result == null) CraftEngineFurniture.remove(placed, false, false);
+        if (!block.isEmpty() || !CraftEngineBlocks.place(site, ID, false)) return null;
+        var result = at(block);
+        if (result == null) CraftEngineBlocks.remove(block, false);
+        else result.water(wet);
         return result;
     }
 
-    @Override public void onLoad() {
-        block = ((BukkitFurniture) furniture).location().getBlock();
-        var bus = BotaniaRuntime.tickBus();
-        if (bus != null) bus.register(block, this);
+    public void clearModel() {
+        if (model != null) model.remove();
+        model = null;
     }
 
-    @Override public void onUnload() {
-        var bus = BotaniaRuntime.tickBus();
-        if (bus != null && block != null) bus.unregister(block, this);
+    @Override public void onRemove() {
+        super.onRemove();
+        var remaining = List.copyOf(items);
+        items.clear();
+        if (remaining.isEmpty()) return;
+        var at = center();
+        for (String id : remaining) {
+            var stack = BotaniaItems.create(id);
+            if (stack != null) at.getWorld().dropItem(at, stack);
+        }
     }
 
-    @Override public void postRemove(Player player) { onUnload(); }
-
-    public boolean hasWater() { return "water".equals(furniture.currentVariant().name()); }
+    public boolean hasWater() { return wet; }
     public List<String> items() { return List.copyOf(items); }
-    Location center() { return block.getLocation().add(.5, .8, .5); }
+    Location center() { return Platform.blockAt(world(), position()).getLocation().add(.5, .8, .5); }
 
     boolean water(boolean wet) {
-        if (hasWater() != wet && !furniture.setVariant(wet ? "water" : "ground")) return false;
+        this.wet = wet;
         if (!wet) items.clear();
-        furniture.setUnsaved();
+        markChanged();
         return true;
     }
 
     void addItem(String id) {
         items.add(id);
-        furniture.setUnsaved();
+        markChanged();
     }
 
     String popItem() {
         if (items.isEmpty()) return null;
-        furniture.setUnsaved();
+        markChanged();
         return items.removeLast();
     }
 
-    public void serverTick() {
-        if (!furniture.isValid()) {
-            onUnload();
+    @Override public void serverTick() {
+        if (world() == null || world().getBlockEntityAtIfLoaded(position(), false) != blockEntity()) {
+            clearModel();
             return;
         }
-        if (hasWater() && ++bubbleTick % 15 == 0) {
+        var block = Platform.blockAt(world(), position());
+        if (block == null) return;
+        if (model == null || !model.isValid() || renderedWet != wet) {
+            var id = "botania:render/" + (wet ? WET_BLOCK : ID).value();
+            if (model == null || !model.isValid()) model = DeviceController.createDisplay(block, id, false);
+            else model.setItemStack(BotaniaItems.create(id));
+            renderedWet = wet;
+        }
+        if (wet && ++bubbleTick % 15 == 0) {
             block.getWorld().spawnParticle(Particle.BUBBLE_POP, center(), 2, .16, .025, .16, .005);
         }
     }
 
-    @Override public void saveCustomData(CompoundTag root) {
-        var tag = new CompoundTag();
-        tag.putByte("water", (byte) (hasWater() ? 1 : 0));
+    @Override protected void saveExtra(CompoundTag tag) {
+        tag.putBoolean("water", wet);
         tag.putString("items", String.join(",", items));
-        root.put(ROOT, tag);
     }
 
-    @Override public void loadCustomData(CompoundTag root) {
-        var tag = root.getCompound(ROOT);
-        if (tag == null) return;
-        // CE persists the variant. LegacyFurniture selects it from the old block and NBT before placement.
+    @Override protected void loadExtra(CompoundTag tag) {
+        wet = tag.getBoolean("water", wet);
         items.clear();
         for (String part : tag.getString("items", "").split(",")) {
             if (!part.isBlank()) items.add(part.trim());

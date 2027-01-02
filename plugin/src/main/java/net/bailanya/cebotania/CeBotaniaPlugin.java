@@ -73,6 +73,8 @@ public final class CeBotaniaPlugin extends JavaPlugin {
 
         // 2) 方块行为必须在 CE 载包之前注册（config.yml 的 delay-configuration-load 默认开启）
         net.bailanya.cebotania.block.DeviceBehavior.register();
+        net.bailanya.cebotania.block.TinyPlanetBehavior.register();
+        net.bailanya.cebotania.block.SparkChangerBehavior.register();
         net.bailanya.cebotania.block.CellController.register();
         BlockBehaviors.register(GroundPlantBehavior.KEY, GroundPlantBehavior.factory());
         BlockBehaviors.register(FlowerBehavior.KEY, FlowerBehavior.flowerFactory());
@@ -87,6 +89,9 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         net.bailanya.cebotania.armor.ArmorCrafting.register();
         BlockBehaviors.register(net.bailanya.cebotania.block.BellowsBehavior.KEY, net.bailanya.cebotania.block.BellowsBehavior.factory());
         BlockBehaviors.register(ManaPoolBehavior.KEY, ManaPoolBehavior.factory(this));
+        BlockBehaviors.register(net.bailanya.cebotania.block.ManaPumpBehavior.KEY,
+                net.bailanya.cebotania.block.ManaPumpBehavior.factory());
+        net.bailanya.cebotania.block.ManaEnchanterBehavior.register(this);
         SpreaderBehavior.register();
         ApothecaryBehavior.register();
         ItemBehaviors.register(net.bailanya.cebotania.listener.TorchPickaxe.KEY, (pack, path, id, section) -> new net.bailanya.cebotania.listener.TorchPickaxe());
@@ -165,9 +170,15 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         events.registerEvents(armorEffects, this);
         events.registerEvents(crystalBow, this);
         events.registerEvents(new net.bailanya.cebotania.flower.FloralFertilizer(), this);
+        events.registerEvents(new net.bailanya.cebotania.listener.MysticalFlowerReload(this), this);
         events.registerEvents(new net.bailanya.cebotania.flower.PastureSeeds(this), this);
         events.registerEvents(new net.bailanya.cebotania.flower.FlowerPouch(), this);
         events.registerEvents(new net.bailanya.cebotania.flower.MobFlowers(), this);
+        net.bailanya.cebotania.flower.Entropinnyum.setPenalizeDuplicated(
+                getConfig().getBoolean("flowers.entropinnyum.penalize_duplicated_tnt", true));
+        events.registerEvents(new net.bailanya.cebotania.flower.Entropinnyum(), this);
+        events.registerEvents(new net.bailanya.cebotania.flower.SpectrolusItems(), this);
+        events.registerEvents(new net.bailanya.cebotania.flower.RafflowsiaItems(), this);
         events.registerEvents(new net.bailanya.cebotania.brew.BrewEffects(), this);
         vialMerge = new net.bailanya.cebotania.brew.VialMergeRecipe();
         vialMerge.register();
@@ -189,6 +200,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         events.registerEvents(new SpreaderBehavior.Interactions(), this);
         events.registerEvents(new ApothecaryBehavior.Interactions(), this);
         events.registerEvents(new net.bailanya.cebotania.block.ManaPoolInteractions(), this);
+        events.registerEvents(new net.bailanya.cebotania.entity.ManaPoolMinecart(this), this);
         events.registerEvents(new net.bailanya.cebotania.block.ImbuedMobs(), this);
         events.registerEvents(new net.bailanya.cebotania.listener.ManaTabletListener(), this);
         events.registerEvents(new net.bailanya.cebotania.listener.DecorationUpgrade(this), this);
@@ -231,6 +243,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
                 }
             }
             heldRelics.tickWeapons();
+            net.bailanya.cebotania.bauble.TinyPlanet.appendBlockCenters(planets);
             tickBus.bursts().tick(planets);
         }, 1L, 1L);
         events.registerEvents(baubleMenu, this);
@@ -277,6 +290,7 @@ public final class CeBotaniaPlugin extends JavaPlugin {
         if (this.tickBus != null) {
             this.tickBus.stop();
         }
+        net.bailanya.cebotania.bauble.TinyPlanet.clearBlockCenters();
         net.bailanya.cebotania.core.BotaniaRuntime.uninstall();
         getLogger().info("植物魔法已停用");
     }

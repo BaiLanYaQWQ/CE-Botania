@@ -1668,6 +1668,14 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.avatar>'
 
+  botania:render/pump_head:
+    material: paper
+    model:
+      type: minecraft:model
+      path: botania:block/pump_head
+    data:
+      item_name: '<!i><white><lang:botania.block.pump>'
+
   botania:render/ender_eye_block_powered:
     material: paper
     model:

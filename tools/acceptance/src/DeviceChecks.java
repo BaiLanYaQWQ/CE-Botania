@@ -170,7 +170,7 @@ final class DeviceChecks {
     }
     static SpreaderController spreader(Location at, String name) {
         var device = SpreaderController.place(at, Key.of("botania", name), Direction.NORTH);
-        check(device != null && at.getBlock().isEmpty() && placedSpreader(at) == device, "place furniture " + name);
+        check(device != null && CraftEngineBlocks.isCustomBlock(at.getBlock()) && placedSpreader(at) == device, "place block " + name);
         return device;
     }
     static SpreaderController placedSpreader(Location at) {
@@ -179,11 +179,8 @@ final class DeviceChecks {
     static void removeSpreader(Location at) {
         var device = placedSpreader(at);
         check(device != null, "missing spreader at " + at);
-        net.momirealms.craftengine.bukkit.api.CraftEngineFurniture.remove(device.furniture(), false, false);
+        check(CraftEngineBlocks.remove(at.getBlock(), false), "remove spreader at " + at);
         check(placedSpreader(at) == null, "spreader still registered");
-    }
-    static void ticks(SpreaderController device, int count) {
-        for (int i = 0; i < count; i++) device.serverTick();
     }
 
     private static BlockPos pos(Location at) { return new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ()); }

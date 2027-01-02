@@ -92,6 +92,14 @@ public final class GroundPlantSupport implements Listener {
             return;
         }
         var location = flower.getLocation().add(0.5, 0.2, 0.5);
+        if (id.equals("botania:spectrolus")) {
+            var stack = BotaniaItems.create(id, 1);
+            if (stack != null) {
+                net.bailanya.cebotania.flower.SpectrolusItems.preserve(flower, stack);
+                if (CraftEngineBlocks.remove(flower, false)) flower.getWorld().dropItemNaturally(location, stack);
+            }
+            return;
+        }
         CraftEngineBlocks.remove(flower);
         if (id.endsWith("_mystical_flower") || id.endsWith("_shiny_flower")
                 || id.endsWith("_mushroom")) {

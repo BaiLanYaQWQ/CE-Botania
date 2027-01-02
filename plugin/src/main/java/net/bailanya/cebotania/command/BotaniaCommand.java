@@ -28,7 +28,7 @@ public final class BotaniaCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUB = List.of(
             "give", "selfcheck", "mana", "flower", "recipe", "demo", "inspect",
-            "scout", "place", "block", "manaset", "altaradd", "altarclear", "rotate");
+            "scout", "place", "block", "manaset", "altaradd", "altarclear", "rotate", "reload");
 
     private final CeBotaniaPlugin plugin;
 
@@ -40,7 +40,7 @@ public final class BotaniaCommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
         if (args.length == 0) {
-            sender.sendMessage("§2植物魔法 §7/" + label + " <give|selfcheck|mana|flower|recipe>");
+            sender.sendMessage("§2植物魔法 §7/" + label + " <give|selfcheck|mana|flower|recipe|reload>");
             return true;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
@@ -58,6 +58,7 @@ public final class BotaniaCommand implements CommandExecutor, TabCompleter {
             case "altaradd" -> MachineCommands.altarAdd(sender, args);
             case "altarclear" -> MachineCommands.altarClear(sender, args);
             case "rotate" -> MachineCommands.rotateSpreader(sender, args);
+            case "reload" -> reload(sender);
             default -> sender.sendMessage("§c未知子命令：" + args[0]);
         }
         return true;
@@ -82,6 +83,22 @@ public final class BotaniaCommand implements CommandExecutor, TabCompleter {
         var leftovers = player.getInventory().addItem(stack);
         leftovers.values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
         sender.sendMessage("§a已给予 §f" + id + " §a×" + count);
+    }
+
+    /** 热重载 config.yml，无需重启服务器。 */
+    private void reload(CommandSender sender) {
+        try {
+            this.plugin.reloadConfig();
+        } catch (RuntimeException failure) {
+            sender.sendMessage("§c配置重载失败，请检查 config.yml：" + failure.getMessage());
+            return;
+        }
+        boolean detect = this.plugin.getConfig().getBoolean("flowers.entropinnyum.penalize_duplicated_tnt", true);
+        net.bailanya.cebotania.flower.Entropinnyum.setPenalizeDuplicated(detect);
+        boolean relics = this.plugin.getConfig().getBoolean("relics.enabled", true);
+        sender.sendMessage("§a配置已热重载。§7热爆花复制 TNT 惩罚：§f" + (detect ? "开启" : "关闭")
+                + " §7· 盖亚遗物：§f" + (relics ? "开启" : "关闭")
+                + " §7（debug.self-test 需重启生效）");
     }
 
     private void selfCheck(CommandSender sender) {

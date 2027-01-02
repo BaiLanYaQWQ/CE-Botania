@@ -50,26 +50,21 @@ public final class FlowerType {
     static {
         func("manastar", 0, 4, "monitor");
         // —— 产魔花：数值取自上游各类（"每 tick 多少 mana"折算到 intervalTicks 一跳）——
-        // 萤火之焰 Endoflame：吃掉一份燃料后**持续烧**，1 mana/tick。
-        // 上游 FUEL_CAP=32000，实际燃烧刻数 = min(FUEL_CAP, 物品燃烧时间) / 2；
-        // 煤 1600 刻 → 烧 800 刻产 800 魔力（40 秒），烧完才吃下一份。
-        gen("endoflame", 1, 1, 4000, "fuel");
-        // 水绣球 Hydroangeas：贴着水源时 1 mana/3 tick（慢，但开局不要钱）。
-        gen("hydroangeas", 6, 20, 1000, "water");
-        // 热百合 Thermalily：吸岩浆，45 mana/tick，爆发 600 tick。
+        // 火红莲 Endoflame：每 2 刻产 3 魔力，容量 300，烧尽冷却 40 刻。
+        gen("endoflame", 3, 2, 300, "fuel");
+        // 水绣球 Hydroangeas：消耗同层水源，晴朗时每 3 刻 1、降雨时每 2 刻 1，容量 150。
+        gen("hydroangeas", 1, 1, 150, "water");
+        // 炽玫瑰 Thermalily：消耗同层岩浆源，每刻 45 魔力，燃烧约 600 刻后冷却 6,000 刻。
         gen("thermalily", 45, 1, 750, "lava");
-        // 爆爆花 Entropinnyum：吃掉一次 TNT 爆炸，一次 6500。
-        gen("entropinnyum", 6500, 20, 6500, "tnt");
-        // 蛋糕花 Kekimurus：吃蛋糕，1800/80 tick。
-        gen("kekimurus", 1800, 80, 3600, "cake");
-        // 美食花 Gourmaryllis：吃食物，基准 70（上游按食物价值平方再乘连击系数）。
-        gen("gourmaryllis", 70, 20, 2000, "food");
-        // 啃噬藤 Munchdew：吃树叶，160/4 tick，之后冷却 1600 tick。
-        gen("munchdew", 800, 20, 8000, "leaves");
-        // 光谱花 Spectrolus：吃对应颜色的羊毛，600/20 tick。
-        gen("spectrolus", 600, 20, 4000, "wool");
-        // 奥秘玫瑰 Rosa Arcana：吸收经验球，600/20 tick。
-        gen("rosa_arcana", 600, 20, 4000, "xp");
+        gen("entropinnyum", 6500, 1, 6500, "tnt");
+        gen("kekimurus", 1800, 80, 9001, "cake");
+        // 彼方兰 Gourmaryllis：按营养值、连击和消化时间产魔。
+        gen("gourmaryllis", 70, 20, 18144, "food");
+        // 咀叶花 Munchdew：每 4 刻吃一片树叶得 160 魔力，中断后冷却 1,600 刻。
+        gen("munchdew", 160, 4, 10000, "leaves");
+        gen("spectrolus", 1200, 1, 16000, "wool");
+        // 阿卡纳蔷薇每点经验转化为 50 魔力。
+        gen("rosa_arcana", 50, 1, 6000, "xp");
         // 噬花者 Rafflowsia：吃掉附近的花，一次 2000 起。
         gen("rafflowsia", 2000, 40, 638554, "flower");
         gen("narslimmus", 1200, 5, 19200, "slime");
@@ -168,15 +163,15 @@ public final class FlowerType {
             case "bind" -> "拦住附近的末影人，阻止它们传送";
             case "teleport" -> "把附近的掉落物传送进最近的容器";
             case "dungeon" -> "在附近刷出怪物";
-            case "water" -> "贴着水就能产魔";
-            case "lava" -> "消耗同层岩浆源，燃烧 600 刻后冷却";
-            case "fuel" -> "吃掉可燃物后持续燃烧产魔";
-            case "food" -> "吃掉附近掉落的食物产魔";
-            case "tnt" -> "引爆附近的 TNT 产魔";
-            case "cake" -> "吃掉旁边的蛋糕产魔";
-            case "leaves" -> "吃掉附近的树叶产魔";
-            case "wool" -> "吃掉附近的羊毛产魔";
-            case "xp" -> "吸收附近的经验球产魔";
+            case "water" -> "同层寻找水源，可再生源会保留，雨中产魔更快，约一小时后枯萎";
+            case "lava" -> "消耗同层岩浆源，燃烧约 600 刻后冷却 6,000 刻";
+            case "fuel" -> "烧掉掉落的熔炉燃料，每 2 刻产 3 魔力，烧尽冷却 40 刻";
+            case "food" -> "吃掉附近掉落食物，按营养值、连续种类与消化时间产魔";
+            case "tnt" -> "储魔清空后吸收 12 格内即将爆炸且不在流体中的 TNT";
+            case "cake" -> "每 80 刻吃一片附近的蛋糕，产生 1,800 魔力";
+            case "leaves" -> "每 4 刻吃掉附近透气的树叶，中断后冷却 1,600 刻";
+            case "wool" -> "按颜色顺序吸收掉落的羊毛或羊";
+            case "xp" -> "优先吸收周围一格内的经验球，也能抽取玩家经验，每点转化为 50 魔力";
             case "flower" -> "吃掉附近的其他花产魔";
             default -> "未知效果";
         };

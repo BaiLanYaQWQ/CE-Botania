@@ -42,7 +42,7 @@ public final class AcceptanceProbe extends JavaPlugin {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof ConsoleCommandSender || sender instanceof RemoteConsoleCommandSender)
-                || args.length > 1 || (args.length == 1 && !List.of("seed", "verify", "float-place", "float-remove").contains(args[0]))) {
+                || args.length > 1 || (args.length == 1 && !List.of("seed", "verify", "float-place", "float-remove", "wild").contains(args[0]))) {
             return false;
         }
         if (running) {
@@ -63,25 +63,35 @@ public final class AcceptanceProbe extends JavaPlugin {
                 .sum();
         getLogger().info("CE_ACCEPT BOTANIA_BLOCK_STATES " + blockStates);
         try {
+            if (args.length == 1 && args[0].equals("wild")) {
+                new WildReloadChecks(this, world, this::finish).start();
+                return true;
+            }
             if (args.length == 1 && args[0].startsWith("float-")) {
-                require(blockStates == 358, "Furniture changed CE block state count " + blockStates);
+                require(blockStates == 403, "Furniture changed CE block state count " + blockStates);
                 FloatingChecks.run(this, world, args[0].equals("float-place"), this::finish);
                 return true;
             }
             if (args.length == 1) {
-                if (args[0].equals("verify")) require(blockStates == 358, "Unexpected upgraded registry " + blockStates);
+                if (args[0].equals("verify")) require(blockStates == 403, "Unexpected upgraded registry " + blockStates);
                 DecorationChecks.migration(this, world, args[0].equals("seed"), this::finish);
                 return true;
             }
-            require(blockStates == 358, "Expected 358 Botania states, found " + blockStates);
+            require(blockStates == 403, "Expected 403 Botania states, found " + blockStates);
             FloatingChecks.loadSample(this, world);
             DecorationChecks.registry(this, world);
-            EcologyChecks.run(this, world, () -> {
+            GeneratingFlowerChecks.run(world);
+            ThirdBatchFlowerChecks.run(world);
+            FourthBatchFlowerChecks.run(world);
+            GeneratingFlowerChecks.liveTnt(this, world, () -> EcologyChecks.run(this, world, () -> {
                 try {
                     MachineBodyChecks.run(this, world,
-                            () -> GardenChecks.run(this, world, () -> runDeviceChecks(world), this::finish), this::finish);
+                            () -> GardenChecks.run(this, world,
+                                    () -> ManaPumpChecks.run(this, world,
+                                            () -> runDeviceChecks(world), this::finish),
+                                    this::finish), this::finish);
                 } catch (Exception failure) { finish(failure.toString()); }
-            }, this::finish);
+            }, this::finish), this::finish);
         } catch (Exception e) {
             getLogger().log(java.util.logging.Level.SEVERE, "Acceptance error", e);
             finish(e.toString());
@@ -183,6 +193,7 @@ public final class AcceptanceProbe extends JavaPlugin {
             getLogger().info("CE_ACCEPT AURA_RINGS cadence=50,10 packet=5 slots=independent"
                     + " recipient_order=inventory,offhand,equipped unequipped=true full=true");
             UtilityRingChecks.run(world);
+            ManaEnchanterChecks.run(world);
             getLogger().info("CE_ACCEPT MINING_RING haste=2 native_mining_speed=true swing_cost=5"
                     + " duplicate_cost=10 split_source=true insufficient=true unequipped=true external_haste_preserved=true");
             getLogger().info("CE_ACCEPT WATER_RING real_water=true conduit=1 dolphins_grace=1 cost_per_tick=3"
@@ -255,8 +266,18 @@ public final class AcceptanceProbe extends JavaPlugin {
         MirrorChecks.run(this, world, failure -> {
             if (failure == null) {
                 SparkChecks.run(this, world, sparkFailure -> {
-                    if (sparkFailure == null) SnowflakeChecks.run(this, world, this::finish);
-                    else finish(sparkFailure);
+                    if (sparkFailure != null) {
+                        finish(sparkFailure);
+                    } else {
+                        SparkPlanetChecks.run(this, world, planetFailure -> {
+                            if (planetFailure != null) {
+                                finish(planetFailure);
+                            } else {
+                                PrismFlameChecks.run(this, world,
+                                        () -> SnowflakeChecks.run(this, world, this::finish), this::finish);
+                            }
+                        });
+                    }
                 });
             } else {
                 finish(failure);

@@ -58,6 +58,7 @@ public abstract class MachineController extends ManaBlockController {
         var old = body;
         body = null;
         if (old != null && old.isValid() && old.baseEntity().isValid()) {
+            FurnitureSnapshots.hideCurrent(old);
             CraftEngineFurniture.remove(old, false, false);
         }
     }
@@ -112,9 +113,54 @@ public abstract class MachineController extends ManaBlockController {
         public void broken(FurnitureBreakEvent event) {
             if (!BODY.equals(event.furniture().id())) return;
             event.setCancelled(true);
-            if (owner(event.furniture()) != null && event.player().getGameMode() != GameMode.SPECTATOR) {
-                // BlockBreakEvent controls protection, tool use and the single source of loot.
-                event.player().breakBlock(event.furniture().location().getBlock());
+            var body = event.furniture();
+            var player = event.player();
+            if (owner(body) == null) return;
+            if (player.getGameMode() == GameMode.CREATIVE) {
+                player.breakBlock(body.location().getBlock());
+                return;
+            }
+            // 生存模式直接 breakBlock 会跳过硬度。暂时让该玩家的准星穿过碰撞实体，
+            // 按住左键时由客户端对真实载体发起采掘，松开、换工具和保护均走正常流程。
+            if (player.getGameMode() != GameMode.SURVIVAL) return;
+            var ce = BukkitAdaptor.adapt(player);
+            if (ce == null || !body.trackedBy().contains(ce)) return;
+            var anchor = body.baseEntity();
+            var block = body.location().getBlock();
+            var eye = player.getEyeLocation();
+            // 池沿比客户端甘蔗载体宽。射线擦边时不能让玩家误挖池子后面的方块。
+            var state = CraftEngineBlocks.getCustomBlockState(block);
+            if (state == null || state.isEmpty()) return;
+            if (Key.of("minecraft:sugar_cane").equals(state.vanillaBlockState().ownerId())
+                    && new org.bukkit.util.BoundingBox(.125, 0, .125, .875, 1, .875).shift(block.getLocation())
+                    .rayTrace(eye.toVector(), eye.getDirection(), 16) == null) {
+                player.sendActionBar(net.kyori.adventure.text.Component.text("请对准设备中心挖掘"));
+                return;
+            }
+            var snapshot = body.snapshotState();
+            snapshot.hideHitboxes(ce);
+            var plugin = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(MachineController.class);
+            org.bukkit.Bukkit.getScheduler().runTaskTimer(plugin, task -> {
+                if (!anchor.isValid() || CraftEngineFurniture.getLoadedFurnitureByMetaEntity(anchor) != body
+                        || body.snapshotState() != snapshot || !player.isOnline()
+                        || !body.trackedBy().contains(ce)) {
+                    task.cancel();
+                } else if (!ce.isMiningBlock() || !body.location().getBlock().equals(player.getTargetBlockExact(6))) {
+                    task.cancel();
+                    snapshot.showHitboxes(ce);
+                }
+            }, 8L, 2L);
+        }
+
+        /**
+         * CraftEngine 26.9.2 在家具切换 variant 后拆除时会隐藏旧快照，当前快照的
+         * 展示实体与命中框会留在客户端直到重登（上游 #807）。在 CE 执行移除前，
+         * 先对 Botania 家具隐藏当前快照，CE 随后再隐藏它自己的旧快照。
+         */
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        public void hideVariantSnapshot(FurnitureBreakEvent event) {
+            if (event.furniture().id().namespace().equals("botania")) {
+                FurnitureSnapshots.hideCurrent(event.furniture());
             }
         }
     }

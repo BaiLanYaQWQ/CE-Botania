@@ -6,7 +6,9 @@ import net.bailanya.cebotania.platform.BotaniaItems;
 import net.kyori.adventure.text.Component;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
+import net.momirealms.craftengine.bukkit.api.CraftEngineFurniture;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
+import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.BlockPos;
 import org.bukkit.Bukkit;
@@ -79,7 +81,10 @@ final class DecorationChecks {
             var state = blocks.get(Key.of("botania", sample.getKey())).variantProvider().states().iterator().next();
             check(state.settings().luminance() == sample.getValue(), "Wrong luminance " + sample.getKey());
             if (sample.getKey().equals("prism")) {
-                check(state.visualBlockState().getAsString().contains("sugar_cane"), "Opaque prism");
+                var prismStates = blocks.get(Key.of("botania", "prism")).variantProvider().states();
+                check(prismStates.stream().anyMatch(s -> s.settings().luminance() == 15)
+                        && prismStates.stream().anyMatch(s -> s.visualBlockState().getAsString().contains("sugar_cane")),
+                        "Opaque prism");
             }
         }
         var soil = blocks.get(Key.of("botania:enchanted_soil")).variantProvider().states().iterator().next();
@@ -114,6 +119,13 @@ final class DecorationChecks {
         check(pane.isEmpty(), "Retired pane recipe still active");
         plugin.getLogger().info("CE_ACCEPT DECORATIONS blocks=280 retired=" + removed.size()
                 + " recipes=slabs,pool,bellows,7_quartz pane=absent");
+    }
+
+    private static void seedFurniture(org.bukkit.Location site, String id, String variant, CompoundTag data) {
+        var furniture = CraftEngineFurniture.place(site.clone().add(.5, 0, .5), Key.of("botania", id), variant, false);
+        check(furniture != null, "旧家具放置 " + id);
+        furniture.controller.loadCustomData(data);
+        furniture.setUnsaved();
     }
 
     static void migration(JavaPlugin plugin, World world, boolean seed, Consumer<String> finish) throws Exception {
@@ -158,8 +170,10 @@ final class DecorationChecks {
                             check(CraftEngineBlocks.place(block.getLocation(), Key.of("botania:" + machines.get(i)), false),
                                     "legacy " + machines.get(i));
                         }
-                        check(CraftEngineBlocks.place(at.clone().add(6, 1, 6), Key.of("botania:mana_spreader"), false),
-                                "legacy rotating spreader");
+                        boolean furniture = CraftEngineFurniture.byId(Key.of("botania:mana_spreader")) != null;
+                        var rotating = at.clone().add(6, 1, 6);
+                        if (furniture) seedFurniture(rotating, "mana_spreader", "ground", new CompoundTag());
+                        else check(CraftEngineBlocks.place(rotating, Key.of("botania:mana_spreader"), false), "legacy rotating spreader");
                         // Use only 1.0.8 entry points while the probe runs on the old plugin.
                         check(CraftEngineBlocks.place(at.clone().add(6, 0, 11), Key.of("botania:cell_block"), false), "legacy cell");
                         // Keep the charged spark out of transfer range of the altar and spreaders.
@@ -182,21 +196,38 @@ final class DecorationChecks {
                         check(altar.insert(5001) == 5001, "legacy altar charge");
                         var dry = at.clone().add(0, 0, 11);
                         var wet = dry.clone().add(2, 0, 0);
-                        check(CraftEngineBlocks.place(dry, Key.of("botania:apothecary_default"), false), "legacy basin");
-                        check(CraftEngineBlocks.place(wet, Key.of("botania:apothecary_default_water"), false), "legacy water");
-                        var basin = BukkitAdaptor.adapt(world).storageWorld().getBlockEntityAtIfLoaded(
-                                new BlockPos(wet.getBlockX(), wet.getBlockY(), wet.getBlockZ())).controller
-                                .get(net.bailanya.cebotania.block.ManaBlockController.class, 0);
-                        var contents = new net.momirealms.craftengine.libraries.nbt.CompoundTag();
-                        var petals = new net.momirealms.craftengine.libraries.nbt.CompoundTag();
+                        var contents = new CompoundTag();
+                        var petals = new CompoundTag();
                         petals.putByte("water", (byte) 1);
                         petals.putString("items", "botania:white_petal,botania:red_petal");
                         contents.put("cebotania:apothecary", petals);
-                        basin.loadCustomData(contents);
-                        basin.blockEntity().world.blockEntityChanged(basin.blockEntity().pos);
+                        if (furniture) {
+                            seedFurniture(dry, "apothecary_default", "ground", new CompoundTag());
+                            seedFurniture(wet, "apothecary_default", "water", contents);
+                        } else {
+                            check(CraftEngineBlocks.place(dry, Key.of("botania:apothecary_default"), false), "legacy basin");
+                            check(CraftEngineBlocks.place(wet, Key.of("botania:apothecary_default_water"), false), "legacy water");
+                            var basin = BukkitAdaptor.adapt(world).storageWorld().getBlockEntityAtIfLoaded(
+                                    new BlockPos(wet.getBlockX(), wet.getBlockY(), wet.getBlockZ())).controller
+                                    .get(net.bailanya.cebotania.block.ManaBlockController.class, 0);
+                            basin.loadCustomData(contents);
+                            basin.blockEntity().world.blockEntityChanged(basin.blockEntity().pos);
+                        }
                         int n = 0;
                         for (var name : List.of("mana_spreader", "redstone_spreader", "elven_spreader", "gaia_spreader")) {
                             var site = at.clone().add(3 * n++, 0, 15);
+                            // 隔开发射器，避免加载期间正常接力改变待核对的缓存。
+                            site.getBlock().getRelative(-1, 0, 0).setType(Material.STONE);
+                            var tag = new CompoundTag();
+                            var data = new CompoundTag();
+                            data.putString("bound", "1,2,3");
+                            tag.put("cebotania:spreader", data);
+                            if (furniture) {
+                                data.putString("facing", "WEST");
+                                data.putLong("mana", 900 + n);
+                                seedFurniture(site, name, "ground", tag);
+                                continue;
+                            }
                             var def = CraftEngineBlocks.byId(Key.of("botania", name));
                             var west = def.variantProvider().states().stream()
                                     .filter(s -> s.get(def.getProperty("facing")) == net.momirealms.craftengine.core.util.Direction.WEST)
@@ -205,10 +236,6 @@ final class DecorationChecks {
                             var device = BukkitAdaptor.adapt(world).storageWorld().getBlockEntityAtIfLoaded(
                                     new BlockPos(site.getBlockX(), site.getBlockY(), site.getBlockZ())).controller
                                     .get(net.bailanya.cebotania.block.ManaBlockController.class, 0);
-                            var tag = new net.momirealms.craftengine.libraries.nbt.CompoundTag();
-                            var data = new net.momirealms.craftengine.libraries.nbt.CompoundTag();
-                            data.putString("bound", "1,2,3");
-                            tag.put("cebotania:spreader", data);
                             device.loadCustomData(tag);
                             check(device.insert(900 + n) == 900 + n, "legacy charge " + name);
                         }

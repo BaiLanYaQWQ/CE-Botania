@@ -5,11 +5,14 @@ import net.bailanya.cebotania.platform.BotaniaItems;
 import net.bailanya.cebotania.platform.Platform;
 import net.bailanya.cebotania.recipe.RecipeBook;
 import net.momirealms.craftengine.bukkit.api.event.FurnitureBreakEvent;
-import net.momirealms.craftengine.bukkit.api.event.FurnitureInteractEvent;
-import net.momirealms.craftengine.core.entity.furniture.Furniture;
-import net.momirealms.craftengine.core.entity.furniture.FurnitureDefinition;
-import net.momirealms.craftengine.core.entity.furniture.behavior.FurnitureBehaviorTemplate;
-import net.momirealms.craftengine.core.entity.furniture.behavior.FurnitureBehaviors;
+import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
+import net.momirealms.craftengine.core.block.BlockDefinition;
+import net.momirealms.craftengine.core.block.ImmutableBlockState;
+import net.momirealms.craftengine.core.block.behavior.BlockBehaviors;
+import net.momirealms.craftengine.core.block.behavior.EntityBlock;
+import net.momirealms.craftengine.core.block.entity.BlockEntity;
+import net.momirealms.craftengine.core.entity.player.InteractionResult;
+import net.momirealms.craftengine.core.world.context.UseOnContext;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.GameMode;
@@ -26,38 +29,50 @@ import org.bukkit.util.Vector;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-public final class ApothecaryBehavior extends FurnitureBehaviorTemplate {
+public final class ApothecaryBehavior extends BukkitBlockBehavior implements EntityBlock {
     private static final Key KEY = Key.of("botania", "petal_apothecary");
 
     public static void register() {
-        FurnitureBehaviors.register(KEY, (definition, config) -> new ApothecaryBehavior(definition));
+        BlockBehaviors.register(KEY, (definition, config) -> new ApothecaryBehavior(definition));
         LegacyFurniture.register(KEY);
     }
 
-    private ApothecaryBehavior(FurnitureDefinition definition) { super(definition); }
+    private ApothecaryBehavior(BlockDefinition definition) { super(definition); }
 
-    @Override public ApothecaryController createController(Furniture furniture) {
-        return new ApothecaryController(furniture);
+    @Override public void initControllerId(int index) {}
+    @Override public ApothecaryController createBlockEntityController(BlockEntity entity) {
+        return new ApothecaryController(entity);
+    }
+
+    @Override public InteractionResult useOnBlock(UseOnContext context, ImmutableBlockState state) {
+        if (context.getHand() != InteractionHand.MAIN_HAND || context.getPlayer() == null
+                || !(context.getPlayer().platformPlayer() instanceof Player player)
+                || player.getGameMode() == GameMode.SPECTATOR) return InteractionResult.PASS;
+        var storage = context.getLevel().storageWorld();
+        var entity = storage == null ? null : storage.getBlockEntityAtIfLoaded(context.getClickedPos(), false);
+        var table = entity == null ? null : entity.controller.get(ApothecaryController.class, 0);
+        if (table == null) return InteractionResult.PASS;
+        use(player, table);
+        return InteractionResult.SUCCESS_AND_CANCEL;
+    }
+
+    @Override public InteractionResult useWithoutItem(UseOnContext context, ImmutableBlockState state) {
+        return useOnBlock(context, state);
     }
 
     public static final class Interactions implements Listener {
-        @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-        public void interact(FurnitureInteractEvent event) {
-            if (!ApothecaryController.ID.equals(event.furniture().id())) return;
-            event.setCancelled(true);
-            if (event.hand() != InteractionHand.MAIN_HAND || event.player().getGameMode() == GameMode.SPECTATOR) return;
-            var table = event.furniture().controller.get(ApothecaryController.class, 0);
-            if (table != null) use(event.player(), table);
-        }
-
+        // 目标格已被占用时保留旧家具，玩家手动拆除仍可取回材料。
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void broken(FurnitureBreakEvent event) {
             if (!ApothecaryController.ID.equals(event.furniture().id()) || !event.dropItems()) return;
-            var table = event.furniture().controller.get(ApothecaryController.class, 0);
-            if (table == null) return;
-            for (String id : table.items()) {
-                var stack = BotaniaItems.create(id);
-                if (stack != null) event.player().getWorld().dropItem(table.center(), stack);
+            var root = new net.momirealms.craftengine.libraries.nbt.CompoundTag();
+            event.furniture().controller.saveCustomData(root);
+            var data = root.getCompound("cebotania:apothecary");
+            if (data == null) return;
+            for (String id : data.getString("items", "").split(",")) {
+                if (id.isBlank()) continue;
+                var stack = BotaniaItems.create(id.trim());
+                if (stack != null) event.location().getWorld().dropItem(event.location(), stack);
             }
         }
     }

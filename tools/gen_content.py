@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import re
 import sys
@@ -43,6 +44,7 @@ RENDER_ONLY_ITEM_MODELS = {"alfheim_gate"}
 NAMESPACE = "botania"
 
 EXTRA_RENDER_MODELS = {
+    "pump_head": ("pump_head", "pump"),
     "ender_eye_block_powered": ("ender_eye_block_powered", "ender_eye_block"),
     "mana_detector_powered": ("mana_detector_powered", "mana_detector"),
     **{f"crafty_crate_{key}": (f"crafty_crate_{key}", "crafty_crate")
@@ -406,22 +408,6 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
             lines.append("      max_damage: 2300")
             lines.append("      enchantable:")
             lines.append("        value: 26")
-            if name == "terra_pick":
-                lines.append("      tool:")
-                lines.append("        default_mining_speed: 9.0")
-                lines.append("        damage_per_block_break: 1")
-                lines.append("        rules:")
-                lines.append("          - blocks: '#minecraft:mineable/pickaxe'")
-                lines.append("            speed: 9.0")
-                lines.append("            correct_for_drops: true")
-            elif name == "terra_axe":
-                lines.append("      tool:")
-                lines.append("        default_mining_speed: 9.0")
-                lines.append("        damage_per_block_break: 1")
-                lines.append("        rules:")
-                lines.append("          - blocks: '#minecraft:mineable/axe'")
-                lines.append("            speed: 9.0")
-                lines.append("            correct_for_drops: true")
         if name in BOW_DRAW:
             lines.append("      max_damage: 500")
         if name == "glass_pickaxe":
@@ -460,26 +446,23 @@ def gen_items(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str]
                     lines.append(f"        equip_sound: minecraft:item.armor.equip_{sound}")
                 if armor_asset in ARMOR_DEFENSE and kind != "helmet":
                     lines.append(f"        asset_id: botania:{armor_asset}")
-            digging = tool_digging(name)
-            if digging is not None:
-                # 挖掘速度 6.2（铁 6.0）+ 钻石级挖掘等级，跟上游 ManasteelTier 一致
-                blocks, speed = digging
-                lines.append("      tool:")
-                tiered = name in ("elementium_pickaxe", "glass_pickaxe", "elementium_axe", "elementium_shovel")
-                default_speed = 1.0 if tiered else speed
-                lines.append(f"        default_mining_speed: {default_speed}")
-                lines.append("        damage_per_block_break: 1")
-                lines.append("        rules:")
-                if tiered:
-                    tier = "wooden" if name == "glass_pickaxe" else "diamond"
-                    lines.extend([f"          - blocks: '#minecraft:incorrect_for_{tier}_tool'",
-                                  "            correct_for_drops: false"])
-                lines.append("          - blocks: '" + blocks + "'")
-                lines.append(f"            speed: {speed}")
-                lines.append("            correct_for_drops: true")
+        digging = tool_digging(name) if stats or name in ("terra_pick", "terra_axe") else None
+        if digging:
+            blocks, speed = digging
+            tier = "wooden" if name == "glass_pickaxe" else "diamond"
+            if name.startswith("terra_"):
+                tier, speed = "netherite", 9.0
+            # 先判采收等级，只有匹配对应采掘标签的方块才享受材料速度。
+            lines.extend(["      tool:", "        default_mining_speed: 1.0",
+                          "        damage_per_block_break: 1", "        rules:",
+                          f"          - blocks: '#minecraft:incorrect_for_{tier}_tool'",
+                          "            correct_for_drops: false", f"          - blocks: '{blocks}'",
+                          f"            speed: {speed}", "            correct_for_drops: true"])
         if name in ("manasteel_pick", "elementium_pickaxe", "glass_pickaxe"):
             lines.extend(["    behavior:", "      type: botania:torch_pickaxe"])
-        owned = tags.get(f"{NAMESPACE}:{name}")
+        owned = set(tags.get(f"{NAMESPACE}:{name}", []))
+        if digging:
+            owned.add("minecraft:" + digging[0].rsplit("/", 1)[1] + "s")
         repair_set = ARMOR_REPAIR.get(name)
         if owned or repair_set or name == "livingwood_twig":
             lines.append("    settings:")
@@ -607,13 +590,8 @@ def gen_block_items(idx: Index, en: dict, zh: dict, skip: set[str]) -> str:
         lines.append("    behavior:")
         item_behavior = ("double_high_block_item" if name.endswith("_double_flower")
                          else "botania:slab_item" if step_kind(name) == "slab" else "block_item")
-        if name in {"apothecary_default", "mana_spreader", "elven_spreader", "gaia_spreader", "redstone_spreader"}:
-            lines.extend(["      type: furniture_item", f"      furniture: {NAMESPACE}:{name}", "      rules:"])
-            for anchor in (("ground",) if name == "apothecary_default" else ("ground", "wall", "ceiling")):
-                lines.extend([f"        {anchor}:", "          rotation: four", "          alignment: center"])
-        else:
-            lines.append(f"      type: {item_behavior}")
-            lines.append(f"      block: {NAMESPACE}:{name}")
+        lines.append(f"      type: {item_behavior}")
+        lines.append(f"      block: {NAMESPACE}:{name}")
         owned = tags.get(f"{NAMESPACE}:{name}")
         if owned:
             lines.append("    settings:")
@@ -745,9 +723,90 @@ def moving_device(name):
                              "          settings:", "            fluid_state: " + ("water" if wet == "true" else "false")])
     lines.append("      variants:")
     lines.extend(variants)
-    sound = {"hourglass": "metal", "spawner_claw": "metal", "forest_eye": "stone"}.get(name, "wood")
-    lines.extend(special_block_settings(name, sound, 2.0, 2.0, require_correct_tools=False))
+    # 上游沙漏可用镐加速，但不要求正确工具掉落。火把瞬间破坏。
+    sound, hardness, resistance, tool, required = {
+        "hourglass": ("metal", 2.0, 2.0, "pickaxe", False),
+        "spawner_claw": ("metal", 3.0, 3.0, "pickaxe", True),
+        "forest_eye": ("metal", 5.0, 10.0, "pickaxe", True),
+        "animated_torch": ("wood", 0.0, 0.0, None, False),
+    }.get(name, ("wood", 2.0, 2.0, "axe", False))
+    lines.extend(special_block_settings(name, sound, hardness, resistance, require_correct_tools=required))
+    if tool:
+        lines.extend(["      tags:", f"        - minecraft:mineable/{tool}"])
+    if required:
+        lines.extend(["      correct_tools:", "        - '#minecraft:pickaxes'"])
     lines.extend(block_loot(name))
+    return lines
+
+
+def stateful_device(name, props, *, wet=True, sound="wood", hardness=2.0, resistance=2.0,
+                    facing_angles=None, keep_solid=False, label=False,
+                    luminance=None, loot_item=None, render=True, no_loot=False):
+    """带若干状态属性、只靠方块实体驱动的设备。
+
+    props 为 (属性名, 类型, 默认值, 取值列表) 的序列，顺序决定状态键的书写顺序。
+    """
+    lines = ["    behavior:", f"      type: botania:{name}", "    states:", "      properties:"]
+    for prop, kind, default, _ in props:
+        lines.extend([f"        {prop}:", f"          type: {kind}", f"          default: {default}"])
+    lines.append("      appearances:")
+    names = [p[0] for p in props]
+    for combo in itertools.product(*(p[3] for p in props)):
+        values = dict(zip(names, combo))
+        key = ",".join(f"{prop}={str(value).lower() if isinstance(value, bool) else value}"
+                       for prop, value in zip(names, combo))
+        lines.append(f"        '{key}':")
+        if keep_solid:
+            lines.extend(["          auto_state: solid", f"          model: botania:block/{name}"])
+            continue
+        water = wet and values.get("waterlogged") is True
+        carrier = ("minecraft:glow_lichen[down=false,east=false,north=false,south=false,up=false,west=false,waterlogged=true]"
+                   if water else None)
+        if not render:
+            if carrier:
+                lines.extend([f'          state: "{carrier}"', "          model: botania:block/empty",
+                              "          transparent: true"])
+            else:
+                lines.extend(["          auto_state:", "            type: sugar_cane",
+                              "            id: transparent", "          model: botania:block/empty",
+                              "          transparent: true"])
+            continue
+        appearance = item_display(name, 10, carrier)
+        facing = values.get("facing")
+        if facing_angles is not None and facing in facing_angles:
+            angle = facing_angles[facing]
+        else:
+            angle = 180
+        appearance.append(f"            rotation: '0,{angle},0'")
+        lines.extend(appearance)
+    lines.append("      variants:")
+    for combo in itertools.product(*(p[3] for p in props)):
+        values = dict(zip(names, combo))
+        key = ",".join(f"{prop}={str(value).lower() if isinstance(value, bool) else value}"
+                       for prop, value in zip(names, combo))
+        lines.extend([f"        '{key}':", f"          appearance: '{key}'"])
+        if wet and values.get("waterlogged") is True:
+            lines.extend(["          settings:", "            fluid_state: water"])
+    needs_pick = name in {"tiny_planet_block", "spark_changer", "pump"}
+    settings = special_block_settings(name, sound, hardness, resistance,
+                                      require_correct_tools=needs_pick, label=label)
+    if needs_pick or name == "prism":
+        settings.extend(["      tags:", "        - minecraft:mineable/pickaxe"])
+    if needs_pick:
+        settings.extend(["      correct_tools:", "        - '#minecraft:pickaxes'", "      respect_tool_component: true"])
+    if luminance is not None:
+        settings.insert(2, f"      luminance: {luminance}")
+    lines.extend(settings)
+    if loot_item is None:
+        if no_loot:
+            lines.append("    loot: {}")
+        else:
+            lines.extend(block_loot(name))
+    else:
+        lines.extend([
+            "    loot:", "      pools:", "        - rolls: 1", "          entries:",
+            f"            - type: item", f"              item: {loot_item}",
+        ])
     return lines
 
 
@@ -864,6 +923,45 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
         if name in ("hourglass", "avatar", "animated_torch", "drum_wild", "drum_canopy",
                     "drum_gathering", "forest_eye", "spawner_claw"):
             lines.extend(moving_device(name))
+            continue
+        if name == "tiny_planet_block":
+            lines.extend(stateful_device(name, [
+                ("waterlogged", "boolean", "false", [False, True]),
+            ], sound="deepslate", hardness=20.0, resistance=100.0))
+            continue
+        if name == "spark_changer":
+            lines.extend(stateful_device(name, [
+                ("waterlogged", "boolean", "false", [False, True]),
+                ("powered", "boolean", "true", [False, True]),
+            ], sound="stone", hardness=2.0, resistance=10.0))
+            continue
+        if name == "prism":
+            lines.extend(stateful_device(name, [
+                ("waterlogged", "boolean", "false", [False, True]),
+                ("powered", "boolean", "false", [False, True]),
+                ("has_lens", "boolean", "false", [False, True]),
+            ], sound="glass", hardness=0.3, resistance=0.3, luminance=15))
+            continue
+        if name == "pump":
+            lines.extend(stateful_device(name, [
+                ("waterlogged", "boolean", "false", [False, True]),
+                ("facing", "horizontal_direction", "south", ["north", "east", "south", "west"]),
+                ("powered", "boolean", "false", [False, True]),
+                ("active", "boolean", "false", [False, True]),
+            ], sound="stone", hardness=2.0, resistance=10.0,
+                facing_angles={"north": 180, "east": 90, "south": 0, "west": 270}))
+            continue
+        if name == "mana_flame":
+            lines.extend(stateful_device(name, [
+                ("waterlogged", "boolean", "false", [False, True]),
+            ], sound="wool", hardness=0.0, resistance=0.0, luminance=15,
+                render=False, no_loot=True))
+            continue
+        if name == "enchanter":
+            lines.extend(stateful_device(name, [
+                ("facing", "axis", "x", ["x", "y", "z"]),
+            ], wet=False, keep_solid=True, sound="stone", hardness=3.0, resistance=5.0,
+                luminance=15, loot_item="minecraft:lapis_block"))
             continue
         if name == "alfheim_portal":
             lines.extend(["    behavior:", "      type: botania:alfheim_portal"])
@@ -1007,6 +1105,10 @@ def gen_blocks(idx: Index, en: dict[str, str], zh: dict[str, str], skip: set[str
             if name == "enchanted_soil":
                 lines.extend(["      hardness: 0.6", "      resistance: 0.6", "      require_correct_tools: false"])
                 tool_tags = ["minecraft:mineable/shovel"]
+            elif name == "brewery":
+                lines.extend(["      hardness: 2.0", "      resistance: 10.0", "      require_correct_tools: true",
+                              "      correct_tools:", "        - '#minecraft:pickaxes'"])
+                tool_tags = ["minecraft:mineable/pickaxe"]
             elif kind == "pickaxe":
                 # 和石头一样：要镐子，空手打不下来
                 lines.append("      hardness: 1.5")
@@ -1116,6 +1218,7 @@ UNSTACKABLE_HINTS = (
     "ender_dagger", "crystal_bow",
     "livingwood_bow", "mana_gun", "star_sword", "thunder_sword",
     "terra_sword", "mana_mirror", "infinite_fruit", "king_key", "flugel_eye",
+    "pool_minecart",
 )
 
 

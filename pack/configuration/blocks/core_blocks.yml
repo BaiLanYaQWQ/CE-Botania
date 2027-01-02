@@ -19,6 +19,12 @@ blocks:
         place: minecraft:block.stone.place
         hit: minecraft:block.stone.hit
         fall: minecraft:block.stone.fall
+      correct_tools:
+        - '#minecraft:pickaxes'
+      respect_tool_component: true
+      require_correct_tools: true
+      tags:
+        - minecraft:mineable/pickaxe
       hardness: 2.0
       resistance: 10.0
       can_occlude: false
@@ -88,13 +94,16 @@ blocks:
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 6.0
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+      require_correct_tools: false
+      tags:
+        - minecraft:mineable/axe
+      hardness: 2.0
+      resistance: 2.0
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
@@ -162,13 +171,16 @@ blocks:
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 6.0
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+      require_correct_tools: false
+      tags:
+        - minecraft:mineable/axe
+      hardness: 2.0
+      resistance: 2.0
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
@@ -237,13 +249,16 @@ blocks:
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 6.0
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+      require_correct_tools: false
+      tags:
+        - minecraft:mineable/axe
+      hardness: 2.0
+      resistance: 2.0
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
@@ -312,13 +327,16 @@ blocks:
     settings:
       support_shape: cobweb
       sounds:
-        break: minecraft:block.stone.break
-        step: minecraft:block.stone.step
-        place: minecraft:block.stone.place
-        hit: minecraft:block.stone.hit
-        fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 6.0
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+      require_correct_tools: false
+      tags:
+        - minecraft:mineable/axe
+      hardness: 2.0
+      resistance: 2.0
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
@@ -340,10 +358,6 @@ blocks:
       model: botania:block/empty
       transparent: true
       entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/apothecary_default
-        display_transform: none
     settings:
       support_shape: cobweb
       name: '<lang:botania.block.apothecary_default>'
@@ -353,8 +367,14 @@ blocks:
         place: minecraft:block.stone.place
         hit: minecraft:block.stone.hit
         fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 6.0
+      correct_tools:
+        - '#minecraft:pickaxes'
+      respect_tool_component: true
+      require_correct_tools: true
+      tags:
+        - minecraft:mineable/pickaxe
+      hardness: 3.5
+      resistance: 3.5
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
@@ -375,10 +395,6 @@ blocks:
       model: botania:block/empty
       transparent: true
       entity_culling: false
-      entity_renderer:
-        type: item_display
-        item: botania:render/apothecary_default_water
-        display_transform: none
     settings:
       support_shape: cobweb
       sounds:
@@ -387,20 +403,26 @@ blocks:
         place: minecraft:block.stone.place
         hit: minecraft:block.stone.hit
         fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 6.0
+      correct_tools:
+        - '#minecraft:pickaxes'
+      respect_tool_component: true
+      require_correct_tools: true
+      tags:
+        - minecraft:mineable/pickaxe
+      hardness: 3.5
+      resistance: 3.5
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
       fluid_state: false
       friction: 0.6
-      item: botania:apothecary_default_water
+      item: botania:apothecary_default
     loot:
       pools:
         - rolls: 1
           entries:
             - type: item
-              item: botania:apothecary_default_water
+              item: botania:apothecary_default
   botania:runic_altar:
     behavior:
       type: botania:runic_altar
@@ -418,6 +440,12 @@ blocks:
         place: minecraft:block.stone.place
         hit: minecraft:block.stone.hit
         fall: minecraft:block.stone.fall
+      correct_tools:
+        - '#minecraft:pickaxes'
+      respect_tool_component: true
+      require_correct_tools: true
+      tags:
+        - minecraft:mineable/pickaxe
       hardness: 2.0
       resistance: 10.0
       can_occlude: false
@@ -449,8 +477,14 @@ blocks:
         place: minecraft:block.stone.place
         hit: minecraft:block.stone.hit
         fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 6.0
+      correct_tools:
+        - '#minecraft:pickaxes'
+      respect_tool_component: true
+      require_correct_tools: true
+      tags:
+        - minecraft:mineable/pickaxe
+      hardness: 2.0
+      resistance: 10.0
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
@@ -480,8 +514,14 @@ blocks:
         place: minecraft:block.stone.place
         hit: minecraft:block.stone.hit
         fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 6.0
+      correct_tools:
+        - '#minecraft:pickaxes'
+      respect_tool_component: true
+      require_correct_tools: true
+      tags:
+        - minecraft:mineable/pickaxe
+      hardness: 2.0
+      resistance: 10.0
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
@@ -511,8 +551,14 @@ blocks:
         place: minecraft:block.stone.place
         hit: minecraft:block.stone.hit
         fall: minecraft:block.stone.fall
-      hardness: 1.5
-      resistance: 6.0
+      correct_tools:
+        - '#minecraft:pickaxes'
+      respect_tool_component: true
+      require_correct_tools: true
+      tags:
+        - minecraft:mineable/pickaxe
+      hardness: 2.0
+      resistance: 10.0
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
@@ -526,12 +572,12 @@ blocks:
             - type: item
               item: botania:creative_pool
 
-# 旧方块仅供存档迁移。四种发射器和花药台物品放置下方的家具。
+# 以下四种发射器和花药台家具仅供旧存档迁移。
 furniture:
   botania:mana_spreader:
     settings:
       item: botania:mana_spreader
-      hit_times: 3
+      hit_times: 1
       sounds:
         place: minecraft:block.wood.place
         break: minecraft:block.wood.break
@@ -544,10 +590,14 @@ furniture:
           - type: shulker
             scale: 0.75
             position: '0,0.125,0'
+            direction: up
             peek: 0
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,0.5,0'
       wall:
         elements: []
@@ -555,10 +605,14 @@ furniture:
           - type: shulker
             scale: 0.75
             position: '0,-0.375,0.5'
+            direction: up
             peek: 0
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,0,0.5'
       ceiling:
         elements: []
@@ -566,10 +620,14 @@ furniture:
           - type: shulker
             scale: 0.75
             position: '0,-0.875,0'
+            direction: up
             peek: 0
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,-0.5,0'
     loot:
       pools:
@@ -580,7 +638,7 @@ furniture:
   botania:elven_spreader:
     settings:
       item: botania:elven_spreader
-      hit_times: 3
+      hit_times: 1
       sounds:
         place: minecraft:block.wood.place
         break: minecraft:block.wood.break
@@ -593,10 +651,14 @@ furniture:
           - type: shulker
             scale: 0.75
             position: '0,0.125,0'
+            direction: up
             peek: 0
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,0.5,0'
       wall:
         elements: []
@@ -604,10 +666,14 @@ furniture:
           - type: shulker
             scale: 0.75
             position: '0,-0.375,0.5'
+            direction: up
             peek: 0
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,0,0.5'
       ceiling:
         elements: []
@@ -615,10 +681,14 @@ furniture:
           - type: shulker
             scale: 0.75
             position: '0,-0.875,0'
+            direction: up
             peek: 0
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,-0.5,0'
     loot:
       pools:
@@ -629,7 +699,7 @@ furniture:
   botania:gaia_spreader:
     settings:
       item: botania:gaia_spreader
-      hit_times: 3
+      hit_times: 1
       sounds:
         place: minecraft:block.wood.place
         break: minecraft:block.wood.break
@@ -642,10 +712,14 @@ furniture:
           - type: shulker
             scale: 0.75
             position: '0,0.125,0'
+            direction: up
             peek: 0
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,0.5,0'
       wall:
         elements: []
@@ -653,10 +727,14 @@ furniture:
           - type: shulker
             scale: 0.75
             position: '0,-0.375,0.5'
+            direction: up
             peek: 0
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,0,0.5'
       ceiling:
         elements: []
@@ -664,10 +742,14 @@ furniture:
           - type: shulker
             scale: 0.75
             position: '0,-0.875,0'
+            direction: up
             peek: 0
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,-0.5,0'
     loot:
       pools:
@@ -678,7 +760,7 @@ furniture:
   botania:redstone_spreader:
     settings:
       item: botania:redstone_spreader
-      hit_times: 3
+      hit_times: 1
       sounds:
         place: minecraft:block.wood.place
         break: minecraft:block.wood.break
@@ -691,10 +773,14 @@ furniture:
           - type: shulker
             scale: 0.75
             position: '0,0.125,0'
+            direction: up
             peek: 0
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,0.5,0'
       wall:
         elements: []
@@ -702,10 +788,14 @@ furniture:
           - type: shulker
             scale: 0.75
             position: '0,-0.375,0.5'
+            direction: up
             peek: 0
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,0,0.5'
       ceiling:
         elements: []
@@ -713,10 +803,14 @@ furniture:
           - type: shulker
             scale: 0.75
             position: '0,-0.875,0'
+            direction: up
             peek: 0
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,-0.5,0'
     loot:
       pools:
@@ -727,7 +821,7 @@ furniture:
   botania:apothecary_default:
     settings:
       item: botania:apothecary_default
-      hit_times: 3
+      hit_times: 1
       sounds:
         place: minecraft:block.stone.place
         break: minecraft:block.stone.break
@@ -742,11 +836,15 @@ furniture:
         hitboxes:
           - type: shulker
             position: '0,0,0'
+            direction: up
             scale: 0.75
             peek: 39
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,0.5,0'
       water:
         elements:
@@ -756,11 +854,15 @@ furniture:
         hitboxes:
           - type: shulker
             position: '0,0,0'
+            direction: up
             scale: 0.75
             peek: 39
             interactive: true
             interaction_entity: true
             blocks_building: true
+            can_use_item_on: false
+            can_be_hit_by_projectile: false
+            invisible: true
         loot_spawn_offset: '0,0.5,0'
     loot:
       pools:
@@ -772,7 +874,7 @@ furniture:
   # 随机器加载的临时家具。交互、掉落和存档只由原方块持有。
   botania:machine_body:
     settings:
-      hit_times: 3
+      hit_times: 1
     variants:
       mana_pool:
         elements:

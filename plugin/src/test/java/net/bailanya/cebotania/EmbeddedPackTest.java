@@ -20,7 +20,10 @@ class EmbeddedPackTest {
         var bytes = new ByteArrayOutputStream();
         try (var zip = new ZipOutputStream(bytes)) {
             for (String file : List.of("pack.yml", "configuration/blocks.yml", "resourcepack/asset", "blueprint/model", extra)) {
-                zip.putNextEntry(new ZipEntry(file));
+                // 同版重启要使用字节一致的包，避免两次构造跨过 ZIP 时间戳边界。
+                var entry = new ZipEntry(file);
+                entry.setTime(0L);
+                zip.putNextEntry(entry);
                 zip.write(version.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 zip.closeEntry();
             }

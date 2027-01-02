@@ -2,6 +2,12 @@
 
 [English](CHANGELOG_EN.md)
 
+## CE-Botania 1.0.9-r2 · 2027-01-02
+
+[完整更新日志](docs/更新日志-2027-01-02.md) · [GitHub Release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.9-r2)
+
+- 产魔花首次尝试绑定六格内最近的魔力发射器，按发射器剩余容量逐刻输送。潜行持森林法杖依次右击花和发射器可重绑。原有花说明、斑斓花下一色和魔力星趋势提示保留。
+
 ## 1.0.9 正式版 · 2026-12-31
 
 [普通版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9/CE-Botania-1.0.9.zip) · [自解压版](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9/CE-Botania-1.0.9-AutoPack.zip) · [完整更新日志](docs/更新日志-2026-12-31.md)

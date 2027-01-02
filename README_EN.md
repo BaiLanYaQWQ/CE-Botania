@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="assets/readme/icon.png" width="96" height="96" alt="Elven Lexica Botania">
+  <img src="assets/community/lexica.png" width="96" height="96" alt="Elven Lexica Botania">
 </p>
 
 # CeBotania — Recreating Botania on CraftEngine
 
-> **1.0.9 · Official release · December 31, 2026**
+> **1.0.9-r2 · Official release · January 2, 2027**
 >
-> Use the three drums to harvest plants, shear sheep and milk cows. Two sensors provide redstone automation, and the Life Imbuer powers a spawner with mana. This release also brings free aiming for all four spreaders, three generating flowers and automated crafting.
+> Generating flowers now send mana to their bound spreaders. This release adds mana enchanting, mana pumps and spark upgrades, and fixes mystical flower displays after `/ce reload all`.
 
-**Choose one edition** · [Manual ZIP](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9/CE-Botania-1.0.9.zip) · [AutoPack ZIP](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9/CE-Botania-1.0.9-AutoPack.zip) · [Installation](#installation)
+**Choose one edition** · [Manual ZIP](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9-r2/CE-Botania-1.0.9-r2.zip) · [AutoPack ZIP](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9-r2/CE-Botania-1.0.9-r2-AutoPack.zip) · [Installation](#installation)
 
-[English changelog](docs/CHANGELOG-2026-12-31-EN.md) · [中文更新日志](docs/更新日志-2026-12-31.md) · [All releases](CHANGELOG_EN.md)
+[English changelog](docs/CHANGELOG-2027-01-02-EN.md) · [中文更新日志](docs/更新日志-2027-01-02.md) · [All releases](CHANGELOG_EN.md)
 
 [中文](README.md) | English
 
@@ -48,12 +48,12 @@ From left to right, Manasteel, Elementium, Manaweave and Terrasteel.
 
 From left to right, Mana, Redstone, Elven and Gaia Spreaders.
 
-### Using the devices in 1.0.9
+### Using the devices in 1.0.9-r2
 
-- **Placement and aiming** — All four spreaders use CE furniture. Place one against a floor, wall or ceiling. Look down at least 75° to aim straight up or look up at least 75° to aim straight down. Both work while standing. At shallower angles the nozzle faces you in one of eight horizontal directions. Looking east and 70° down places a west-facing spreader. Sneak to place at the precise reverse angle of your line of sight. Hold a Wand of the Forest in your main hand and sneak-right-click the spreader, then sneak-right-click a target block. Selecting the same spreader again cancels. Sneak-right-click air to clear a selection or switch modes. In function mode, click the spreader surface while sneaking to fine-tune the angle. To bind a flower, select the flower first.
+- **Placement and aiming** — Place one against a floor, wall or ceiling. Look down at least 75° to aim straight up or look up at least 75° to aim straight down. Both work while standing. At shallower angles the nozzle faces you in one of eight horizontal directions. Looking east and 70° down places a west-facing spreader. Sneak to place at the precise reverse angle of your line of sight. Hold a Wand of the Forest in your main hand and sneak-right-click the spreader, then sneak-right-click a target block. Selecting the same spreader again cancels. Sneak-right-click air to clear a selection or switch modes. In function mode, click the spreader surface while sneaking to fine-tune the angle. A generating flower automatically binds to the nearest mana spreader within six blocks; you can also select the flower while sneaking and then sneak-right-click a spreader within six blocks to bind it manually. Each flower pushes all its stored mana to its bound spreader every tick.
 - **Rotation and bursts** — Place a spreader above a Spreader Turntable. Right-click the turntable with the wand to cycle through 1–6 degrees per tick. Sneak-right-click to reverse. Redstone power pauses rotation. Mana and Gaia bursts glow green, Redstone bursts glow red and Elven bursts glow pink. Each translucent wisp has two fading points behind it. All three disappear on impact.
 - **Redstone Mana Spreader** — Each rising edge attempts one 160-mana shot, even without a receiver. Holding power does not repeat the shot. An edge is skipped if mana is low or a burst is still in flight. Cycle the signal again when ready.
-- **Petal Apothecary** — Place the cobblestone basin on the ground. Right-click with a water bucket, then with ingredients and seeds. Sneak-right-click with an empty hand to retrieve the last item. Crafting ejects the result and drains the basin. Existing basins convert to CE furniture as chunks load, keeping water and ingredients.
+- **Petal Apothecary** — Place the cobblestone basin on the ground. Right-click with a water bucket, then with ingredients and seeds. Sneak-right-click with an empty hand to retrieve the last item. Crafting ejects the result and drains the basin. Existing basins convert to CE blocks as chunks load, keeping water and ingredients.
 - **Generating flowers** — Endoflames emit flames while working. Hydroangeas and Thermalilies emit blue and red wisps. Stored mana increases the chance of a sparkle, with at most one custom sprite per flower.
 - **Narslimmus** — Every five ticks it eats at most one slime that spawned naturally in a slime chunk. Sizes 1, 2 and 4 yield 2,400, 4,800 and 19,200 mana. Spawners and splits do not count. Keep a spreader nearby because the flower still eats when full.
 - **Shulk Me Not** — Empty its buffer first. A shulker and its hostile target must both be less than eight blocks from the flower’s center. When the target levitates, the flower consumes both for 75,000 mana.
@@ -66,7 +66,8 @@ From left to right, Mana, Redstone, Elven and Gaia Spreaders.
 - **Eye of the Ancients** — A comparator reads the animal count within six blocks, capped at 15. Sneak-right-click with a Wand of the Forest in your main hand to cycle through all animals, adults and babies. A dispenser facing the eye can also use a wand to change modes.
 - **Ender Overseer** — Looking at the block within 64 blocks produces a redstone signal of 15. Glass allows sight through it. A solid wall, a carved pumpkin helmet or spectator mode prevents activation.
 - **Life Imbuer** — Place it directly above a vanilla spawner and supply mana bursts. It spends six mana per working tick when no nearby player activates the spawner. It stops requesting mana at 160 and accepts bursts already in flight up to 480. The chunk must be ticking entities and stays subject to normal unloading.
-- **Upgrading** — Stop the server and back up the world. Update the plugin and core CE pack together, keep the CE cache and regenerate the client pack. Legacy spreaders convert when chunks load, retaining mana, facing and flower bindings. Of the 358 registered block states, 24 are reserved for old spreaders and two for old apothecaries. Existing furniture keeps its aim until you realign it with the wand.
+- **Mana Enchanting and Lens Devices** — Form the Mana Enchanter from lapis lazuli, an obsidian base, ten matching flowers and six Mana Pylons, then activate it with a Wand of the Forest. Place a single enchantable item; nearby dropped enchanted books supply enchantments without being consumed, and sparks or mana bursts pay the staged cost. The Tiny Planet directs nearby mana bursts within eight blocks. The Spark Tinkerer stores one spark augment, swaps it with a matching horizontal neighbouring spark host on a redstone rising edge, and outputs comparator signals 0 or 2–5. The Mana Prism holds a lens and changes bursts passing through it unless powered; a Flash Lens creates Mana Flames that retain colour and waterlogging. The Mana Pump moves mana between a pool and a mana pool minecart at up to 10,000 per tick and pauses when powered; each cart holds 1,000,000 mana.
+- **Upgrading** — Stop the server and back up the world. Update the plugin and core CE pack together, keep the CE cache and regenerate the client pack. Legacy spreaders convert when chunks load, retaining mana, facing and flower bindings. The 403 registered block states include 24 spreader states and two apothecary states.
 
 ![Mana Pool, Runic Altar and Petal Apothecary](assets/readme/mana-devices.png)
 
@@ -99,7 +100,7 @@ Forge (mod) to Paper (plugin) and claims no rights over the original assets.
 | Mystical flower worldgen | ✅ | 16 colours, scattered on grass in new chunks |
 | Harvesting single-block mystical flowers | ✅ | 2–3 petals of matching colour; shears drop the whole flower |
 | Petal apothecary | ✅ | Fill with water → insert → output drops; **44 recipes**, one apothecary crafts them all |
-| Generating flowers | ✅ | **13 types**. One coal fuels an Endoflame for 40 seconds and produces 800 mana. |
+| Generating flowers | ✅ | **13 types**. One coal fuels an Endoflame for 40 seconds and produces about 1,200 mana with continuous transfer. |
 | Functional flowers | ✅ | **20 types**, costs and intervals aligned with upstream |
 | Mana spreader | ✅ | 16-block scan, relay chains, adjacent pool extraction and four variants. Aim horizontally, vertically or at any angle |
 | Mana pool | ✅ | Normal and fabulous pools store 1,000,000 mana and diluted pools store 10,000. Creative pools stay at 1,000,000 while supplying mana. |
@@ -116,7 +117,7 @@ Forge (mod) to Paper (plugin) and claims no rights over the original assets.
 | **Spark system** | ✅ | Installs on pools/altars/plates, 16-block radius, particles only on transfer |
 | Lightweight decorations | ✅ | Livingrock and livingwood slabs, plus all 16 colours of potted mystical flowers with vanilla pot collision. |
 
-**The 1.0.9 lightweight pack** includes 280 blocks, 862 item definitions (including render items), 438 CraftEngine recipes and 61 tag groups. The optional pack adds 36 furniture items and recipes.
+**The 1.0.9-r2 lightweight pack** includes 280 blocks, 862 item definitions (including render items), 438 CraftEngine recipes and 61 tag groups. The optional pack adds 36 furniture items and recipes.
 
 ### Hourglass and avatar
 
@@ -169,7 +170,7 @@ Both bows have 500 durability. The Livingwood Bow uses regular ammunition, draws
 
 ## Build and distribution
 
-Use JDK 25, Python 3 and PyYAML. The build targets the CraftEngine 26.12.1 API. Release tests use Leaves 26.3 and CraftEngine 26.9.2. Run the following command from the repository root.
+Use JDK 25, Python 3 and PyYAML. The build targets the CraftEngine 26.12.1 API. Release tests use RedVein 26.3 and CraftEngine 26.9.2. Run the following command from the repository root.
 
 ```bash
 plugin/gradlew -p plugin releaseZip
@@ -179,18 +180,18 @@ Both editions are written to `dist/ce-botania-latest/` with identical gameplay a
 
 | Archive | Contents |
 | --- | --- |
-| `CE-Botania-1.0.9.zip` | Regular JAR, separate `CE-Botania-pack.zip`, optional floating flowers and installation notes |
-| `CE-Botania-1.0.9-AutoPack.zip` | AutoPack JAR with embedded core resources, optional floating flowers and installation notes |
+| `CE-Botania-1.0.9-r2.zip` | Regular JAR, separate `CE-Botania-pack.zip`, optional floating flowers and installation notes |
+| `CE-Botania-1.0.9-r2-AutoPack.zip` | AutoPack JAR with embedded core resources, optional floating flowers and installation notes |
 
 ## Installation
 
 1. Stop the server. Back up worlds, player data, plugins and CraftEngine. Preserve `CraftEngine/cache/`. When upgrading from 1.0.7 or switching editions, move the previous `botania/` outside CE's `resources/`.
-2. Install CraftEngine. Set `misc.delay-configuration-load: true` in its `config.yml`. Allow **358 Botania block states** in `block.serverside-blocks`, plus the requirements of other packs.
+2. Install CraftEngine. Set `misc.delay-configuration-load: true` in its `config.yml`. Allow **403 Botania block states** in `block.serverside-blocks`, plus the requirements of other packs.
 3. Put **one CeBotania JAR** in `plugins/`. For the manual edition, extract `CE-Botania-pack.zip` into `plugins/CraftEngine/resources/botania/` with `pack.yml` at its root. AutoPack installs the pack on first startup and backs up unchanged managed packs before replacing them on upgrade. If you see `AutoPack PRESERVED`, a manual installation or local edits were left intact. Stop the server, move that directory outside resources, restart, then merge your changes from the backup.
 4. Optionally extract `CE-Botania-floating-furniture.zip` to `plugins/CraftEngine/resources/botania_floating/`. Remove any earlier trial pack first. Craft a floating flower by placing a functional flower, Pasture Seeds and dirt in one column from top to bottom.
 5. Start the server and run `ce workflow default` in the console. Distribute the regenerated client resource pack.
 
-Old decorations are [migrated](plugin/src/main/resources/data/retired_blocks.json) as chunks, inventories and items load. Appearance can change. Restore the full backup to roll back. In 1.0.9, CE furniture approximates player collision with groups of hitboxes. The server uses full block geometry for dropped items. Vanilla display effects may differ from the mod.
+Old decorations are [migrated](plugin/src/main/resources/data/retired_blocks.json) as chunks, inventories and items load. Appearance can change. Restore the full backup to roll back. In 1.0.9-r2, CE furniture approximates player collision with groups of hitboxes. The server uses full block geometry for dropped items. Vanilla display effects may differ from the mod.
 
 ## Acceptance tests
 
@@ -271,6 +272,7 @@ Craft the basic ring with one magnetizing lens and four manasteel ingots. Combin
 | `/botania altarclear <x> <y> <z>` | Clear a runic altar |
 | `/botania rotate <x> <y> <z>` | Rotate a mana spreader 90° |
 | `/botania recipe <item>` | Show how an item is infused |
+| `/botania reload` | Hot-reload `config.yml` (the duplicated-TNT penalty and relics toggle apply immediately; `debug.self-test` needs a restart) |
 
 ---
 

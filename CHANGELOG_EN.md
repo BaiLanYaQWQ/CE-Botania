@@ -2,6 +2,12 @@
 
 [中文](CHANGELOG.md)
 
+## CE-Botania 1.0.9-r2 · January 2, 2027
+
+[Full changelog](docs/CHANGELOG-2027-01-02-EN.md) · [GitHub Release](https://github.com/BaiLanYaQWQ/CE-Botania/releases/tag/v1.0.9-r2)
+
+- Generating flowers try to bind to the nearest spreader within six blocks and transfer mana each tick up to its remaining capacity. Sneak-right-click a flower and then a spreader with the Wand of the Forest to rebind. Flower descriptions, Spectrolus colors and Manastar trends remain available.
+
 ## 1.0.9 · December 31, 2026
 
 [Manual](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9/CE-Botania-1.0.9.zip) · [AutoPack](https://github.com/BaiLanYaQWQ/CE-Botania/releases/download/v1.0.9/CE-Botania-1.0.9-AutoPack.zip) · [Full changelog](docs/CHANGELOG-2026-12-31-EN.md)

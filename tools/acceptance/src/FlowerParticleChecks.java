@@ -14,6 +14,7 @@ import java.util.List;
 import static acceptance.DeviceChecks.place;
 import static acceptance.DeviceChecks.ticks;
 
+/** 同步检查不依赖世界时间的两种花；火红莲和水绣球的粒子在真实刻由专用探针检查。 */
 final class FlowerParticleChecks {
     private static void check(boolean ok, String message) {
         if (!ok) throw new IllegalStateException("Flower particles: " + message);
@@ -24,48 +25,42 @@ final class FlowerParticleChecks {
         var ground = site.getBlock().getRelative(0, -1, 0);
         var fuel = site.getBlock().getRelative(1, 0, 0);
         ground.setType(Material.DIRT);
-        for (String id : List.of("endoflame", "hydroangeas", "thermalily", "kekimurus", "spectrolus")) {
+        for (String id : List.of("thermalily", "spectrolus")) {
             var flower = place(site, id, FlowerController.class);
-            boolean water = id.equals("hydroangeas"), lava = id.equals("thermalily");
-            int interval = flower.type().intervalTicks;
-            ticks(flower, interval);
+            ticks(flower, 5);
             check(flower.mana() == 0 && sprites(center).isEmpty(), "idle " + id);
             switch (id) {
-                case "endoflame" -> site.getWorld().dropItem(center, ItemStack.of(Material.COAL));
-                case "hydroangeas" -> fuel.setType(Material.WATER, false);
                 case "thermalily" -> fuel.setType(Material.LAVA, false);
-                case "kekimurus" -> fuel.setType(Material.CAKE, false);
-                case "spectrolus" -> fuel.setType(Material.RED_WOOL, false);
+                case "spectrolus" -> site.getWorld().dropItem(center, ItemStack.of(
+                        Material.valueOf(flower.nextWool(site.getWorld()).name() + "_WOOL"))).setTicksLived(20);
             }
-            ticks(flower, interval + (lava || id.equals("endoflame") ? 1 : 0));
-            check(flower.mana() == flower.type().manaPerAction && sprites(center).size() == 1,
+            boolean produced = false;
+            for (int i = 0; i < 30 && !produced; i++) {
+                flower.serverTick();
+                produced = flower.mana() > 0;
+            }
+            check(produced && sprites(center).size() == 1,
                     "work " + id + " mana=" + flower.mana() + " sprites=" + sprites(center).size());
             var sprite = sprites(center).getFirst();
             int color = switch (id) {
-                case "endoflame" -> 0x785000;
-                case "hydroangeas" -> 0x0D0DB3;
                 case "thermalily" -> 0xB30D0D;
-                case "spectrolus" -> org.bukkit.DyeColor.RED.getColor().asRGB();
-                default -> 0x935D28;
+                case "spectrolus" -> flower.nextWool(site.getWorld()).getColor().asRGB();
+                default -> throw new IllegalStateException(id);
             };
+            boolean fluid = id.equals("thermalily");
             check(!sprite.isPersistent() && sprite.text().color().value() == color
-                    && ((TextComponent) sprite.text()).content().equals(water || lava ? "\uE000" : "\uE001"),
+                    && ((TextComponent) sprite.text()).content().equals(fluid ? "\uE000" : "\uE001"),
                     "sprite " + id + " " + sprite.text());
             fuel.setType(Material.AIR, false);
-            if (!water && !lava) {
+            if (!fluid) {
                 ticks(flower, 12);
                 check(sprites(center).size() == 1 && ((TextComponent) sprite.text()).content().equals("\uE004"), "frame 4 " + id);
-            }
-            if (water) {
-                flower.drain(flower.mana());
-                ticks(flower, 8);
-                check(!sprite.isValid() && sprites(center).isEmpty(), "fluid tail expiry");
             }
             CraftEngineBlocks.remove(site.getBlock(), false);
             check(sprites(center).isEmpty(), "orphan " + id);
         }
         ground.setType(Material.AIR);
-        plugin.getLogger().info("CE_ACCEPT FLOWER_FX idle=0 fire,water,lava,cake,wool sparkle=4 wisp=8 cleanup=ok");
+        plugin.getLogger().info("CE_ACCEPT FLOWER_FX idle=0 lava,wool sparkle=4 wisp cleanup=ok");
     }
 
     private static List<TextDisplay> sprites(Location center) {

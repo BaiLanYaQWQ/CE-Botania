@@ -878,6 +878,7 @@ items:
     settings:
       tags:
         - botania:mana_using_items
+        - minecraft:axes
   botania:elementium_boots:
     material: iron_boots
     model:
@@ -965,15 +966,18 @@ items:
       enchantable:
         value: 20
       tool:
-        default_mining_speed: 6.2
+        default_mining_speed: 1.0
         damage_per_block_break: 1
         rules:
+          - blocks: '#minecraft:incorrect_for_diamond_tool'
+            correct_for_drops: false
           - blocks: '#minecraft:mineable/hoe'
             speed: 6.2
             correct_for_drops: true
     settings:
       tags:
         - botania:mana_using_items
+        - minecraft:hoes
   botania:elementium_ingot:
     material: paper
     model:
@@ -1051,6 +1055,7 @@ items:
     settings:
       tags:
         - botania:mana_using_items
+        - minecraft:pickaxes
   botania:elementium_shears:
     material: shears
     model:
@@ -1092,6 +1097,7 @@ items:
     settings:
       tags:
         - botania:mana_using_items
+        - minecraft:shovels
   botania:elementium_sword:
     material: iron_sword
     model:
@@ -1279,6 +1285,7 @@ items:
     settings:
       tags:
         - botania:mana_using_items
+        - minecraft:pickaxes
   botania:goddess_charm:
     material: paper
     model:
@@ -2319,15 +2326,18 @@ items:
       enchantable:
         value: 20
       tool:
-        default_mining_speed: 6.2
+        default_mining_speed: 1.0
         damage_per_block_break: 1
         rules:
+          - blocks: '#minecraft:incorrect_for_diamond_tool'
+            correct_for_drops: false
           - blocks: '#minecraft:mineable/axe'
             speed: 6.2
             correct_for_drops: true
     settings:
       tags:
         - botania:mana_using_items
+        - minecraft:axes
   botania:manasteel_boots:
     material: iron_boots
     model:
@@ -2415,15 +2425,18 @@ items:
       enchantable:
         value: 20
       tool:
-        default_mining_speed: 6.2
+        default_mining_speed: 1.0
         damage_per_block_break: 1
         rules:
+          - blocks: '#minecraft:incorrect_for_diamond_tool'
+            correct_for_drops: false
           - blocks: '#minecraft:mineable/hoe'
             speed: 6.2
             correct_for_drops: true
     settings:
       tags:
         - botania:mana_using_items
+        - minecraft:hoes
   botania:manasteel_ingot:
     material: paper
     model:
@@ -2488,9 +2501,11 @@ items:
       enchantable:
         value: 20
       tool:
-        default_mining_speed: 6.2
+        default_mining_speed: 1.0
         damage_per_block_break: 1
         rules:
+          - blocks: '#minecraft:incorrect_for_diamond_tool'
+            correct_for_drops: false
           - blocks: '#minecraft:mineable/pickaxe'
             speed: 6.2
             correct_for_drops: true
@@ -2499,6 +2514,7 @@ items:
     settings:
       tags:
         - botania:mana_using_items
+        - minecraft:pickaxes
   botania:manasteel_shears:
     material: shears
     model:
@@ -2523,15 +2539,18 @@ items:
       enchantable:
         value: 20
       tool:
-        default_mining_speed: 6.2
+        default_mining_speed: 1.0
         damage_per_block_break: 1
         rules:
+          - blocks: '#minecraft:incorrect_for_diamond_tool'
+            correct_for_drops: false
           - blocks: '#minecraft:mineable/shovel'
             speed: 6.2
             correct_for_drops: true
     settings:
       tags:
         - botania:mana_using_items
+        - minecraft:shovels
   botania:manasteel_sword:
     material: iron_sword
     model:
@@ -2911,6 +2930,7 @@ items:
       path: botania:item/pool_minecart
     data:
       item_name: '<!i><white><lang:botania.item.pool_minecart>'
+      max_stack_size: 1
   botania:purple_petal:
     material: paper
     model:
@@ -3380,15 +3400,18 @@ items:
       enchantable:
         value: 26
       tool:
-        default_mining_speed: 9.0
+        default_mining_speed: 1.0
         damage_per_block_break: 1
         rules:
+          - blocks: '#minecraft:incorrect_for_netherite_tool'
+            correct_for_drops: false
           - blocks: '#minecraft:mineable/axe'
             speed: 9.0
             correct_for_drops: true
     settings:
       tags:
         - botania:mana_using_items
+        - minecraft:axes
   botania:terra_pick:
     material: iron_pickaxe
     model:
@@ -3400,15 +3423,18 @@ items:
       enchantable:
         value: 26
       tool:
-        default_mining_speed: 9.0
+        default_mining_speed: 1.0
         damage_per_block_break: 1
         rules:
+          - blocks: '#minecraft:incorrect_for_netherite_tool'
+            correct_for_drops: false
           - blocks: '#minecraft:mineable/pickaxe'
             speed: 9.0
             correct_for_drops: true
     settings:
       tags:
         - botania:mana_using_items
+        - minecraft:pickaxes
   botania:terra_pick_tipped:
     material: paper
     model:

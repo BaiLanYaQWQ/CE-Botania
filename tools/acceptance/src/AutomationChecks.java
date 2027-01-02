@@ -112,16 +112,17 @@ final class AutomationChecks {
                     check(star.manaTrend() == 0 && star.mana() == 0,
                             "unchanged total " + east.mana() + "+" + extra.mana() + " trend=" + star.manaTrend());
                 }
-                if (dt == 59 || dt == 60 || dt == 259 || dt == 260) {
-                    check((FlowerLogic.findFuelItem(world,normal.getBlock(),2) != null) == (dt >= 60), "normal lifetime " + dt);
+                if (dt == 59 || dt == 60 || dt == 61 || dt == 259 || dt == 260 || dt == 261) {
+                    // 定时任务在实体刻之前运行，物品 tickCount 比经过的世界刻少 1。
+                    check((FlowerLogic.findFuelItem(world,normal.getBlock(),2) != null) == (dt >= 61), "normal lifetime " + dt);
                     check((FlowerLogic.findFuelItem(world,powered.getBlock(),2) != null) == (dt >= 260), "powered lifetime " + dt);
                 }
-                if (dt < 260) return;
+                if (dt < 261) return;
                 for (var loc : List.of(normal, powered)) {
                     check(take(loc, "minecraft:coal") == 1, "coal lost");
                     CraftEngineBlocks.remove(loc.getBlock(), false);
                 }
-                plugin.getLogger().info("CE_ACCEPT CRATE_LIFETIME endoflame=60 powered=260 extra=200");
+                plugin.getLogger().info("CE_ACCEPT CRATE_LIFETIME endoflame=61 powered=260 extra=200");
                 task.cancel();
                 for (var loc : List.of(at, origin, starAt, off(origin,0,1,0), off(origin,-1,0,0),
                         off(origin,1,0,0), off(origin,0,0,-1), off(starAt,1,0,0))) {
@@ -158,10 +159,10 @@ final class AutomationChecks {
         for (var name : List.of("mana_spreader", "redstone_spreader", "elven_spreader", "gaia_spreader")) {
             var at = off(site, 3 * n++, 0, 9);
             var old = placedSpreader(at);
-            check(old != null && old.furniture().id().value().equals(name) && at.getBlock().isEmpty()
-                    && old.mana() == 900 + n && "1,2,3".equals(old.boundFlower()) && old.aim().getX() == -1,
+            check(old != null && CraftEngineBlocks.getCustomBlockState(at.getBlock()).owner().value().id().value().equals(name)
+                    && old.mana() == 900 + n && old.aim().getX() == -1,
                     "legacy migration " + name + " got " + (old == null ? "nothing" :
-                    old.mana() + "/" + old.boundFlower() + "/" + old.aim() + "/" + at.getBlock().getType()));
+                    old.mana() + "/" + old.aim() + "/" + at.getBlock().getType()));
         }
         restored(site, ManaDetectorController.class);
         restored(off(site,2,0,0), ManaRouterController.class);
@@ -169,7 +170,7 @@ final class AutomationChecks {
         var base = off(site,6,0,0);
         var table = restored(base, TurntableController.class);
         var spreader = placedSpreader(off(base,0,1,0));
-        check(spreader != null && off(base,0,1,0).getBlock().isEmpty(), "missing migrated furniture");
+        check(spreader != null && CraftEngineBlocks.isCustomBlock(off(base,0,1,0).getBlock()), "missing restored spreader");
         restored(off(site,8,0,0), CrateController.class);
         var boxAt = off(site,10,0,0);
         var box = restored(boxAt, CrateController.class);

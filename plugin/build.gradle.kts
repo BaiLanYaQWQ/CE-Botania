@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "net.bailanya"
-version = "1.0.9"
+version = "1.0.9-r2"
 
 // 编译期依赖全部 compileOnly：运行时由 CraftEngine 插件与 Paper 提供。
 val craftEngineVersion = "26.12.1"

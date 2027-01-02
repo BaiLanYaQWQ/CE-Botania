@@ -45,18 +45,6 @@ public final class FlowerBehavior extends GroundPlantBehavior implements EntityB
         return new FlowerController(blockEntity, this.flowerId);
     }
 
-    /** 手持燃料右键：直接喂给产魔花（掉落物拾取那条路在某些核心上不稳）。 */
-    @Override
-    public boolean hasAnalogOutputSignal(Object block, Object[] args) { return flowerId.equals("thermalily"); }
-
-    @Override
-    public int getAnalogOutputSignal(Object block, Object[] args) {
-        var level = net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy.INSTANCE.getWorld(args[1]);
-        var controller = controllerAt(net.momirealms.craftengine.bukkit.api.BukkitAdaptor.adapt(level),
-                net.momirealms.craftengine.bukkit.util.LocationUtils.fromBlockPos(args[2]));
-        return controller == null ? 0 : controller.comparatorSignal();
-    }
-
     @Override
     public InteractionResult useOnBlock(UseOnContext context, ImmutableBlockState state) {
         Player player = context.getPlayer();
@@ -80,26 +68,11 @@ public final class FlowerBehavior extends GroundPlantBehavior implements EntityB
             // actionbar 会被下一条消息顶掉，所以魔力 + 功能说明合成一条发
             Platform.send(bukkit, "<green>魔力 <white>" + Platform.mana(controller.mana())
                     + "<gray>/<white>" + Platform.mana(controller.capacity())
-                    + " <dark_gray>| <aqua>" + controller.type().describe());
+                    + " <dark_gray>| <aqua>" + controller.type().describe() + woolHint(controller, bukkit));
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
-        var held = bukkit.getInventory().getItemInMainHand();
-        String logic = controller.type().logic;
-        boolean consumable = switch (logic) {
-            case "fuel" -> net.bailanya.cebotania.flower.FlowerLogic.isFuel(held.getType());
-            case "food" -> net.bailanya.cebotania.flower.FlowerLogic.isFood(held.getType());
-            default -> false;
-        };
-        if (!consumable) {
-            return InteractionResult.PASS;
-        }
-        long produced = controller.type().manaPerAction * ("fuel".equals(logic) ? 30 : 10);
-        controller.insert(produced);
-        held.setAmount(held.getAmount() - 1);
-        bukkit.getInventory().setItemInMainHand(held.getAmount() <= 0 ? null : held);
-        Platform.send(bukkit, "<green>投喂成功 <gray>+"
-                + Platform.mana(produced) + " 魔力");
-        return InteractionResult.SUCCESS_AND_CANCEL;
+        // 上游没有手持物品直接投喂的入口，燃料和食物只从地面拾取。
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -135,9 +108,16 @@ public final class FlowerBehavior extends GroundPlantBehavior implements EntityB
                 return InteractionResult.SUCCESS_AND_CANCEL;
             }
             Platform.send(bukkit, "<green>魔力 <white>" + Platform.mana(controller.mana())
-                    + "<gray>/<white>" + Platform.mana(controller.capacity()));
+                    + "<gray>/<white>" + Platform.mana(controller.capacity()) + woolHint(controller, bukkit));
         }
         return InteractionResult.SUCCESS_AND_CANCEL;
+    }
+
+    private static String woolHint(FlowerController flower, org.bukkit.entity.Player player) {
+        var color = flower.nextWool(player.getWorld());
+        if (color == null) return "";
+        var wool = org.bukkit.Material.valueOf(color.name() + "_WOOL");
+        return " <gray>下一色 <white><lang:" + wool.translationKey() + ">";
     }
 
     private FlowerController controllerAt(net.momirealms.craftengine.core.world.World world,

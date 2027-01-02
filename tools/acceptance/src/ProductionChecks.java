@@ -19,6 +19,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 
@@ -35,11 +36,12 @@ final class ProductionChecks {
         var site = new Location(world, 840, world.getMaxHeight() - 20, 830);
         world.getChunkAt(site);
         pools(site, ce);
-        altar(site, ce);
+        // 区块左下角，投料圆环同时越过 X、Z 边界。
+        altar(site.clone().subtract(8, 0, 14), ce);
         thermalily(site);
         rafflowsia(site);
-        return "pool=6_catalyst_results,hand,drop,insufficient,grass_seeds,7_quartz_unpacks altar=22500,head_tag,book,refund,legacy"
-                + " thermalily=600x45,750,weighted_cooldown,reload rafflowsia=40ticks,range5,2000,1000,2100,reload";
+        return "pool=6_catalyst_results,hand,drop,insufficient,grass_seeds,7_quartz_unpacks altar=22500,head_tag,book,refund,legacy,water:5200x2,displays:5->0"
+                + " thermalily=599..601x45,750,cooldown6000,reload rafflowsia=40ticks,range5,2000,1000,2100,reload";
     }
 
     private static void pools(Location site, BukkitServerPlayer player) {
@@ -106,6 +108,32 @@ final class ProductionChecks {
     private static void altar(Location site, BukkitServerPlayer player) {
         var altar = place(site, "runic_altar", RunicAltarController.class);
         check(altar.insert(100) == 0, "empty altar accepted mana");
+        altar.syncBody();
+        var body = MachineBodyChecks.body(site, "runic_altar");
+        for (int round = 0; round < 2; round++) {
+            int count = 0;
+            for (String key : List.of("botania:manasteel_ingot", "botania:mana_powder", "minecraft:sugar_cane",
+                    "minecraft:bone_meal", "minecraft:fishing_rod")) {
+                check(BreweryChecks.click(player, site, BotaniaItems.create(key)), "水符文投料失败 " + key);
+                check(ingredients(site).size() == ++count, "投料展示数量异常 " + count);
+            }
+            reload(altar);
+            altar.serverTick();
+            check(ingredients(site).size() == 5, "重载后投料数量异常");
+            ingredients(site).getFirst().remove();
+            altar.serverTick();
+            var ring = ingredients(site);
+            check(ring.size() == 5 && ring.stream().allMatch(d -> !d.isPersistent()
+                    && (d.getLocation().getBlockX() >> 4) == (site.getBlockX() >> 4)
+                    && (d.getLocation().getBlockZ() >> 4) == (site.getBlockZ() >> 4)), "投料未恢复、跨区块或被持久化");
+            check(altar.insert(5200) == 5200, "水符文魔力消耗异常");
+            finish(site, player);
+            altar.serverTick();
+            check(altar.items().isEmpty() && altar.mana() == 0 && ingredients(site).isEmpty()
+                    && ring.stream().noneMatch(ItemDisplay::isValid) && body.isValid(), "水符文结算后展示异常");
+            check(take(site, "botania:rune_water").getAmount() == 2
+                    && site.getWorld().getNearbyEntitiesByType(Item.class, site, 3).isEmpty(), "水符文掉落异常");
+        }
         var sourceSite = site.clone().add(2, 0, 0);
         var source = place(sourceSite, "mana_pool", ManaPoolController.class);
         source.installSpark();
@@ -168,13 +196,23 @@ final class ProductionChecks {
         altar.loadCustomData(old);
         check(altar.room() == 0 && altar.addItem(tag) && altar.mana() == 20000 && altar.room() == 2500,
                 "legacy head lost its charge");
+        // CE 家具在拆除后可能已释放底层实体引用，提前保留 Bukkit 实体进行断言。
+        var base = body.baseEntity();
         CraftEngineBlocks.remove(sourceSite.getBlock());
         CraftEngineBlocks.remove(site.getBlock());
+        check(ingredients(site).isEmpty() && !base.isValid(), "拆除后仍有投料或本体");
+    }
+
+    // 检查整个投料高度范围，不依赖物品材质或插件标记，未标记的残留也会导致失败。
+    private static List<ItemDisplay> ingredients(Location site) {
+        return site.getWorld().getNearbyEntitiesByType(ItemDisplay.class, site.clone().add(.5, 1.15, .5), .8)
+                .stream().filter(d -> Math.abs(d.getY() - site.getY() - 1.15) < .01).toList();
     }
 
     private static void finish(Location site, BukkitServerPlayer player) {
         BreweryChecks.click(player, site, BotaniaItems.create("botania:livingrock"));
         BreweryChecks.click(player, site, BotaniaItems.create(BotaniaItems.WAND));
+        check(ingredients(site).isEmpty(), "合成后仍有悬浮投料");
     }
 
     private static ItemStack take(Location site, String id) {
@@ -190,29 +228,35 @@ final class ProductionChecks {
         var lava = site.clone().add(1, 0, 1).getBlock();
         lava.setBlockData(org.bukkit.Bukkit.createBlockData("minecraft:lava[level=1]"), false);
         lily.serverTick();
-        check(lily.mana() == 0 && lava.getType() == Material.LAVA, "flowing lava consumed");
+        check(lily.mana() == 0 && lava.getType() == Material.LAVA, "流动岩浆不应被消耗");
         lava.setType(Material.LAVA, false);
-        lava.setBlockData(Material.LAVA.createBlockData(), false);
         lily.serverTick();
-        check(lava.isEmpty() && lily.comparatorSignal() == 0 && lily.capacity() == 750, "lava source or comparator");
-        long generated = 0;
-        for (int i = 0; i < 600; i++) {
+        check(lava.isEmpty() && lily.capacity() == 750 && lily.mana() == 0, "岩浆源消耗或容量");
+        // 燃烧刻数 599～601，每刻 45 魔力。
+        long generated = 0; int burning = 0;
+        for (int i = 0; i < 610; i++) {
             if (i == 244) reload(lily);
             lily.serverTick();
-            generated += lily.extract(100);
+            long now = lily.extract(750);
+            if (now > 0) { generated += now; burning++; }
+            else if (i > 10) break;
         }
-        int strength = lily.comparatorSignal();
-        check(generated == 27000 && strength >= 1 && strength <= 15, "600 burning ticks");
-        ticks(lily, 100);
+        check(burning >= 599 && burning <= 601 && generated == burning * 45L, "燃烧刻数或魔力 " + burning + "/" + generated);
+        // 满魔时不消耗岩浆源。
+        lily.insert(750);
         lava.setType(Material.LAVA, false);
         lily.serverTick();
-        check(lava.isEmpty() && lily.mana() == 0 && lily.comparatorSignal() == strength, "early lava");
-        reload(lily);
-        ticks(lily, 400 * strength - 1);
+        check(lava.getType() == Material.LAVA && lily.mana() == 750, "满魔错误消耗岩浆源");
+        lily.drain(750);
+        // 冷却中投入岩浆：被消耗并重置冷却，但不重新燃烧。
+        lily.serverTick();
+        check(lava.isEmpty() && lily.mana() == 0, "冷却中投入岩浆未消耗或提前燃烧");
+        ticks(lily, 6000);
         lava.setType(Material.LAVA, false);
         lily.serverTick();
-        ticks(lily, 25);
-        check(lily.mana() == 750 && lily.comparatorSignal() == 0, "cooldown expiry or buffer clamp");
+        check(lava.isEmpty() && lily.mana() == 0, "冷却结束后未重新开始燃烧");
+        lily.serverTick();
+        check(lily.mana() == 45, "重新燃烧首刻产量 " + lily.mana());
         CraftEngineBlocks.remove(site.getBlock());
     }
 
@@ -242,6 +286,47 @@ final class ProductionChecks {
         ticks(raff, 40);
         check(edge.getBlock().isEmpty() && raff.room() == 0, "skipped exact meal threshold");
         for (var l : List.of(site, outside, site.clone().add(-1,0,0))) CraftEngineBlocks.remove(l.getBlock());
+    }
+
+    static void rosaArcana(org.bukkit.entity.Player player, Location site) throws ReflectiveOperationException {
+        var rose = flower(site, "rosa_arcana");
+        var center = site.clone().add(.5, 0, .5);
+        check(rose.capacity() == 6000, "蔷薇容量");
+        player.setExperienceLevelAndProgress(1);
+        player.teleport(center.clone().add(2, 0, 0));
+        rose.serverTick();
+        check(player.calculateTotalExperiencePoints() == 1, "范围外扣经验");
+        player.teleport(center.clone().add(1, 0, 0));
+        EcologyChecks.botMode(player, GameMode.SPECTATOR);
+        rose.serverTick();
+        check(player.calculateTotalExperiencePoints() == 1, "旁观者扣经验");
+        EcologyChecks.botMode(player, GameMode.SURVIVAL);
+        var orb = site.getWorld().spawn(center, org.bukkit.entity.ExperienceOrb.class, xp -> {
+            xp.setExperience(3);
+            xp.setCount(2);
+        });
+        rose.serverTick();
+        check(rose.mana() == 150 && orb.getCount() == 1 && player.calculateTotalExperiencePoints() == 1, "经验球优先");
+        rose.serverTick();
+        check(rose.mana() == 300 && !orb.isValid(), "合并经验球按份吸收");
+        rose.serverTick();
+        check(player.calculateTotalExperiencePoints() == 0 && player.getExpCooldown() >= 10 && rose.mana() == 300, "抽取最后一点经验");
+        rose.serverTick();
+        rose.serverTick();
+        check(rose.mana() == 350, "玩家经验转魔");
+        player.setLevel(2);
+        player.setTotalExperience(0);
+        int before = player.calculateTotalExperiencePoints();
+        rose.serverTick();
+        int used = before - player.calculateTotalExperiencePoints();
+        rose.serverTick();
+        check((used == 1 || used == 3) && rose.mana() == 350 + used * 50, "等级经验抽取");
+        rose.insert(6000);
+        rose.serverTick();
+        check(player.calculateTotalExperiencePoints() == before - used, "满魔仍抽经验");
+        CraftEngineBlocks.remove(site.getBlock(), false);
+        site.clone().subtract(0, 1, 0).getBlock().setType(Material.AIR, false);
+        org.bukkit.Bukkit.getLogger().info("CE_ACCEPT ROSA_ARCANA 玩家、范围、旁观、经验球优先、合并、满魔通过");
     }
 
     private static FlowerController flower(Location site, String id) {

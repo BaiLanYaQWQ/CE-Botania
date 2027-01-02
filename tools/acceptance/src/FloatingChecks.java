@@ -80,7 +80,7 @@ final class FloatingChecks {
                         check(BotaniaRuntime.tickBus().suppressesMagnets(site(world, "floating_solegnolia")),
                                 "Floating solegnolia is inactive");
                         verify(world, !place);
-                        plugin.getLogger().info("CE_ACCEPT FLOATING functions=36 states=358 hitbox=0.8 "
+                        plugin.getLogger().info("CE_ACCEPT FLOATING functions=36 states=403 hitbox=0.8 "
                                 + (place ? "craft=true place=true support_removed=true" : "restart=true drops=36"));
                         if (place) checkAction(plugin, world, finish);
                         else Bukkit.getScheduler().runTaskLater(plugin, () -> {

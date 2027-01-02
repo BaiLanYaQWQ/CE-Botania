@@ -80,10 +80,24 @@ public final class SparkNetwork {
         return null;
     }
 
-    /** 拆掉某坐标上方的火花实体。 */
+    /**
+     * 拆掉某坐标上方的火花实体。
+     *
+     * <p>拆除火花前先把挂在它上面的升级件取出并掉落在火花原地，避免升级件随实体
+     * 消失；同时清掉该坐标的升级件备份（{@link SparkUpgrades}）。火花本体仍由调用方
+     * （宿主控制器）另行掉落。搬运与宿主判定逻辑不受影响。</p>
+     */
     public static void despawn(org.bukkit.World world, int x, int y, int z) {
         var existing = findAt(world, x, y, z);
         if (existing != null) {
+            var upgrade = SparkUpgrades.take(existing);
+            if (upgrade != null) {
+                try {
+                    world.dropItem(existing.getLocation(), upgrade);
+                } catch (Throwable ignored) {
+                    // 掉落失败不影响拆除
+                }
+            }
             existing.remove();
         }
     }
@@ -165,6 +179,11 @@ public final class SparkNetwork {
             var altar = entity.controller.get(RunicAltarController.class, 0);
             if (altar != null && altar.room() > 0) {
                 sinks.add(new Sink(spark.location(), altar));
+                continue;
+            }
+            var enchanter = entity.controller.get(ManaEnchanterController.class, 0);
+            if (enchanter != null && enchanter.room() > 0) {
+                sinks.add(new Sink(spark.location(), enchanter));
                 continue;
             }
             var plate = entity.controller.get(TerrasteelController.class, 0);

@@ -103,19 +103,46 @@ public final class TorchPickaxe extends ItemBehavior {
         }
     }
 
-    /** Old picks have no explicit mining or cooldown components. Preserve player-owned overrides. */
+    /** 仅替换旧生成器写入的单规则工具，保留自定义采掘规则和其他组件。 */
+    private static boolean refreshMining(ItemStack stack, String id) {
+        float speed = switch (id) {
+            case "botania:manasteel_pick", "botania:manasteel_shovel", "botania:manasteel_axe",
+                 "botania:manasteel_hoe", "botania:elementium_hoe" -> 6.2f;
+            case "botania:terra_pick", "botania:terra_axe" -> 9f;
+            default -> 0f;
+        };
+        if (speed == 0) return false;
+        var tool = stack.getData(DataComponentTypes.TOOL);
+        if (tool == null || tool.defaultMiningSpeed() != speed || tool.damagePerBlock() != 1
+                || tool.rules().size() != 1 || !tool.canDestroyBlocksInCreative()) return false;
+        var canonical = BotaniaItems.create(id);
+        if (canonical == null) return false;
+        var updated = canonical.getData(DataComponentTypes.TOOL);
+        if (updated == null || updated.defaultMiningSpeed() != 1f || updated.rules().size() != 2) return false;
+        var oldRule = tool.rules().getFirst();
+        var rule = updated.rules().getLast();
+        if (!java.util.Objects.equals(oldRule.speed(), rule.speed()) || oldRule.correctForDrops() != rule.correctForDrops()
+                || !java.util.Set.copyOf(oldRule.blocks().values()).equals(java.util.Set.copyOf(rule.blocks().values()))) return false;
+        stack.setData(DataComponentTypes.TOOL, updated);
+        return true;
+    }
+
     public static boolean refresh(ItemStack stack) {
-        boolean cooldown = !stack.isDataOverridden(DataComponentTypes.USE_COOLDOWN);
+        switch (stack.getType()) {
+            case IRON_PICKAXE, IRON_AXE, IRON_SHOVEL, IRON_HOE -> { }
+            default -> { return false; }
+        }
         String id = BotaniaItems.idOf(stack);
+        boolean migrated = refreshMining(stack, id);
         boolean glass = VitreousPickaxe.ID.equals(id);
         boolean elementium = ELEMENTIUM.equals(id);
-        if (!glass && !elementium && !("botania:manasteel_pick".equals(id) && cooldown)) return false;
-        if (!cooldown && stack.isDataOverridden(DataComponentTypes.MAX_DAMAGE)
-                && stack.isDataOverridden(DataComponentTypes.TOOL) && stack.isDataOverridden(DataComponentTypes.ENCHANTABLE)) return false;
+        if (!glass && !elementium && !"botania:manasteel_pick".equals(id)) return migrated;
+        if (stack.isDataOverridden(DataComponentTypes.USE_COOLDOWN) && stack.isDataOverridden(DataComponentTypes.MAX_DAMAGE)
+                && stack.isDataOverridden(DataComponentTypes.TOOL) && stack.isDataOverridden(DataComponentTypes.ENCHANTABLE)) return migrated;
         var canonical = BotaniaItems.create(id);
         stack.copyDataFrom(canonical, type -> !stack.isDataOverridden(type) && (type == DataComponentTypes.USE_COOLDOWN
-                || (elementium || glass) && (type == DataComponentTypes.MAX_DAMAGE || type == DataComponentTypes.TOOL
-                || type == DataComponentTypes.ENCHANTABLE)
+                || type == DataComponentTypes.MAX_DAMAGE || type == DataComponentTypes.TOOL
+                || type == DataComponentTypes.ENCHANTABLE
                 || glass && (type == DataComponentTypes.ATTRIBUTE_MODIFIERS || type == DataComponentTypes.REPAIRABLE)));
         if (glass) {
             int max = stack.getData(DataComponentTypes.MAX_DAMAGE);

@@ -54,6 +54,14 @@ public class DeviceBehavior extends WaterloggedBlockBehavior implements EntityBl
         BlockBehaviors.register(Key.of("botania:animated_torch"), (block, section) ->
                 new SignalDevice(block, BlockBehaviorFactory.getProperty(section.path(), block, "waterlogged", Boolean.class),
                         AnimatedTorchController::new));
+        BlockBehaviors.register(Key.of("botania:prism"), (block, section) ->
+                new DeviceBehavior(block,
+                        BlockBehaviorFactory.getProperty(section.path(), block, "waterlogged", Boolean.class),
+                        ManaPrismController::new));
+        BlockBehaviors.register(Key.of("botania:mana_flame"), (block, section) ->
+                new DeviceBehavior(block,
+                        BlockBehaviorFactory.getProperty(section.path(), block, "waterlogged", Boolean.class),
+                        ManaFlameController::new));
     }
 
     public static void showWandStatus(Player player) {

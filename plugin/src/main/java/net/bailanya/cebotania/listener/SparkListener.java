@@ -1,5 +1,6 @@
 package net.bailanya.cebotania.listener;
 
+import net.bailanya.cebotania.block.SparkUpgrades;
 import net.bailanya.cebotania.platform.BotaniaItems;
 import net.bailanya.cebotania.platform.Platform;
 import org.bukkit.entity.ItemDisplay;
@@ -15,7 +16,7 @@ import org.bukkit.persistence.PersistentDataType;
  * 火花的交互。
  *
  * <p>火花是一个独立的 item_display 实体，只有**直接点它**才会有反应：
- * 普通点击看信息，潜行 + 森林法杖点击拆掉。</p>
+ * 普通点击看信息（含挂着的火花升级件），潜行 + 森林法杖点击拆掉（升级件一并返还）。</p>
  */
 public final class SparkListener implements Listener {
 
@@ -44,12 +45,27 @@ public final class SparkListener implements Listener {
                 PersistentDataType.STRING, "?");
 
         if (holdingWand && player.isSneaking()) {
+            // 拆除前把火花上的升级件取出并返还，清理实体 PDC 与坐标备份，避免物品丢失。
+            var upgrade = SparkUpgrades.take(display);
             display.remove();
-            Platform.send(player, "<green>已拆除火花 <gray>(" + host + ")");
+            String extra = "";
+            if (upgrade != null) {
+                String upgradeId = BotaniaItems.idOf(upgrade);
+                player.getInventory().addItem(upgrade).values().forEach(left ->
+                        player.getWorld().dropItem(player.getLocation(), left));
+                extra = " <light_purple>返还升级件：<white>" + BotaniaItems.displayName(upgradeId);
+            }
+            Platform.send(player, "<green>已拆除火花 <gray>(" + host + ")" + extra);
             return;
         }
         if (holdingWand) {
             Platform.send(player, "<light_purple>火花 <gray>宿主：<white>" + host);
+            String upgradeId = BotaniaItems.idOf(SparkUpgrades.get(display));
+            if (!upgradeId.isEmpty()) {
+                Platform.send(player, "<light_purple>升级件：<white>" + BotaniaItems.displayName(upgradeId));
+            } else {
+                Platform.send(player, "<dark_gray>未安装升级件");
+            }
             Platform.send(player, "<dark_gray>潜行 + 森林法杖点击可拆除");
             return;
         }

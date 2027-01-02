@@ -80,12 +80,8 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.apothecary_default>'
     behavior:
-      type: furniture_item
-      furniture: botania:apothecary_default
-      rules:
-        ground:
-          rotation: four
-          alignment: center
+      type: block_item
+      block: botania:apothecary_default
   botania:avatar:
     material: paper
     model:
@@ -843,18 +839,8 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.elven_spreader>'
     behavior:
-      type: furniture_item
-      furniture: botania:elven_spreader
-      rules:
-        ground:
-          rotation: four
-          alignment: center
-        wall:
-          rotation: four
-          alignment: center
-        ceiling:
-          rotation: four
-          alignment: center
+      type: block_item
+      block: botania:elven_spreader
   botania:enchanted_soil:
     material: paper
     model:
@@ -1043,18 +1029,8 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.gaia_spreader>'
     behavior:
-      type: furniture_item
-      furniture: botania:gaia_spreader
-      rules:
-        ground:
-          rotation: four
-          alignment: center
-        wall:
-          rotation: four
-          alignment: center
-        ceiling:
-          rotation: four
-          alignment: center
+      type: block_item
+      block: botania:gaia_spreader
   botania:gaia_wall_head:
     material: paper
     model:
@@ -1999,18 +1975,8 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.mana_spreader>'
     behavior:
-      type: furniture_item
-      furniture: botania:mana_spreader
-      rules:
-        ground:
-          rotation: four
-          alignment: center
-        wall:
-          rotation: four
-          alignment: center
-        ceiling:
-          rotation: four
-          alignment: center
+      type: block_item
+      block: botania:mana_spreader
   botania:mana_void:
     material: paper
     model:
@@ -2816,18 +2782,8 @@ items:
     data:
       item_name: '<!i><white><lang:botania.block.redstone_spreader>'
     behavior:
-      type: furniture_item
-      furniture: botania:redstone_spreader
-      rules:
-        ground:
-          rotation: four
-          alignment: center
-        wall:
-          rotation: four
-          alignment: center
-        ceiling:
-          rotation: four
-          alignment: center
+      type: block_item
+      block: botania:redstone_spreader
   botania:root:
     material: paper
     model:

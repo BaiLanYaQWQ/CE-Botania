@@ -269,6 +269,10 @@ final class EcologyChecks {
     // Leaves ServerBotGameMode ignores all change requests. Set the fixture's readback value
     // only, then assert what the plugin actually observes through the Player API.
     private void mode(GameMode desired) throws ReflectiveOperationException {
+        botMode(bot, desired);
+    }
+
+    static void botMode(org.bukkit.entity.Player bot, GameMode desired) throws ReflectiveOperationException {
         Object handle = bot.getClass().getMethod("getHandle").invoke(bot);
         Object game = handle.getClass().getField("gameMode").get(handle);
         var field = Class.forName("net.minecraft.server.level.ServerPlayerGameMode").getDeclaredField("gameModeForPlayer");

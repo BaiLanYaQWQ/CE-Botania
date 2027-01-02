@@ -37,6 +37,17 @@ public final class MachineShapes implements Listener {
         applyShape("forest_eye", box(4, 4, 4, 12, 12, 12));
         applyShape("spawner_claw", box(2, 0, 2, 14, 2, 14));
         applyShape("brewery", box(6, .8, 6, 10, 15.2, 10));
+        applyShape("tiny_planet_block", box(3, 3, 3, 13, 13, 13));
+        applyShape("spark_changer", box(0, 0, 0, 16, 3, 16));
+        var pump = CraftEngineBlocks.byId(Key.of("botania:pump"));
+        if (pump != null) {
+            for (var variant : pump.variantProvider().states()) {
+                var facing = variant.get(variant.<net.momirealms.craftengine.core.util.Direction>getProperty("facing"));
+                boolean alongX = facing == net.momirealms.craftengine.core.util.Direction.EAST
+                        || facing == net.momirealms.craftengine.core.util.Direction.WEST;
+                applyVariant(variant, alongX ? box(0, 0, 4, 16, 8, 12) : box(4, 0, 0, 12, 8, 16));
+            }
+        }
         applyShape("runic_altar", ShapesProxy.INSTANCE.or(box(2, 0, 2, 14, 6, 14), box(0, 6, 0, 16, 12, 16)));
         for (String id : List.of("hourglass", "avatar", "animated_torch")) {
             var device = CraftEngineBlocks.byId(Key.of("botania", id));
@@ -58,7 +69,17 @@ public final class MachineShapes implements Listener {
         applyShape("diluted_pool", basin(6, 1));
         applyShape("creative_pool", basin(10, 2));
 
-        // Botania 1.20.x ManaSpreaderBlock uses the same inset cube for every bare spreader.
+        // 花药台的台面中央留空，投入物可落到盆底。
+        Object basin = ShapesProxy.INSTANCE.or(box(2, 0, 2, 14, 2, 14), box(4, 2, 4, 12, 11, 12));
+        basin = ShapesProxy.INSTANCE.or(basin, box(2, 11, 2, 14, 12, 14));
+        for (int edge : new int[]{2, 13}) {
+            basin = ShapesProxy.INSTANCE.or(basin, box(edge, 12, 2, edge + 1, 16, 14));
+            basin = ShapesProxy.INSTANCE.or(basin, box(3, 12, edge, 13, 16, edge + 1));
+        }
+        applyShape("apothecary_default", basin);
+        applyShape("apothecary_default_water", basin);
+
+        // 四种裸发射器均向内缩进两像素。
         Object spreader = box(2, 2, 2, 14, 14, 14);
         for (String id : List.of("mana_spreader", "elven_spreader", "gaia_spreader", "redstone_spreader")) {
             applyShape(id, spreader);

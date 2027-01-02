@@ -84,8 +84,14 @@ final class SpreaderWand {
 
         String flower = WandBinding.take(player);
         if (flower != null) {
-            spreader.bindFlower(flower);
-            player.sendActionBar(Component.text("已绑定花  " + flower));
+            var flowerPos = parsePosition(flower);
+            var entity = flowerPos == null ? null : storage.getBlockEntityAtIfLoaded(flowerPos);
+            var controller = entity == null ? null : entity.controller.get(FlowerController.class, 0);
+            if (controller != null && controller.bindCollector(pos)) {
+                player.sendActionBar(Component.text("花已绑定到魔力发射器"));
+            } else {
+                player.sendActionBar(Component.text("绑定失败：花与发射器需在同一世界且相距 6 格以内"));
+            }
         } else if (data.has(MANUAL)) {
             if (hit == null) return false;
             spreader.aimByHand(hit, verticalFace);
@@ -98,5 +104,17 @@ final class SpreaderWand {
             player.sendActionBar(Component.text("已选中发射器  潜行右击目标方块，重复点击取消"));
         }
         return true;
+    }
+
+    private static BlockPos parsePosition(String value) {
+        if (value == null || value.isEmpty()) return null;
+        String[] parts = value.split(",");
+        if (parts.length != 3) return null;
+        try {
+            return new BlockPos(Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim()),
+                    Integer.parseInt(parts[2].trim()));
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 }

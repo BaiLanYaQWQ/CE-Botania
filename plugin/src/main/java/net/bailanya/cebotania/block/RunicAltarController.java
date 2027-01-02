@@ -6,7 +6,14 @@ import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import net.bailanya.cebotania.core.BotaniaRuntime;
 import net.bailanya.cebotania.platform.BotaniaItems;
 import net.bailanya.cebotania.recipe.RecipeBook;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +34,9 @@ public final class RunicAltarController extends MachineController {
     private boolean hasLivingrock;
 
     /** 环绕在祭坛上方的物品展示实体（每个投料一个）。 */
-    private final List<org.bukkit.entity.ItemDisplay> displays = new ArrayList<>();
+    private static final NamespacedKey OWNER = new NamespacedKey("cebotania", "altar_ingredient");
+    private final List<ItemDisplay> displays = new ArrayList<>();
+    private boolean refreshPending = true;
 
     @Override String bodyVariant() {
         return "runic_altar";
@@ -135,8 +144,16 @@ public final class RunicAltarController extends MachineController {
 
     @Override
     public void serverTick() {
-        // CE may restore slots before Bukkit can spawn entities for the chunk.
-        if (displays.size() != slots.size()) refreshDisplays();
+        if (refreshPending || displays.size() != slots.size()) {
+            refreshDisplays();
+            return;
+        }
+        for (var display : displays) {
+            if (!display.isValid()) {
+                refreshDisplays();
+                return;
+            }
+        }
     }
 
     @Override
@@ -171,6 +188,7 @@ public final class RunicAltarController extends MachineController {
 
     @Override
     public void onRemove() {
+        clearDisplays();
         dropSpark();
         var block = net.bailanya.cebotania.platform.Platform.blockAt(world(), position());
         if (block != null && (!slots.isEmpty() || hasLivingrock)) {
@@ -183,83 +201,79 @@ public final class RunicAltarController extends MachineController {
                 if (stack != null) block.getWorld().dropItem(at, stack);
             }
         }
-        clearDisplays();
         super.onRemove();
     }
 
-    /** 重新生成环绕实体：每个投料一个 ItemDisplay，围成一圈。 */
+    /** 同一槽位复用展示实体，只有当前方块实体可以重建投料。 */
     private void refreshDisplays() {
-        clearDisplays();
-
-        var world = net.bailanya.cebotania.platform.Platform.bukkit(world());
-        var pos = position();
-        if (world == null || pos == null || slots.isEmpty()) {
+        var entity = blockEntity();
+        if (entity == null || entity.world == null || entity.world.getBlockEntityAtIfLoaded(entity.pos, false) != entity) {
+            clearDisplays();
             return;
         }
-        var center = new org.bukkit.Location(world,
-                pos.x() + 0.5, pos.y() + 1.15, pos.z() + 0.5);
-        for (var stack : slots) {
-            try {
-                var raw = world.spawnEntity(center, org.bukkit.entity.EntityType.ITEM_DISPLAY);
-                if (raw instanceof org.bukkit.entity.ItemDisplay display) {
-                    display.setItemStack(stack);
-                    display.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
-                    display.setItemDisplayTransform(
-                            org.bukkit.entity.ItemDisplay.ItemDisplayTransform.GROUND);
-                    display.setInvulnerable(true);
-                    display.setPersistent(false);
-                    display.setShadowRadius(0f);
-                    display.setShadowStrength(0f);
-                    display.setViewRange(0.35f);
-                    this.displays.add(display);
-                }
-            } catch (Throwable throwable) {
-                java.util.logging.Logger.getLogger("CeBotania").warning(
-                        "祭坛物品实体创建失败：" + throwable);
+        var pos = entity.pos;
+        var world = net.bailanya.cebotania.platform.Platform.bukkit(entity.world);
+        var center = new Location(world, pos.x() + .5, pos.y() + 1.15, pos.z() + .5);
+        String owner = pos.x() + "," + pos.y() + "," + pos.z();
+        // 控制器重载或结算时，只回收同一祭坛遗留的投料，不能碰本体、火花或相邻祭坛。
+        if (refreshPending || slots.isEmpty()) {
+            for (var old : world.getNearbyEntitiesByType(ItemDisplay.class, center, .8)) {
+                if (owner.equals(old.getPersistentDataContainer().get(OWNER, PersistentDataType.STRING))
+                        && !displays.contains(old)) retire(old);
             }
+            refreshPending = false;
         }
-        layout(0);
-
-    }
-
-    /** 按当前角度把实体摆成一圈（圆心固定用祭坛方块的位置）。 */
-    private void layout(double angle) {
-        int count = this.displays.size();
-        if (count == 0) {
-            return;
-        }
-        var world = net.bailanya.cebotania.platform.Platform.bukkit(world());
-        var pos = position();
-        if (world == null || pos == null) {
-            return;
-        }
-        var center = new org.bukkit.Location(world,
-                pos.x() + 0.5, pos.y() + 1.15, pos.z() + 0.5);
-        double radius = 0.62;
-        for (int index = 0; index < count; index++) {
-            var display = this.displays.get(index);
+        while (displays.size() > slots.size()) retire(displays.removeLast());
+        for (int i = 0; i < slots.size(); i++) {
+            double theta = i * 2 * Math.PI / slots.size();
+            double x = center.getX() + .62 * Math.cos(theta);
+            double z = center.getZ() + .62 * Math.sin(theta);
+            var anchor = new Location(world, inChunk(x, pos.x()), center.getY(), inChunk(z, pos.z()));
+            var display = i < displays.size() ? displays.get(i) : null;
             if (display == null || !display.isValid()) {
-                continue;
+                if (display != null) retire(display);
+                display = world.spawn(anchor, ItemDisplay.class, d -> {
+                    d.setPersistent(false);
+                    d.getPersistentDataContainer().set(OWNER, PersistentDataType.STRING, owner);
+                    d.setBillboard(Display.Billboard.CENTER);
+                    d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.GROUND);
+                    d.setInvulnerable(true);
+                    d.setViewRange(.35f);
+                });
+                if (i == displays.size()) displays.add(display);
+                else displays.set(i, display);
+            } else if (!display.teleport(anchor)) {
+                refreshPending = true;
             }
-            double theta = angle + index * (2 * Math.PI / count);
-            var target = center.clone().add(
-                    Math.cos(theta) * radius, 0.0, Math.sin(theta) * radius);
-            target.setYaw((float) Math.toDegrees(-theta));
-            display.teleport(target);
+            display.setItemStack(slots.get(i));
+            // 只把超出区块的部分交给展示变换，实体始终跟随祭坛区块卸载。
+            var pose = display.getTransformation();
+            pose.getTranslation().set((float) (x - anchor.getX()), 0, (float) (z - anchor.getZ()));
+            display.setTransformation(pose);
         }
     }
 
-    private void clearDisplays() {
-        for (var display : this.displays) {
-            try {
-                if (display != null && display.isValid()) {
-                    display.remove();
-                }
-            } catch (Throwable ignored) {
-                // 忽略
-            }
+    private static double inChunk(double coordinate, int block) {
+        int start = block & ~15;
+        return Math.clamp(coordinate, start + .001, start + 15.999);
+    }
+
+    public void clearDisplays() {
+        displays.forEach(RunicAltarController::retire);
+        displays.clear();
+    }
+
+    private static void retire(ItemDisplay display) {
+        if (Bukkit.isPrimaryThread()) {
+            if (display.isDead()) return;
+            display.remove();
+            if (display.isDead()) return;
         }
-        this.displays.clear();
+        // Moonrise 在区段状态变更期间可能拒绝移除，下一刻只重试原实体。
+        var plugin = JavaPlugin.getProvidingPlugin(RunicAltarController.class);
+        if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!display.isDead()) display.remove();
+        });
     }
 
     public boolean hasSpark() {
@@ -285,6 +299,7 @@ public final class RunicAltarController extends MachineController {
 
     @Override
     protected void loadExtra(CompoundTag tag) {
+        refreshPending = true;
         this.hasSpark = tag.getBoolean("hasSpark", false);
         this.hasLivingrock = tag.getBoolean("hasLivingrock", false);
         slots.clear();
